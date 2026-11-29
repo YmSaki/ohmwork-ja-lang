@@ -242,31 +242,31 @@ type Outcome = { ok: true; user: UserRow } | { ok: false; status: number; error:
 async function passwordLogin(c: Ctx, form: URLSearchParams): Promise<Outcome> {
   const username = (form.get("username") ?? "").trim()
   const password = form.get("password") ?? ""
-  if (!username || !password) return { ok: false, status: 400, error: "请输入用户名和密码" }
+  if (!username || !password) return { ok: false, status: 400, error: "ユーザー名とパスワードを入力してください" }
   if (!(await checkRateLimit(c, `login:${clientIp(c.request)}:${username.toLowerCase()}`, 10, 300))) {
-    return { ok: false, status: 429, error: "登录尝试过于频繁，请 5 分钟后再试" }
+    return { ok: false, status: 429, error: "ログインの試行が多すぎます。5 分後にもう一度お試しください" }
   }
   const user = await findUserByName(c, username.toLowerCase())
   if (!user || !user.password_hash) {
     // same PBKDF2 work either way, so a missing username does not stand out by latency
     await verifyPassword(password, DUMMY_PASSWORD_HASH)
-    return { ok: false, status: 401, error: "用户名或密码不正确" }
+    return { ok: false, status: 401, error: "ユーザー名またはパスワードが正しくありません" }
   }
   if (!(await verifyPassword(password, user.password_hash))) {
-    return { ok: false, status: 401, error: "用户名或密码不正确" }
+    return { ok: false, status: 401, error: "ユーザー名またはパスワードが正しくありません" }
   }
   return { ok: true, user }
 }
 
 async function registerUser(c: Ctx, form: URLSearchParams): Promise<Outcome> {
   if (!(await checkRateLimit(c, `reg:${clientIp(c.request)}`, 10, 600))) {
-    return { ok: false, status: 429, error: "注册过于频繁，请稍后再试" }
+    return { ok: false, status: 429, error: "登録の試行が多すぎます。しばらくしてからもう一度お試しください" }
   }
   const u = validateUsername(form.get("username"))
   if (!u.ok) return { ok: false, status: 400, error: u.error }
   const p = validatePassword(form.get("password"))
   if (!p.ok) return { ok: false, status: 400, error: p.error }
-  if (form.get("confirm") !== p.value) return { ok: false, status: 400, error: "两次输入的密码不一致" }
+  if (form.get("confirm") !== p.value) return { ok: false, status: 400, error: "入力した 2 つのパスワードが一致しません" }
 
   const user: UserRow = {
     id: crypto.randomUUID(),
@@ -283,7 +283,7 @@ async function registerUser(c: Ctx, form: URLSearchParams): Promise<Outcome> {
       .bind(user.id, user.username, u.key, user.password_hash, c.now, c.now)
       .run()
   } catch (err) {
-    if (isUniqueConstraintError(err)) return { ok: false, status: 409, error: "这个用户名已经被注册了" }
+    if (isUniqueConstraintError(err)) return { ok: false, status: 409, error: "このユーザー名はすでに登録されています" }
     throw err
   }
   return { ok: true, user }
@@ -296,7 +296,7 @@ type Parsed<T> = { ok: true; value: T } | { ok: false; error: string }
 /** Validates a site's sign-in request. Anything off is refused with a page, never a redirect. */
 function parseAuthorize(c: Ctx, p: URLSearchParams): Parsed<AuthorizeContext> {
   const app = c.apps.get(p.get("app") ?? "")
-  if (!app) return { ok: false, error: "这个站点没有登记，不能用账号中心登录。" }
+  if (!app) return { ok: false, error: "このサイトは登録されておらず、アカウントセンターでログインできません。" }
   const redirectUri = p.get("redirect_uri") ?? ""
   let target: URL | null = null
   try {
@@ -305,7 +305,7 @@ function parseAuthorize(c: Ctx, p: URLSearchParams): Parsed<AuthorizeContext> {
     target = null
   }
   if (!target || target.hash || !app.origins.includes(originOf(redirectUri) ?? "")) {
-    return { ok: false, error: `回跳地址不属于 ${app.name}，已拦下。请回到站点重新点登录。` }
+    return { ok: false, error: `戻り先のアドレスが ${app.name} のものではないため、ブロックしました。サイトに戻って、もう一度ログインを押してください。` }
   }
   const state = p.get("state") ?? ""
   const codeChallenge = p.get("code_challenge") ?? ""
@@ -314,7 +314,7 @@ function parseAuthorize(c: Ctx, p: URLSearchParams): Parsed<AuthorizeContext> {
     !/^[A-Za-z0-9_-]{43}$/.test(codeChallenge) ||
     p.get("code_challenge_method") !== "S256"
   ) {
-    return { ok: false, error: "登录链接不完整，请回到站点重新点登录。" }
+    return { ok: false, error: "ログインのリンクが不完全です。サイトに戻って、もう一度ログインを押してください。" }
   }
   return { ok: true, value: { app, redirectUri, state, codeChallenge } }
 }
@@ -348,8 +348,8 @@ async function revokeAccountSession(c: Ctx): Promise<void> {
 
 async function handleAccountCenter(c: Ctx, path: string): Promise<Response> {
   const method = c.request.method
-  const forbidden = () => html(errorPage("请求来源不对", "这个表单只能从账号中心的页面提交。请刷新页面再试。"), 403)
-  const tooLarge = () => html(errorPage("请求过大", "请刷新页面再试。"), 413)
+  const forbidden = () => html(errorPage("リクエスト元が正しくありません", "このフォームは、アカウントセンターのページからしか送信できません。ページを再読み込みして、もう一度お試しください。"), 403)
+  const tooLarge = () => html(errorPage("リクエストが大きすぎます", "ページを再読み込みして、もう一度お試しください。"), 413)
 
   if (method === "GET" && path === "/") {
     const s = await accountSession(c)
@@ -359,7 +359,7 @@ async function handleAccountCenter(c: Ctx, path: string): Promise<Response> {
 
   if (method === "GET" && path === "/authorize") {
     const parsed = parseAuthorize(c, c.url.searchParams)
-    if (!parsed.ok) return html(errorPage("登录链接无效", parsed.error), 400)
+    if (!parsed.ok) return html(errorPage("ログインのリンクが無効です", parsed.error), 400)
     const s = await accountSession(c)
     if (s) return html(continuePage(parsed.value, s.session.user.username ?? ""), 200, s.cookies)
     const mode = c.url.searchParams.get("mode") === "register" ? "register" : "login"
@@ -371,13 +371,13 @@ async function handleAccountCenter(c: Ctx, path: string): Promise<Response> {
     const form = await readForm(c.request)
     if (!form) return tooLarge()
     const parsed = parseAuthorize(c, form)
-    if (!parsed.ok) return html(errorPage("登录链接无效", parsed.error), 400)
+    if (!parsed.ok) return html(errorPage("ログインのリンクが無効です", parsed.error), 400)
     const ctx = parsed.value
     const action = form.get("action")
 
     if (action === "continue") {
       const s = await accountSession(c)
-      if (!s) return html(signInPage({ ctx, mode: "login", error: "账号中心的登录已过期，请重新登录" }), 401)
+      if (!s) return html(signInPage({ ctx, mode: "login", error: "アカウントセンターのログインの有効期限が切れました。もう一度ログインしてください" }), 401)
       return sendCodeToSite(c, ctx, s.session.user.id, s.cookies)
     }
     if (action === "switch") {
@@ -393,7 +393,7 @@ async function handleAccountCenter(c: Ctx, path: string): Promise<Response> {
       await revokeAccountSession(c)
       return sendCodeToSite(c, ctx, result.user.id, [await signInAccountCenter(c, result.user.id)])
     }
-    return html(errorPage("登录链接无效", "请回到站点重新点登录。"), 400)
+    return html(errorPage("ログインのリンクが無効です", "サイトに戻って、もう一度ログインを押してください。"), 400)
   }
 
   if (method === "POST" && path === "/login") {
@@ -411,19 +411,19 @@ async function handleAccountCenter(c: Ctx, path: string): Promise<Response> {
   if (method === "POST" && path === "/password") {
     if (!fromOwnPage(c)) return forbidden()
     const s = await accountSession(c)
-    if (!s) return html(signInPage({ mode: "login", error: "登录已过期，请重新登录" }), 401)
+    if (!s) return html(signInPage({ mode: "login", error: "ログインの有効期限が切れました。もう一度ログインしてください" }), 401)
     const form = await readForm(c.request)
     if (!form) return tooLarge()
     const user = s.session.user
     const page = (status: number, opts: { error?: string; notice?: string }) =>
       html(homePage({ username: user.username ?? "", ...opts }), status, s.cookies)
 
-    if (!(await checkRateLimit(c, `pw:${user.id}`, 10, 600))) return page(429, { error: "尝试过于频繁，请稍后再试" })
+    if (!(await checkRateLimit(c, `pw:${user.id}`, 10, 600))) return page(429, { error: "試行が多すぎます。しばらくしてからもう一度お試しください" })
     const next = validatePassword(form.get("password"))
     if (!next.ok) return page(400, { error: next.error })
-    if (form.get("confirm") !== next.value) return page(400, { error: "两次输入的新密码不一致" })
+    if (form.get("confirm") !== next.value) return page(400, { error: "入力した 2 つの新しいパスワードが一致しません" })
     if (!user.password_hash || !(await verifyPassword(form.get("current") ?? "", user.password_hash))) {
-      return page(401, { error: "当前密码不正确" })
+      return page(401, { error: "現在のパスワードが正しくありません" })
     }
     // every other session on every site ends: a password change is often a reaction to a leaked one
     await c.db.batch([
@@ -432,7 +432,7 @@ async function handleAccountCenter(c: Ctx, path: string): Promise<Response> {
         .bind(await hashPassword(next.value), c.now, user.id),
       c.db.prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?").bind(user.id, s.session.tokenHash),
     ])
-    return page(200, { notice: "密码已更新。其他设备上的登录已失效，需要重新登录。" })
+    return page(200, { notice: "パスワードを更新しました。ほかの端末でのログインは無効になったため、再ログインが必要です。" })
   }
 
   if (method === "POST" && path === "/logout") {
@@ -449,10 +449,10 @@ async function handleAccountCenter(c: Ctx, path: string): Promise<Response> {
     const app = c.apps.get(c.url.searchParams.get("app") ?? "")
     const returnTo = c.url.searchParams.get("return_to") ?? ""
     if (app && app.origins.includes(originOf(returnTo) ?? "")) return redirect(returnTo, [sessionCookie(c, "", 0)])
-    return html(signInPage({ mode: "login", notice: "已退出账号中心" }), 200, [sessionCookie(c, "", 0)])
+    return html(signInPage({ mode: "login", notice: "アカウントセンターからログアウトしました" }), 200, [sessionCookie(c, "", 0)])
   }
 
-  return html(errorPage("页面不存在", "地址可能输错了。"), 404)
+  return html(errorPage("ページが見つかりません", "アドレスが間違っているかもしれません。"), 404)
 }
 
 // ---------------------------------------------------------------- site API
@@ -479,16 +479,16 @@ async function handleApi(c: Ctx, path: string): Promise<Response> {
   // ---------- exchange a sign-in code for a site session ----------
   if (method === "POST" && path === "/v1/token") {
     const body = await readJson(c.request)
-    if (!body) return json({ error: "请求格式不正确" }, 400, cors)
+    if (!body) return json({ error: "リクエストの形式が正しくありません" }, 400, cors)
     const app = c.apps.get(typeof body.app === "string" ? body.app : "")
-    if (!app) return json({ error: "这个站点没有登记" }, 400, cors)
+    if (!app) return json({ error: "このサイトは登録されていません" }, 400, cors)
     const origin = c.request.headers.get("Origin")
-    if (origin && !app.origins.includes(origin)) return json({ error: "请求来源不属于这个站点" }, 403, cors)
+    if (origin && !app.origins.includes(origin)) return json({ error: "リクエスト元がこのサイトのものではありません" }, 403, cors)
 
     const code = typeof body.code === "string" ? body.code : ""
     const verifier = typeof body.code_verifier === "string" ? body.code_verifier : ""
     const redirectUri = typeof body.redirect_uri === "string" ? body.redirect_uri : ""
-    const invalid = () => json({ error: "登录凭证无效或已过期，请重新登录" }, 400, cors)
+    const invalid = () => json({ error: "ログインの認証情報が無効か、有効期限が切れています。もう一度ログインしてください" }, 400, cors)
     if (!/^[A-Za-z0-9_-]{43}$/.test(code) || !/^[A-Za-z0-9._~-]{43,128}$/.test(verifier)) return invalid()
 
     // consumed whatever happens next: a code that leaked cannot be retried
@@ -510,7 +510,7 @@ async function handleApi(c: Ctx, path: string): Promise<Response> {
   }
 
   const s = await siteSession(c)
-  if (!s) return json({ error: "未登录或登录已过期" }, 401, cors)
+  if (!s) return json({ error: "ログインしていないか、ログインの有効期限が切れています" }, 401, cors)
 
   if (method === "GET" && path === "/v1/me") {
     await renewIfHalfUsed(c, s)
@@ -529,7 +529,7 @@ async function handleApi(c: Ctx, path: string): Promise<Response> {
   // ---------- union merge: a device's guest progress, on first sign-in ----------
   if (method === "POST" && path === "/v1/progress/merge") {
     const body = await readJson(c.request)
-    if (!body) return json({ error: "请求格式不正确" }, 400, cors)
+    if (!body) return json({ error: "リクエストの形式が正しくありません" }, 400, cors)
     const incoming = sanitizeDoneMap(body.done, c.now)
     const current = await readProgress(c, s.user.id, s.app)
     let count = Object.keys(current.done).length
@@ -563,7 +563,7 @@ async function handleApi(c: Ctx, path: string): Promise<Response> {
   if (method === "PATCH" && path === "/v1/progress") {
     const body = await readJson(c.request)
     const changes = body ? sanitizeProgressChanges(body.changes, c.now) : null
-    if (!changes) return json({ error: "缺少有效的进度变更" }, 400, cors)
+    if (!changes) return json({ error: "有効な進捗の変更がありません" }, 400, cors)
     const current = await readProgress(c, s.user.id, s.app)
     let count = Object.keys(current.done).length
     const stmts: D1PreparedStatementLike[] = []

@@ -72,7 +72,7 @@ describe("design guards", () => {
 
   it("labels buttons with what they do", () => {
     const hits = scanRules(files, rules.vagueLabel)
-    expect(hits, `Vague button label — use verb + object (「删除项目」「保存修改」):\n${report(hits)}`).toEqual([])
+    expect(hits, `Vague button label — use verb + object (「プロジェクトを削除」「変更を保存」):\n${report(hits)}`).toEqual([])
   })
 
   it("uses no emoji as icons", () => {

@@ -1,9 +1,9 @@
--- Jim 的账号服务（Cloudflare D1 / SQLite）。多个站点共用一套账号，学习进度按站点（app）分开存。
--- 站点清单不在库里，在 wrangler.toml 的 [vars.APPS]。
+-- Jim のアカウントサービス（Cloudflare D1 / SQLite）。複数のサイトが 1 つのアカウントを共用し、学習の進捗はサイト（app）ごとに分けて保存する。
+-- サイトの一覧はデータベースではなく、wrangler.toml の [vars.APPS] にある。
 -- Local:  cd worker && npx wrangler d1 migrations apply jim-account --local
 -- Remote: cd worker && npx wrangler d1 migrations apply jim-account --remote
 
--- username / password_hash 允许为空：以后加第三方登录时另建 identities 表，只靠第三方登录的账号没有密码。
+-- username / password_hash は空にできる：将来、外部ログインを足すときは identities テーブルを別に作る。外部ログインだけのアカウントにはパスワードがない。
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   username TEXT,
@@ -13,8 +13,8 @@ CREATE TABLE IF NOT EXISTS users (
   updated_at INTEGER NOT NULL
 );
 
--- app = 'account'：账号中心自己的会话，只放在 account 域名的 HttpOnly Cookie 里。
--- 其余 app：某个站点的会话，站点拿 Bearer token 调 /v1 接口，只能读写这个站点的进度。
+-- app = 'account'：アカウントセンター自身のセッション。account ドメインの HttpOnly Cookie にだけ置く。
+-- それ以外の app：あるサイトのセッション。サイトは Bearer トークンで /v1 API を呼び、そのサイトの進捗だけを読み書きできる。
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
 
--- 账号中心登录后发给站点的一次性授权码（只存哈希），60 秒内站点凭 PKCE verifier 换成自己的会话。
+-- アカウントセンターのログイン後にサイトへ発行するワンタイムの認可コード（ハッシュだけ保存）。サイトは 60 秒以内に PKCE の verifier で、自分のセッションに交換する。
 CREATE TABLE IF NOT EXISTS auth_codes (
   code_hash TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

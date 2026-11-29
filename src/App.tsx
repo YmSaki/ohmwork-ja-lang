@@ -20,7 +20,7 @@ function NotFound() {
   const navigate = useNavigate()
   return (
     <Page width="narrow">
-      <StateView kind="empty" title="没有这个页面" action={<Button onClick={() => navigate("/")}>回到首页</Button>} />
+      <StateView kind="empty" title="このページは見つかりません" action={<Button onClick={() => navigate("/")}>ホームへ戻る</Button>} />
     </Page>
   )
 }

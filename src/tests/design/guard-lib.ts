@@ -110,7 +110,7 @@ const colorUtilities = "bg|text|border|border-[trblxy]|ring|ring-offset|outline|
  *               z-[1]–z-[9] stay free for order inside one component
  *   motion      durations and curves come from --duration-* / --ease-*, not literals
  *   darkColour  no dark: colour overrides; the tokens already flip, a dark: tweak drifts
- *   vagueLabel  buttons say what they do: not 确定 / 提交 / OK / Submit
+ *   vagueLabel  buttons say what they do: not 確定 / 送信 / OK / Submit
  */
 export const rules: Record<"weight" | "layer" | "motion" | "darkColour" | "vagueLabel", Rule[]> = {
   weight: [
@@ -131,8 +131,8 @@ export const rules: Record<"weight" | "layer" | "motion" | "darkColour" | "vague
   ],
   darkColour: [{ re: new RegExp(`(?<![\\w-])dark:(?:[\\w\\[\\]=-]+:)*(?:${colorUtilities})-`) }],
   vagueLabel: [
-    { re: /<Button\b[^>]*>\s*(?:确定|提交|OK|Ok|Submit)\s*<\/Button>/ },
-    { re: /\b(?:confirmLabel|actionLabel|submitLabel)=["'](?:确定|提交|OK|Ok|Submit)["']/ },
+    { re: /<Button\b[^>]*>\s*(?:确定|提交|確定|送信|OK|Ok|Submit)\s*<\/Button>/ },
+    { re: /\b(?:confirmLabel|actionLabel|submitLabel)=["'](?:确定|提交|確定|送信|OK|Ok|Submit)["']/ },
   ],
 }
 

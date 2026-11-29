@@ -5,7 +5,7 @@ import { Tabs as TabsPrimitive } from "radix-ui"
 import { cn } from "@/lib/utils"
 
 /*
- * Tabs switch between sections of one page (概览 / 成员 / 设置).
+ * Tabs switch between sections of one page (概要 / メンバー / 設定).
  * To switch between 2–4 views of the same content, use Segmented.
  */
 export const Tabs = TabsPrimitive.Root

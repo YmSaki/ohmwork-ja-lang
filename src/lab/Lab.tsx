@@ -86,7 +86,7 @@ export function Readout({ label, value, color, sub }: { label: React.ReactNode; 
   )
 }
 
-/** A sentence that explains the current state in plain words ("电流太大，LED 会烧毁"). */
+/** A sentence that explains the current state in plain words ("電流が大きすぎて、LED が焼損します"). */
 export function LabNote({ tone = "neutral", children }: { tone?: "neutral" | "good" | "warn" | "bad"; children: React.ReactNode }) {
   const color = { neutral: "text-muted-foreground", good: "text-success", warn: "text-warning", bad: "text-destructive" }[tone]
   return (

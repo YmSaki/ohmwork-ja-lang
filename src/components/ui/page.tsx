@@ -105,7 +105,7 @@ export function PageColumns({
   children,
 }: {
   aside: React.ReactNode
-  /** Names the side column for screen readers (「属性」「相关项目」). */
+  /** Names the side column for screen readers (「プロパティ」「関連項目」). */
   asideLabel?: string
   className?: string
   children: React.ReactNode

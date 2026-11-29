@@ -7,7 +7,7 @@ import { useWidth } from "./hooks"
 export interface Axis {
   min: number
   max: number
-  /** Quantity and unit: "时间 (ms)". */
+  /** Quantity and unit: "時間 (ms)". */
   label?: string
   /** Logarithmic axis (min > 0). */
   log?: boolean

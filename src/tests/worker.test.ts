@@ -159,9 +159,9 @@ describe("account service", () => {
       expect(page.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'")
       expect(page.headers.get("X-Frame-Options")).toBe("DENY")
       const htmlText = await page.text()
-      expect(htmlText).toContain("登录后，<strong>Ohmwork</strong> 的学习进度会保存在账号里")
+      expect(htmlText).toContain("ログインすると、<strong>Ohmwork</strong> の学習の進捗がアカウントに保存され")
       expect(htmlText).toContain('autocomplete="current-password"')
-      expect(await (await get({ ...ok, mode: "register" })).text()).toContain("创建账号")
+      expect(await (await get({ ...ok, mode: "register" })).text()).toContain("アカウントを作成")
 
       // values echoed into the page are escaped
       const xss = await get({ ...ok, redirect_uri: `${OHM}/learn?"><script>alert(1)</script>` })
@@ -269,8 +269,8 @@ describe("account service", () => {
       const p = await pkce()
       const page = await h.call(`/authorize?${new URLSearchParams(authorizeFields("demo", `${DEMO}/start`, p))}`)
       const text = await page.text()
-      expect(text).toContain("继续使用 Demo")
-      expect(text).toContain("以 learner 继续")
+      expect(text).toContain("Demo を続ける")
+      expect(text).toContain("learner として続ける")
       const demo = await signIn(h, { app: "demo", redirectUri: `${DEMO}/start`, action: "continue" })
       expect(demo.user.id).toBe(ohm.user.id)
 
@@ -298,7 +298,7 @@ describe("account service", () => {
 
       const wrong = await login("victim", "wrong-password")
       expect(wrong.status).toBe(401)
-      expect(await wrong.text()).toContain("用户名或密码不正确")
+      expect(await wrong.text()).toContain("ユーザー名またはパスワードが正しくありません")
       expect((await login("nobody", "wrong-password")).status).toBe(401)
       expect(h.jar.size).toBe(0)
 
@@ -357,11 +357,11 @@ describe("account service", () => {
       expect((await change({ current: "old-password-1", password: "new-password-1", confirm: "different-1" })).status).toBe(400)
       const ok = await change({ current: "old-password-1", password: "new-password-1", confirm: "new-password-1" })
       expect(ok.status).toBe(200)
-      expect(await ok.text()).toContain("密码已更新")
+      expect(await ok.text()).toContain("パスワードを更新しました")
 
       expect((await h.call("/v1/me", { token: ohm.token })).status).toBe(401)
       expect((await h.call("/v1/me", { token: demo.token })).status).toBe(401)
-      expect(await (await h.call("/")).text()).toContain("当前账号：<strong>careful</strong>")
+      expect(await (await h.call("/")).text()).toContain("現在のアカウント：<strong>careful</strong>")
 
       h.jar.clear()
       expect((await h.call("/login", { form: { username: "careful", password: "old-password-1" } })).status).toBe(401)

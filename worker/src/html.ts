@@ -60,16 +60,16 @@ a{color:var(--fg);text-underline-offset:3px}
 
 function layout(title: string, body: string): string {
   return `<!doctype html>
-<html lang="zh-CN">
+<html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>${esc(title)} · 账号中心</title>
+<title>${esc(title)} · アカウントセンター</title>
 <style>${CSS}</style>
 </head>
 <body><main>
-<p class="brand">账号中心</p>
+<p class="brand">アカウントセンター</p>
 ${body}
 </main></body>
 </html>`
@@ -96,7 +96,7 @@ function hiddenFields(ctx: AuthorizeContext): string {
 }
 
 function backLink(ctx: AuthorizeContext): string {
-  return `<a href="${esc(ctx.redirectUri)}">返回 ${esc(ctx.app.name)}</a>`
+  return `<a href="${esc(ctx.redirectUri)}">${esc(ctx.app.name)} へ戻る</a>`
 }
 
 export function signInPage(opts: {
@@ -109,71 +109,71 @@ export function signInPage(opts: {
   const { ctx, mode } = opts
   const username = esc(opts.username ?? "")
   const register = mode === "register" && ctx
-  const title = register ? "注册" : "登录"
+  const title = register ? "新規登録" : "ログイン"
   const lead = ctx
-    ? `${register ? "注册" : "登录"}后，<strong>${esc(ctx.app.name)}</strong> 的学习进度会保存在账号里，换设备或清缓存也不会丢。`
-    : "登录后可以修改密码。"
+    ? `${register ? "新規登録" : "ログイン"}すると、<strong>${esc(ctx.app.name)}</strong> の学習の進捗がアカウントに保存され、端末を替えたりキャッシュを消したりしても失われません。`
+    : "ログインすると、パスワードを変更できます。"
   const form = `<form method="post" action="${ctx ? "/authorize" : "/login"}">
 ${ctx ? hiddenFields(ctx) : ""}<input type="hidden" name="action" value="${register ? "register" : "login"}">
-<label for="username">用户名</label>
+<label for="username">ユーザー名</label>
 <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="24" value="${username}">
-${register ? `<p class="hint">3–24 位字母、数字、下划线或连字符</p>` : ""}
-<label for="password">密码</label>
+${register ? `<p class="hint">3〜24 文字の英字・数字・アンダースコア・ハイフン</p>` : ""}
+<label for="password">パスワード</label>
 <input id="password" name="password" type="password" autocomplete="${register ? "new-password" : "current-password"}" required maxlength="128">
 ${
   register
-    ? `<p class="hint">至少 8 位</p>
-<label for="confirm">确认密码</label>
+    ? `<p class="hint">8 文字以上</p>
+<label for="confirm">パスワード（確認）</label>
 <input id="confirm" name="confirm" type="password" autocomplete="new-password" required maxlength="128">
-<p class="note">账号不绑定邮箱，忘记密码无法找回，建议让浏览器或密码管理器记住它。</p>`
+<p class="note">アカウントにメールアドレスは紐づけません。パスワードを忘れると復元できないので、ブラウザやパスワードマネージャーに記憶させておくことをおすすめします。</p>`
     : ""
 }
-<button type="submit">${register ? "创建账号" : "登录"}</button>
+<button type="submit">${register ? "アカウントを作成" : "ログイン"}</button>
 </form>`
   const links = ctx
     ? `<div class="links">${
         register
-          ? `<a href="/authorize?${esc(authorizeQuery(ctx))}">已有账号？登录</a>`
-          : `<a href="/authorize?${esc(authorizeQuery(ctx, { mode: "register" }))}">没有账号？注册</a>`
+          ? `<a href="/authorize?${esc(authorizeQuery(ctx))}">アカウントをお持ちの方はログイン</a>`
+          : `<a href="/authorize?${esc(authorizeQuery(ctx, { mode: "register" }))}">アカウントがない方は新規登録</a>`
       }${backLink(ctx)}</div>`
-    : `<p class="note">还没有账号？在课程页面点「登录同步进度」就能注册。</p>`
+    : `<p class="note">アカウントがまだない方は、レッスンのページで「ログインして進捗を同期」を押すと登録できます。</p>`
   return layout(title, `<h1>${title}</h1>\n<p>${lead}</p>\n${alerts(opts)}${form}\n${links}`)
 }
 
 export function continuePage(ctx: AuthorizeContext, username: string): string {
   const name = esc(username)
   return layout(
-    `继续使用 ${ctx.app.name}`,
-    `<h1>继续使用 ${esc(ctx.app.name)}</h1>
-<p>账号中心已登录：<strong>${name}</strong></p>
+    `${ctx.app.name} を続ける`,
+    `<h1>${esc(ctx.app.name)} を続ける</h1>
+<p>アカウントセンターにログイン中：<strong>${name}</strong></p>
 <form method="post" action="/authorize">${hiddenFields(ctx)}<input type="hidden" name="action" value="continue">
-<button type="submit">以 ${name} 继续</button></form>
+<button type="submit">${name} として続ける</button></form>
 <form method="post" action="/authorize">${hiddenFields(ctx)}<input type="hidden" name="action" value="switch">
-<button type="submit" class="secondary">换个账号</button></form>
+<button type="submit" class="secondary">別のアカウントにする</button></form>
 <div class="links">${backLink(ctx)}</div>`,
   )
 }
 
 export function homePage(opts: { username: string; error?: string; notice?: string }): string {
   return layout(
-    "账号中心",
-    `<h1>账号中心</h1>
-<p>当前账号：<strong>${esc(opts.username)}</strong></p>
-${alerts(opts)}<h2>修改密码</h2>
+    "アカウントセンター",
+    `<h1>アカウントセンター</h1>
+<p>現在のアカウント：<strong>${esc(opts.username)}</strong></p>
+${alerts(opts)}<h2>パスワードの変更</h2>
 <form method="post" action="/password">
 <input type="text" name="username" value="${esc(opts.username)}" autocomplete="username" hidden>
-<label for="current">当前密码</label>
+<label for="current">現在のパスワード</label>
 <input id="current" name="current" type="password" autocomplete="current-password" required maxlength="128">
-<label for="password">新密码</label>
+<label for="password">新しいパスワード</label>
 <input id="password" name="password" type="password" autocomplete="new-password" required maxlength="128">
-<p class="hint">至少 8 位</p>
-<label for="confirm">确认新密码</label>
+<p class="hint">8 文字以上</p>
+<label for="confirm">新しいパスワード（確認）</label>
 <input id="confirm" name="confirm" type="password" autocomplete="new-password" required maxlength="128">
-<button type="submit">更新密码</button>
-<p class="note">更新后，其他设备上的登录都会失效，需要重新登录。</p>
+<button type="submit">パスワードを更新</button>
+<p class="note">更新すると、ほかの端末でのログインはすべて無効になり、再ログインが必要になります。</p>
 </form>
-<h2>退出</h2>
-<form method="post" action="/logout"><button type="submit" class="secondary">退出账号中心</button></form>`,
+<h2>ログアウト</h2>
+<form method="post" action="/logout"><button type="submit" class="secondary">アカウントセンターからログアウト</button></form>`,
   )
 }
 
