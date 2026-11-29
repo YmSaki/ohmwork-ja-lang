@@ -1,121 +1,129 @@
-# Ohmwork
+# Ohmwork（日本語版）
 
-交互式电子电路学堂：每个概念配一个能拖、能调、会动的小实验。从电压电流讲到传感器、射频和 PCB 设计，零基础可以按顺序学，有经验的人可以按章节回来温习。
+> **これは [linjiejim/ohmwork](https://github.com/linjiejim/ohmwork)（MIT ライセンス）の日本語訳フォークです。** 元のプロジェクトは中国語で書かれた、インタラクティブな電子回路コースです。このフォークでは、画面の文言、全 54 レッスン、シミュレーションの表示、アカウントサービスのメッセージを日本語に訳し、日本の事情（100 V・50/60 Hz の商用電源、920 MHz 帯と技適、JIS 記号、単3形電池など）に合わせて手を入れています。スラッグ（URL）、ID、コードの構造は元のままなので、元のリポジトリの更新を取り込みやすくなっています。
+>
+> 元のプロジェクトの著作権は原作者（Jim Lin）にあります。ライセンス全文は [LICENSE](LICENSE) を参照してください。
+>
+> **未翻訳の部分：** 解説アニメーション（`src/films/`）のナレーション音声と字幕は、元の中国語のままです。
 
-![Ohmwork 首页：拖动电压滑块，电路里的电流数值、欧姆定律算式和伏安特性曲线同时变化](docs/images/home-desktop.png)
+インタラクティブな電子回路の学び場です。どの概念にも、ドラッグして、調整して、動きを見られる小さな実験が付いています。電圧と電流から、センサ、高周波、基板設計までを扱います。初心者は順番に学べて、経験者は章ごとに復習に戻れます。
 
-**在线体验：<https://ohmwork.linjiejim.com>** · [课程内容](#内容) · [自己加一节课](#加一节课)
+![Ohmwork のホーム画面（元の中国語版のスクリーンショット）：電圧スライダを動かすと、回路の電流値、オームの法則の式、V-I 特性曲線が同時に変わる](docs/images/home-desktop.png)
 
-## 为什么做这个
+**元のサイト（中国語）：<https://ohmwork.linjiejim.com>** · [コース内容](#コース内容) · [レッスンを追加する](#レッスンを追加する)
 
-学电路的时候，通常只有两种材料：
+## なぜ作ったのか
 
-- **教材**：图是静态的。「电压像水压，电流像水流」——读起来都对，但脑子里没有画面，也说不清改一个量另外两个会怎么动。
-- **仿真软件**：能算得很准，但先要会搭网表、选模型、看波形，门槛落在「学电路」之前。
+電気回路を学ぶとき、材料はたいてい次の 2 種類しかありません。
 
-中间那块地方是空的：**想拨一下、马上看到反应，但不想先成为工程师。**
+- **教科書**：図は静止画です。「電圧は水圧、電流は水流のようなもの」。読めば正しいのですが、頭の中に絵が浮かばず、ある量を変えたとき、ほかの 2 つがどう動くかも説明しにくくなります。
+- **シミュレータ**：正確に計算できますが、まずネットリストの組み立て、モデルの選択、波形の読み方を覚える必要があり、「回路を学ぶ」前にハードルがあります。
 
-Ohmwork 就是填这块的。每个概念配一个能动手的模型：拖电压滑块，电流数值、欧姆定律算式和伏安曲线一起变；讲 RC 滤波给一条能改频率的曲线；讲时序给能对拍的波形图。电路图都是自己画的 SVG，公式用 KaTeX 排，不嵌图片，缩放都清楚。
+この間にある空白は埋まっていません。**ちょっといじって、すぐに反応を見たい。でも、その前にエンジニアになりたくはない。**
 
-## 每节课长什么样
+Ohmwork は、その空白を埋めるものです。どの概念にも、手を動かせるモデルが付いています。電圧スライダを動かすと、電流値、オームの法則の式、V-I 曲線がいっしょに変わります。RC フィルタでは周波数を変えられる曲線が、タイミングの説明では並べて比べられる波形図が出てきます。回路図はすべて自前の SVG で、数式は KaTeX で組んでいます。画像は埋め込まないので、拡大しても鮮明です。
 
-- **能拖的仿真**：滑块、开关、波形，改一个参数全页联动，不是截图也不是嵌视频。
-- **一分多钟的配音动画讲解**：每节课开头一段，配文字稿，也可以只看文字。
-- **算出来的，不是编的**：数值由组件里的公式实时计算，图上标的就是算出来的值。
-- **一节十分钟**：难度（入门 / 进阶）和预估时长标在目录里，按章节顺序学或跳着查都行。
+## 各レッスンの内容
 
-手机端同样能拖：
+- **ドラッグできるシミュレーション**：スライダ、スイッチ、波形。1 つのパラメータを変えると、ページ全体が連動して動きます。スクリーンショットでも埋め込み動画でもありません。
+- **1 分あまりのナレーション付き解説アニメーション**：各レッスンの冒頭に 1 本あり、原稿も付いています。文字だけで読むこともできます。
+- **計算した値で、作り物ではない**：数値はコンポーネントの中の式でリアルタイムに計算され、図に書かれているのは計算した値そのものです。
+- **1 レッスン 10 分**：難易度（入門 / 基礎 / 応用）と所要時間が目次に載っています。章の順に学んでも、気になるところだけ拾い読みしても構いません。
 
-<img src="docs/images/home-mobile.png" alt="手机上的 Ohmwork" width="320">
+スマートフォンでも同じようにドラッグできます。
 
-## 运行
+<img src="docs/images/home-mobile.png" alt="スマートフォン上の Ohmwork（元の中国語版のスクリーンショット）" width="320">
+
+## 実行
 
 ```bash
 npm install
 npm run dev        # http://localhost:5273
 ```
 
-需要本地联调登录和进度同步时，另开一个终端启动本地账号服务（Node 22 内置 SQLite 直接运行，自动执行 `worker/migrations/` 建表，数据存在 `.worker.sqlite`）：
+ログインと進捗同期をローカルで試すときは、別のターミナルでローカルのアカウントサービスを起動します（Node 22 内蔵の SQLite でそのまま動き、`worker/migrations/` のテーブル作成も自動で実行され、データは `.worker.sqlite` に保存されます）。
 
 ```bash
-npm run dev:worker   # 账号中心 http://127.0.0.1:8787，开发模式下站点自动连它
+npm run dev:worker   # アカウントセンター http://127.0.0.1:8787。開発モードではサイトが自動でここにつなぐ
 ```
 
 ```bash
-npm run build      # 类型检查 + 打包到 dist/
-npm test           # 课程冒烟测试 + 设计守卫 + 账号与同步测试
+npm run build      # 型チェック + dist/ へのバンドル
+npm test           # レッスンのスモークテスト + デザインガード + アカウントと同期のテスト
 ```
 
-版面检查（文字重叠、出界、横向溢出）在浏览器里跑：开着开发服务器，在控制台执行
-`(await import("/scripts/audit-layout.js")).audit()`，桌面和手机宽度各跑一次。
+レイアウトの検査（文字の重なり、はみ出し、横方向のあふれ）はブラウザで行います。開発サーバを起動した状態で、コンソールで
+`(await import("/scripts/audit-layout.js")).audit()` を実行します。デスクトップ幅とスマートフォン幅で 1 回ずつ実行してください。
 
-### PR 里的截图和录屏
+### PR のスクリーンショットと画面録画
 
 ```bash
-node scripts/pr-assets.mjs 5 login.png account.png   # 5 是 PR 号；还没开 PR 就写 draft
+node scripts/pr-assets.mjs 5 login.png account.png   # 5 は PR 番号。まだ PR を作っていなければ draft と書く
 ```
 
-脚本把文件提交到本仓库的 `refs/pr-assets/pr-5`，在标准输出打印一段 markdown，直接贴进 PR 描述：竖图 240 宽每行三张，横图 460 宽每行两张，文件名当图注。链接钉在提交 SHA 上，之后再传也不会失效。
+このスクリプトは、ファイルをこのリポジトリの `refs/pr-assets/pr-5` にコミットし、そのまま PR の説明に貼れる Markdown を標準出力に出します。縦長の画像は幅 240 で 1 行 3 枚、横長の画像は幅 460 で 1 行 2 枚、ファイル名がキャプションになります。リンクはコミットの SHA に固定されるので、あとから追加でアップロードしても切れません。
 
-- 这个 ref 不在 `refs/heads` 下，`git clone`、`git fetch` 默认都不拉，仓库不会因为截图变大（`git clone --mirror` 会拉）。工作区和暂存区不受影响。
-- 支持 png / jpg / webp / gif / mp4 / mov，单个文件不超过 50 MB。视频会用 ffmpeg 转成 GIF 内嵌（`brew install ffmpeg`），另附原片链接；没装 ffmpeg 就只有链接。
-- **传上去就永久公开**：任何人拿到链接都能打开，旧的 ref 不清理，删掉也不保证马上打不开。截图里不能有真实用户的数据、密钥、token、本机路径。
-- 要有本仓库的推送权限。从 fork 提 PR 的外部贡献者用不了，照旧把图拖进 GitHub 网页的输入框就行。
-- Claude 云端会话只能推 `refs/heads/*`：脚本被拒后会自动改推临时分支 `pr-assets-inbox/<PR号>-<随机>`，[PR assets inbox](.github/workflows/pr-assets-inbox.yml) 工作流把素材搬进 `refs/pr-assets/pr-<PR号>`，再删掉这个分支。打印出的链接推上去就能用，搬完以后也一直能用。
-- 想看一个 PR 传过哪些文件：`git fetch origin refs/pr-assets/pr-5 && git ls-tree -r --name-only FETCH_HEAD`。
+- この ref は `refs/heads` の下にないため、`git clone` や `git fetch` の既定では取得されず、スクリーンショットのせいでリポジトリが大きくなることはありません（`git clone --mirror` では取得されます）。作業ツリーとステージングエリアには影響しません。
+- png / jpg / webp / gif / mp4 / mov に対応し、1 ファイルは 50 MB までです。動画は ffmpeg で GIF に変換して埋め込み（`brew install ffmpeg`）、元の動画へのリンクも付けます。ffmpeg がなければ、リンクだけになります。
+- **アップロードしたものは永久に公開されます**：リンクを知っていれば誰でも開け、古い ref は削除されず、消してもすぐに開けなくなるとは限りません。スクリーンショットには、実在するユーザーのデータ、鍵、トークン、ローカルのパスを写さないでください。
+- このリポジトリへの push 権限が必要です。フォークから PR を出す外部の貢献者は使えないので、いつもどおり GitHub の入力欄に画像をドラッグしてください。
+- Claude のクラウドセッションは `refs/heads/*` にしか push できません。拒否された場合、スクリプトは自動で一時ブランチ `pr-assets-inbox/<PR 番号>-<ランダム>` に切り替え、[PR assets inbox](.github/workflows/pr-assets-inbox.yml) ワークフローが素材を `refs/pr-assets/pr-<PR 番号>` に移してからブランチを削除します。表示されたリンクは、push した直後から使え、移動後もずっと使えます。
+- ある PR でどのファイルをアップロードしたか知りたいとき：`git fetch origin refs/pr-assets/pr-5 && git ls-tree -r --name-only FETCH_HEAD`。
 
-## 部署
+## デプロイ
 
-线上地址 https://ohmwork.linjiejim.com ，托管在 GitHub Pages。推送到 `main` 后，`.github/workflows/deploy.yml` 会先跑测试、打包，再发布；拉取请求只跑检查，不发布。
+元のサイトは https://ohmwork.linjiejim.com にあり、GitHub Pages でホストされています。`main` に push すると、`.github/workflows/deploy.yml` がまずテストとビルドを実行してから公開します。プルリクエストでは検査だけを実行し、公開はしません。
 
-- **域名**：在仓库的 Pages 设置里绑定。DNS 在腾讯云 DNSPod，记录为 `CNAME ohmwork → linjiejim.github.io.`
-- **页面路由**：用的是路径式路由。打包时给每个页面（课程、章节、工具、速查）各写一份 HTML，带它自己的标题、描述和分享卡片，深层链接直接返回 200；另写 `404.html`（不进搜索）兜住其余地址，和 `sitemap.xml`。页面清单和文案在 `src/site/seo.ts`，加课不用另外登记。
-- **分享图**：`public/og.png`（1200 × 630）和 `public/apple-touch-icon.png` 由 `scripts/og-image.mjs` 生成，改了首页或品牌标记后开着开发服务器重跑一次。
-- **可选的登录与进度同步**：账号服务在 `worker/`，是 Jim 各站点共用的一套账号，部署在 Jim 个人 Cloudflare 账号的 `https://account.jimlin.me`，协议和新站点接入方法见 [`worker/README.md`](worker/README.md)。站点没配 `VITE_ACCOUNT_BASE` 时保持纯本地模式，不显示登录入口。不用 `*.workers.dev`：它在中国大陆基本打不开；`linjiejim.com` 的 DNS 在 DNSPod，Worker 也挂不上去，所以用 Cloudflare 上的 `jimlin.me`。要开启时（命令都在 `worker/` 下跑，步骤也写在 `worker/wrangler.toml` 开头）：
-  1. 登录个人账号。本机 wrangler 默认登录的是另一个账号，别切换它，给个人账号建一个命名登录并绑到仓库目录（wrangler 4.169 起支持，仍是实验功能）：`npx wrangler auth create personal`，再 `npx wrangler auth activate personal <仓库根目录>`；之后在仓库里（含 `.claude/worktrees/` 下的工作树）跑 wrangler 都用这个账号，`npx wrangler whoami` 可核对。不想用实验功能时，改用只授权个人账户的 API token（Workers Scripts、D1、Workers Routes 编辑，jimlin.me 的 Zone 读取），写进 `worker/.env` 的 `CLOUDFLARE_API_TOKEN`（已忽略，不进 git，wrangler 会自动读）。
-  2. 创建 D1 数据库并把 `database_id` 填进 `worker/wrangler.toml`：`npm install && npx wrangler d1 create jim-account`。
-  3. 执行建表迁移：`npx wrangler d1 migrations apply jim-account --remote`。
-  4. 部署：`npx wrangler deploy`，首次部署会自动在 `jimlin.me` 下建好 `account` 的记录和证书。
-  5. 在本仓库的 **Settings → Variables → Actions** 新增 `VITE_ACCOUNT_BASE` = `https://account.jimlin.me`，重新触发一次 Pages 部署即可。
+- **ドメイン**：リポジトリの Pages 設定で紐づけます。DNS はテンセントクラウドの DNSPod にあり、レコードは `CNAME ohmwork → linjiejim.github.io.` です。
+- **ページのルーティング**：パス形式のルーティングを使っています。ビルド時に、各ページ（レッスン、章、ツール、早見表）ごとに、それぞれのタイトル、説明文、共有カードを持つ HTML を 1 つずつ書き出すので、深いリンクにも直接 200 が返ります。それ以外のアドレスは `404.html`（検索対象外）で受け、`sitemap.xml` も書き出します。ページの一覧と文言は `src/site/seo.ts` にあり、レッスンを足すときに別途登録する必要はありません。
+- **共有用の画像**：`public/og.png`（1200 × 630）と `public/apple-touch-icon.png` は `scripts/og-image.mjs` が生成します。ホーム画面やブランドマークを変えたら、開発サーバを起動した状態で 1 回実行し直してください。
+- **任意のログインと進捗同期**：アカウントサービスは `worker/` にあります。Jim の各サイトが共通で使うアカウントで、Jim 個人の Cloudflare アカウントの `https://account.jimlin.me` にデプロイされています。プロトコルと新しいサイトのつなぎ方は [`worker/README.md`](worker/README.md) を参照してください。サイトに `VITE_ACCOUNT_BASE` が設定されていなければ、ローカルだけのモードのままで、ログインの入り口は表示されません。`*.workers.dev` は中国本土ではほとんど開けず、`linjiejim.com` の DNS は DNSPod にあって Worker を載せられないため、Cloudflare 上の `jimlin.me` を使っています。有効にするときは次のとおりです（コマンドはすべて `worker/` の下で実行します。手順は `worker/wrangler.toml` の冒頭にも書いてあります）。
+  1. 個人アカウントにログインします。この PC の wrangler が既定でログインしているのは別のアカウントなので、切り替えないでください。個人アカウント用に名前付きのログインを作り、リポジトリのディレクトリに紐づけます（wrangler 4.169 以降で対応、まだ実験的な機能です）：`npx wrangler auth create personal`、続けて `npx wrangler auth activate personal <リポジトリのルート>`。以後、リポジトリの中（`.claude/worktrees/` 以下のワークツリーも含む）で wrangler を実行すると、このアカウントが使われます。`npx wrangler whoami` で確認できます。実験的な機能を使いたくないときは、個人アカウントにだけ権限を与えた API トークン（Workers Scripts、D1、Workers Routes の編集と、jimlin.me の Zone の読み取り）を作り、`worker/.env` の `CLOUDFLARE_API_TOKEN` に書きます（無視設定済みで git には入らず、wrangler が自動で読みます）。
+  2. D1 データベースを作成し、`database_id` を `worker/wrangler.toml` に書きます：`npm install && npx wrangler d1 create jim-account`。
+  3. テーブル作成のマイグレーションを実行します：`npx wrangler d1 migrations apply jim-account --remote`。
+  4. デプロイします：`npx wrangler deploy`。初回のデプロイで、`jimlin.me` の下に `account` のレコードと証明書が自動で作られます。
+  5. このリポジトリの **Settings → Variables → Actions** に `VITE_ACCOUNT_BASE` = `https://account.jimlin.me` を追加し、Pages のデプロイをもう一度起動すれば完了です。
 
-## 内容
+このフォークを自分で公開するときは、ドメイン、DNS、アカウントサービスの設定を、自分の環境に合わせて書き換えてください。
 
-四个阶段、12 章、54 节课，目录在 `src/curriculum/curriculum.ts`：
+## コース内容
 
-1. **电路基础**：电的基础、基本元件、交流与信号
-2. **半导体与模拟电路**：半导体器件、模拟电路、电源
-3. **数字、单片机与传感器**：数字电路、单片机与通信接口、传感器
-4. **无线与设计实战**：射频与无线、读懂原理图、电路与 PCB 设计
+4 つの段階、12 章、54 レッスンで、目次は `src/curriculum/curriculum.ts` にあります。
 
-另有三个随手查的页面：工具箱（常用计算器）、符号速查、术语表。⌘K 搜索全站。学习进度默认存在浏览器本地；登录后同步到云端，换设备、清缓存都不会丢。账号是 Jim 各站点共用的一套（用户名 + 密码）。
+1. **回路の基礎**：電気の基礎、基本部品、交流と信号
+2. **半導体とアナログ回路**：半導体デバイス、アナログ回路、電源
+3. **デジタル、マイコン、センサ**：デジタル回路、マイコンと通信インターフェース、センサ
+4. **無線と設計の実践**：高周波と無線、回路図の読み方、回路と基板の設計
 
-## 结构
+そのほかに、ちょっとした調べもののための 3 つのページがあります。ツールボックス（よく使う計算機）、記号早見表、用語集です。⌘K でサイト全体を検索できます。学習の進捗は、既定ではブラウザのローカルに保存されます。ログインするとクラウドに同期され、端末を替えてもキャッシュを消しても失われません。アカウントは Jim の各サイトで共通のもの（ユーザー名 + パスワード）です。
+
+## 構成
 
 ```
 src/
-  auth/          可选登录（跳转账号中心）与进度同步客户端
-  curriculum/    课程目录和学习进度
-  content/       课程正文，<章>/<课>.mdx
-  widgets/       各章的交互组件，<章>/<组件>.tsx
-  lab/           交互工具包：Lab 外框、Plot 曲线图、Timing 时序图、Schematic 电路图与元件符号
-  mdx/           课程里能直接用的组件（Note、Tip、Warn、Figure、Quiz）
-  site/          站点外壳和页面（首页、章节页、课程页、工具箱、符号速查、术语表）
-  components/ui/ jim-uiux 设计系统组件
-  tests/         课程冒烟测试、设计守卫、账号与同步测试
-worker/          各站点共用的账号服务：账号中心 + 进度同步（Cloudflare Worker + D1），接入说明见 worker/README.md
+  auth/          任意のログイン（アカウントセンターへの遷移）と進捗同期のクライアント
+  curriculum/    レッスンの目次と学習の進捗
+  content/       レッスンの本文。<章>/<レッスン>.mdx
+  widgets/       各章のインタラクティブなコンポーネント。<章>/<コンポーネント>.tsx
+  lab/           インタラクティブ用のツール群：Lab の枠、Plot（曲線グラフ）、Timing（タイミング図）、Schematic（回路図と部品記号）
+  mdx/           レッスンの中でそのまま使えるコンポーネント（Note、Tip、Warn、Figure、Quiz）
+  site/          サイトの外枠とページ（ホーム、章のページ、レッスンのページ、ツールボックス、記号早見表、用語集）
+  components/ui/ jim-uiux デザインシステムのコンポーネント
+  tests/         レッスンのスモークテスト、デザインガード、アカウントと同期のテスト
+worker/          各サイト共通のアカウントサービス：アカウントセンター + 進捗同期（Cloudflare Worker + D1）。つなぎ方は worker/README.md
 docs/
-  AUTHORING.md   怎么写一节课、怎么写交互组件
-  DESIGN.md      设计系统的用法和例外
+  AUTHORING.md   レッスンとインタラクティブなコンポーネントの書き方
+  DESIGN.md      デザインシステムの使い方と例外
 ```
 
-## 加一节课
+## レッスンを追加する
 
-1. 在 `src/curriculum/curriculum.ts` 里登记标题、摘要、难度和时长。
-2. 写 `src/content/<章>/<课>.mdx`，交互组件放 `src/widgets/<章>/`。
-3. 照 `docs/AUTHORING.md` 的规范写，跑 `npm test`。
+1. `src/curriculum/curriculum.ts` に、タイトル、概要、難易度、所要時間を登録します。
+2. `src/content/<章>/<レッスン>.mdx` を書き、インタラクティブなコンポーネントは `src/widgets/<章>/` に置きます。
+3. `docs/AUTHORING.md` の規約に沿って書き、`npm test` を実行します。
 
-技术栈：Vite、React 19、TypeScript、Tailwind CSS v4、MDX、KaTeX、jim-uiux。
+技術スタック：Vite、React 19、TypeScript、Tailwind CSS v4、MDX、KaTeX、jim-uiux。
 
-## 许可
+## ライセンス
 
-[MIT](LICENSE)。课程文字与插图同样按 MIT 授权，欢迎转载和改写，注明来源即可。
+[MIT](LICENSE)。レッスンの文章と図も同じく MIT でライセンスされており、転載や改変は自由です。出典を明記してください。この日本語訳も同じ MIT ライセンスで公開します。
