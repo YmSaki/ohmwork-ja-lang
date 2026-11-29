@@ -19,7 +19,7 @@ export function SpiBusFigure() {
   const a = chipPins(SLAVE_A)
   const b = chipPins(SLAVE_B)
   return (
-    <Schematic width={320} height={235} label="一个 SPI 主机接两个从机：SCK、MOSI、MISO 三根线共用，每个从机各有一根片选线">
+    <Schematic width={320} height={235} label="1 つの SPI マスタに 2 つのスレーブをつなぐ図：SCK、MOSI、MISO の 3 本は共用で、各スレーブに専用のチップセレクト線がある">
       {/* chip selects: one private wire per slave */}
       <Wire points={[m.CS1, [125, 75], [125, 35], a.CS]} />
       <Wire points={[m.CS2, [125, 155], [125, 205], b.CS]} />
@@ -35,7 +35,7 @@ export function SpiBusFigure() {
       <Junction x={180} y={135} color={trace.third} />
       <Chip {...MASTER} />
       <Label x={42} y={119.5} weight={600}>
-        主机
+        マスタ
       </Label>
       <Chip {...SLAVE_A} />
       <Label x={288} y={69.5} weight={600}>
@@ -43,7 +43,7 @@ export function SpiBusFigure() {
       </Label>
       <Chip {...SLAVE_B} />
       <Label x={288} y={179.5} weight={600}>
-        屏幕
+        ディスプレイ
       </Label>
     </Schematic>
   )

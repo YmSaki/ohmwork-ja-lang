@@ -88,18 +88,18 @@ export function DifferentialLab() {
   let note: string
   if (singleErrors > 0) {
     tone = "bad"
-    note = `单端：噪声把 ${singleErrors} 位推过了 1.65 V 的门限，读错了（红点）。差分：同样的噪声同时加在 A 和 B 上，一相减就消掉，${diffErrors === 0 ? "一位没错" : `错了 ${diffErrors} 位`}。`
+    note = `シングルエンド：ノイズが ${singleErrors} ビットを 1.65 V のしきい値の向こうへ押し出し、誤読しました（赤い点）。差動：同じノイズが A と B に同時に乗るので、引き算で消え、${diffErrors === 0 ? "誤りは 1 ビットもありません" : `${diffErrors} ビットが誤りです`}。`
   } else if (amp > V_TH) {
     tone = "neutral"
-    note = `噪声峰值 ${fixed(amp, 1)} V，已经大到能越过单端的门限，只是这一组恰好没碰上采样时刻。换一组噪声再看。`
+    note = `ノイズのピークは ${fixed(amp, 1)} V で、シングルエンドのしきい値を越えるほど大きいのですが、この組ではちょうどサンプリングの瞬間に当たりませんでした。別のノイズで見直してみましょう。`
   } else {
-    note = `噪声峰值 ${fixed(amp, 1)} V，还够不着单端信号的门限（高、低电平离门限各 1.65 V），两种方式都没读错。继续加大。`
+    note = `ノイズのピークは ${fixed(amp, 1)} V で、シングルエンド信号のしきい値（High と Low がそれぞれしきい値から 1.65 V）にまだ届かず、どちらの方式も誤読していません。さらに大きくしてみましょう。`
   }
 
   return (
     <Lab
-      title="单端信号和差分信号"
-      hint="两种方式传同样的 16 位，线上叠加同样的噪声。加大噪声，看谁先出错。"
+      title="シングルエンド信号と差動信号"
+      hint="2 つの方式で同じ 16 ビットを送り、線路には同じノイズが乗ります。ノイズを大きくして、どちらが先に誤るか見てください。"
       onReset={() => {
         setAmp(2.5)
         setSeed(FIRST_SEED)
@@ -110,40 +110,40 @@ export function DifferentialLab() {
           <Plot
             height={180}
             x={{ min: 0, max: BITS.length, ticks: X_TICKS }}
-            y={{ ...Y_AXIS, label: "单端：一根信号线对地的电压 (V)" }}
-            series={[{ points: single, label: "信号 + 噪声", color: trace.voltage }]}
-            lines={[{ y: V_TH, label: "判决门限 1.65 V" }]}
+            y={{ ...Y_AXIS, label: "シングルエンド：信号線 1 本のグランドに対する電圧 (V)" }}
+            series={[{ points: single, label: "信号 + ノイズ", color: trace.voltage }]}
+            lines={[{ y: V_TH, label: "判定しきい値 1.65 V" }]}
             markers={wrong.map((k) => ({ x: k + 0.5, y: single[centre(k)][1], color: trace.power }))}
-            ariaLabel="单端信号叠加噪声后的波形"
+            ariaLabel="ノイズが乗ったシングルエンド信号の波形"
           />
           <Plot
             height={200}
-            x={{ min: 0, max: BITS.length, label: "时间 (位)", ticks: X_TICKS }}
-            y={{ ...Y_AXIS, label: "差分：两根线各自的电压，以及它们的差 (V)" }}
+            x={{ min: 0, max: BITS.length, label: "時間（ビット）", ticks: X_TICKS }}
+            y={{ ...Y_AXIS, label: "差動：2 本の線それぞれの電圧と、その差 (V)" }}
             series={[
               { points: lineA, label: "A", color: trace.voltage, width: 1.5 },
               { points: lineB, label: "B", color: trace.second, width: 1.5 },
-              { points: diff, label: "A − B（接收端只看它）", color: trace.good, width: 2.5 },
+              { points: diff, label: "A − B（受信側はこれだけを見る）", color: trace.good, width: 2.5 },
             ]}
-            ariaLabel="差分对 A、B 叠加同样噪声后的波形，以及 A 减 B"
+            ariaLabel="同じノイズが乗った差動ペア A、B の波形と、A − B"
           />
           <div className="flex flex-col gap-1">
-            <BitRow label="发送" bits={[...BITS]} />
-            <BitRow label="单端收到" bits={singleRx} />
-            <BitRow label="差分收到" bits={diffRx} />
+            <BitRow label="送信" bits={[...BITS]} />
+            <BitRow label="シングルエンドの受信" bits={singleRx} />
+            <BitRow label="差動の受信" bits={diffRx} />
           </div>
         </div>
       </LabStage>
       <LabControls>
-        <SliderField label="共模噪声幅度（峰值）" value={amp} onChange={setAmp} min={0} max={4} step={0.1} unit="V" color={trace.power} />
-        <ControlField label="噪声">
-          <Button onClick={() => setSeed((s) => s + 1)}>换一组噪声</Button>
+        <SliderField label="コモンモードノイズの振幅（ピーク）" value={amp} onChange={setAmp} min={0} max={4} step={0.1} unit="V" color={trace.power} />
+        <ControlField label="ノイズ">
+          <Button onClick={() => setSeed((s) => s + 1)}>ノイズを替える</Button>
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="单端误码" value={`${singleErrors} / ${BITS.length} 位`} color={trace.power} />
-        <Readout label="差分误码" value={`${diffErrors} / ${BITS.length} 位`} color={trace.good} />
-        <Readout label="差分电压 A − B" value="±2 V" sub="不随噪声变化" />
+        <Readout label="シングルエンドの誤り" value={`${singleErrors} / ${BITS.length} ビット`} color={trace.power} />
+        <Readout label="差動の誤り" value={`${diffErrors} / ${BITS.length} ビット`} color={trace.good} />
+        <Readout label="差動電圧 A − B" value="±2 V" sub="ノイズで変わらない" />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

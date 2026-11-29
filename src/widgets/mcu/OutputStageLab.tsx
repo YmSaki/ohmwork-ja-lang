@@ -40,25 +40,25 @@ export function OutputStageLab() {
   const pin: "high" | "low" | "float" = nOn ? "low" : pOn || pullup ? "high" : "float"
   // the only current in this picture: pull-up → pin → lower transistor → ground
   const i = nOn && pullup ? VDD / R_PULL : 0
-  const pinText = pin === "high" ? "3.3 V" : pin === "low" ? "0 V" : "悬空"
-  const upper = kind === "od" ? "不用" : pOn ? "导通" : "关断"
-  const lower = nOn ? "导通" : "关断"
+  const pinText = pin === "high" ? "3.3 V" : pin === "low" ? "0 V" : "フローティング"
+  const upper = kind === "od" ? "未使用" : pOn ? "オン" : "オフ"
+  const lower = nOn ? "オン" : "オフ"
 
   let tone: "neutral" | "good" | "warn" = "neutral"
   let note: string
   if (kind === "pp") {
     note =
       out === "1"
-        ? `推挽输出 1：上管导通，把引脚接到 3.3 V，可以向外供电流（拉电流）。${pullup ? "外接的上拉这时不起作用。" : ""}`
-        : `推挽输出 0：下管导通，把引脚接到地，可以吸收流进来的电流（灌电流）。${pullup ? `上拉电阻上白白流着 ${formatSI(i, "A")}。` : ""}`
+        ? `プッシュプル出力 1：上側のトランジスタがオンになり、ピンを 3.3 V につなぎます。外へ電流を出せます（ソース電流）。${pullup ? "外付けのプルアップは、このとき働きません。" : ""}`
+        : `プッシュプル出力 0：下側のトランジスタがオンになり、ピンをグランドにつなぎます。流れ込む電流を吸い込めます（シンク電流）。${pullup ? `プルアップ抵抗には無駄に ${formatSI(i, "A")} が流れ続けます。` : ""}`
   } else if (out === "0") {
-    note = `开漏输出 0：下管导通，引脚被拉到地。${pullup ? `上拉电阻上流过 ${formatSI(i, "A")}。` : ""}`
+    note = `オープンドレイン出力 0：下側のトランジスタがオンになり、ピンがグランドへ引かれます。${pullup ? `プルアップ抵抗には ${formatSI(i, "A")} が流れます。` : ""}`
   } else if (pullup) {
     tone = "good"
-    note = "开漏输出 1：下管关断，芯片「放手」，由外面的上拉电阻把引脚拉到 3.3 V。"
+    note = "オープンドレイン出力 1：下側のトランジスタがオフになり、IC は「手を離し」、外付けのプルアップ抵抗がピンを 3.3 V に引きます。"
   } else {
     tone = "warn"
-    note = "开漏输出 1，却没有上拉：没有管子导通，引脚处于高阻，电平没人决定。开漏输出必须配上拉电阻。"
+    note = "オープンドレイン出力 1 なのにプルアップがありません。どのトランジスタもオンにならず、ピンはハイインピーダンスで、誰もレベルを決めません。オープンドレイン出力にはプルアップ抵抗が必須です。"
   }
 
   /*
@@ -71,8 +71,8 @@ export function OutputStageLab() {
    */
   return (
     <Lab
-      title="推挽输出和开漏输出"
-      hint="切换输出类型，让程序写 1 或 0，看哪只管子导通、引脚是什么电平。"
+      title="プッシュプル出力とオープンドレイン出力"
+      hint="出力の種類を切り替え、プログラムに 1 か 0 を書かせて、どのトランジスタがオンになり、ピンがどんなレベルになるか見ます。"
       onReset={() => {
         setKind("pp")
         setOut("1")
@@ -80,14 +80,14 @@ export function OutputStageLab() {
       }}
     >
       <LabStage>
-        <Schematic width={300} height={200} label="输出引脚内部的上管和下管，以及外接的上拉电阻">
+        <Schematic width={300} height={200} label="出力ピン内部の上側・下側のトランジスタと、外付けのプルアップ抵抗">
           <rect x={16} y={6} width={134} height={188} rx={6} stroke="var(--input)" strokeDasharray="4 4" />
           <Label x={24} y={21} anchor="start" muted>
-            芯片内部
+            IC の内部
           </Label>
           <rect x={24} y={66} width={20} height={80} rx={3} />
           <Label x={34} y={162} muted>
-            控制
+            制御
           </Label>
           <Wire points={[[44, 76], [56, 76]]} />
           <Wire points={[[44, 136], [56, 136]]} />
@@ -96,13 +96,13 @@ export function OutputStageLab() {
           <Mosfet type="n" x={86} y={136} dim={!nOn} />
           {/* names beside the transistors (kept out of the parts so they do not fade with them) */}
           <Label x={114} y={73} anchor="start">
-            上管
+            上側
           </Label>
           <Label x={114} y={88} anchor="start" muted>
             {upper}
           </Label>
           <Label x={114} y={133} anchor="start">
-            下管
+            下側
           </Label>
           <Label x={114} y={148} anchor="start" muted>
             {lower}
@@ -114,32 +114,32 @@ export function OutputStageLab() {
           {pullup && (
             <>
               <Rail x={200} y={46} label="3.3 V" />
-              <Resistor x={200} y={76} rot={90} label="外接上拉" value={formatSI(R_PULL, "Ω")} />
+              <Resistor x={200} y={76} rot={90} label="外付けプルアップ" value={formatSI(R_PULL, "Ω")} />
               <Junction x={200} y={106} />
               <Wire points={[[200, 46], [200, 106], [100, 106], [100, 166]]} current={i} scale={0.0007} color="none" />
             </>
           )}
-          <Port x={250} y={106} label="引脚" />
+          <Port x={250} y={106} label="ピン" />
           <Label x={200} y={130} color={pin === "float" ? undefined : trace.voltage} muted={pin === "float"}>
             {pinText}
           </Label>
         </Schematic>
       </LabStage>
       <LabControls columns={3}>
-        <ControlField label="输出类型">
+        <ControlField label="出力の種類">
           <Segmented
-            aria-label="输出类型"
+            aria-label="出力の種類"
             value={kind}
             onValueChange={setKind}
             options={[
-              { value: "pp", label: "推挽" },
-              { value: "od", label: "开漏" },
+              { value: "pp", label: "プッシュプル" },
+              { value: "od", label: "オープンドレイン" },
             ]}
           />
         </ControlField>
-        <ControlField label="程序往引脚写">
+        <ControlField label="プログラムがピンに書く値">
           <Segmented
-            aria-label="程序往引脚写"
+            aria-label="プログラムがピンに書く値"
             value={out}
             onValueChange={setOut}
             options={[
@@ -148,12 +148,12 @@ export function OutputStageLab() {
             ]}
           />
         </ControlField>
-        <SwitchField label="外接上拉电阻" checked={pullup} onChange={setPullup} />
+        <SwitchField label="外付けプルアップ抵抗" checked={pullup} onChange={setPullup} />
       </LabControls>
       <LabReadouts>
-        <Readout label="上管" value={upper} />
-        <Readout label="下管" value={lower} />
-        <Readout label="引脚" value={pin === "high" ? "3.3 V（高）" : pin === "low" ? "0 V（低）" : "高阻（悬空）"} color={trace.voltage} />
+        <Readout label="上側" value={upper} />
+        <Readout label="下側" value={lower} />
+        <Readout label="ピン" value={pin === "high" ? "3.3 V（High）" : pin === "low" ? "0 V（Low）" : "ハイインピーダンス（フローティング）"} color={trace.voltage} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

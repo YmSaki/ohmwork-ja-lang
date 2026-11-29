@@ -11,8 +11,8 @@ const I_SINK_MAX = 3e-3
 const T_MAX = 2000
 
 const MODES = {
-  std: { name: "标准模式", rate: "100 kHz", limit: 1000 },
-  fast: { name: "快速模式", rate: "400 kHz", limit: 300 },
+  std: { name: "スタンダードモード", rate: "100 kHz", limit: 1000 },
+  fast: { name: "ファストモード", rate: "400 kHz", limit: 300 },
 } as const
 
 /**
@@ -35,19 +35,19 @@ export function I2cPullupLab() {
   const overload = sink > I_SINK_MAX
 
   let tone: "good" | "warn" | "bad" = "good"
-  let note = `上升时间 ${formatSI(rise * 1e-9, "s")}，在${name}的 ${limit} ns 以内；拉低时灌电流 ${formatSI(sink, "A")}，也没超过 3 mA。这组取值可以用。`
+  let note = `立ち上がり時間は ${formatSI(rise * 1e-9, "s")} で、${name}の ${limit} ns 以内です。Low に引くときの吸い込み電流 ${formatSI(sink, "A")} も 3 mA を超えていません。この組み合わせの値は使えます。`
   if (overload) {
     tone = "bad"
-    note = `上拉太小：器件拉低总线时要吸收 ${formatSI(sink, "A")}，超过规范的 3 mA，低电平可能压不到 0.4 V 以下。`
+    note = `プルアップが小さすぎます。デバイスがバスを Low に引くとき ${formatSI(sink, "A")} を吸い込む必要があり、規格の 3 mA を超えるので、Low レベルを 0.4 V 以下に下げられないかもしれません。`
   } else if (slow) {
     tone = "warn"
-    note = `上升时间 ${formatSI(rise * 1e-9, "s")}，超过${name}的 ${limit} ns 上限：电平还没爬过高电平门限，时钟就该变了。减小上拉电阻，或者降低速率。`
+    note = `立ち上がり時間 ${formatSI(rise * 1e-9, "s")} が${name}の上限 ${limit} ns を超えています。レベルが High のしきい値に届く前に、クロックが変わってしまいます。プルアップ抵抗を小さくするか、速度を下げてください。`
   }
 
   return (
     <Lab
-      title="上拉电阻与上升沿"
-      hint="器件一松手，上拉电阻就给总线电容充电。调电阻和电容，看上升沿有多慢。"
+      title="プルアップ抵抗と立ち上がりエッジ"
+      hint="デバイスが手を離すと、プルアップ抵抗がバスの容量を充電します。抵抗と容量を調整して、立ち上がりがどれだけ遅くなるか見てください。"
       onReset={() => {
         setR(4700)
         setCPf(100)
@@ -58,26 +58,26 @@ export function I2cPullupLab() {
         <Plot
           height={220}
           x={{ min: 0, max: T_MAX, label: "時間 (ns)", format: (v) => String(Math.round(v)) }}
-          y={{ min: 0, max: 4.2, label: "SCL 电压 (V)", ticks: [0, 1, 2, 3, 4] }}
-          series={[{ fn: (t) => VDD * (1 - Math.exp(-t / tau)), label: "松手后的上升沿", color: trace.voltage }]}
+          y={{ min: 0, max: 4.2, label: "SCL 電圧 (V)", ticks: [0, 1, 2, 3, 4] }}
+          series={[{ fn: (t) => VDD * (1 - Math.exp(-t / tau)), label: "手を離したあとの立ち上がりエッジ", color: trace.voltage }]}
           lines={[
             { y: 0.7 * VDD, label: "70%" },
             { y: 0.3 * VDD, label: "30%" },
-            { x: t30 + limit, label: "最迟在这里到 70%", color: slow ? trace.power : trace.good },
+            { x: t30 + limit, label: "遅くともここで 70% に到達", color: slow ? trace.power : trace.good },
           ]}
           markers={[
             { x: t30, y: 0.3 * VDD, color: trace.voltage },
             { x: t70, y: 0.7 * VDD, color: trace.voltage },
           ]}
         />
-        <p className="mt-2 text-caption text-muted-foreground">两个圆点是电压升到 30% 和 70% 的时刻，它们之间的间隔就是上升时间。</p>
+        <p className="mt-2 text-caption text-muted-foreground">2 つの丸は電圧が 30% と 70% に達した時刻で、その間隔が立ち上がり時間です。</p>
       </LabStage>
       <LabControls columns={3}>
-        <SliderField label="上拉电阻" value={r} onChange={setR} min={470} max={22000} log snap="E12" unit="Ω" />
-        <SliderField label="总线电容" value={cPf} onChange={setCPf} min={10} max={400} step={10} format={(v) => `${v} pF`} />
-        <ControlField label="速率">
+        <SliderField label="プルアップ抵抗" value={r} onChange={setR} min={470} max={22000} log snap="E12" unit="Ω" />
+        <SliderField label="バスの容量" value={cPf} onChange={setCPf} min={10} max={400} step={10} format={(v) => `${v} pF`} />
+        <ControlField label="速度">
           <Segmented
-            aria-label="速率"
+            aria-label="速度"
             value={mode}
             onValueChange={setMode}
             options={[
@@ -88,9 +88,9 @@ export function I2cPullupLab() {
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label={<>上升时间 <Tex>{String.raw`\approx 0.8473\,RC`}</Tex></>} value={formatSI(rise * 1e-9, "s")} color={trace.voltage} />
-        <Readout label={`${name}上限`} value={`${limit} ns`} color={slow ? trace.power : trace.good} sub={slow ? "超了" : "满足"} />
-        <Readout label="拉低时的灌电流" value={formatSI(sink, "A")} color={trace.current} sub={overload ? "超过 3 mA" : "上限 3 mA"} />
+        <Readout label={<>立ち上がり時間 <Tex>{String.raw`\approx 0.8473\,RC`}</Tex></>} value={formatSI(rise * 1e-9, "s")} color={trace.voltage} />
+        <Readout label={`${name}の上限`} value={`${limit} ns`} color={slow ? trace.power : trace.good} sub={slow ? "超過" : "OK"} />
+        <Readout label="Low に引くときの吸い込み電流" value={formatSI(sink, "A")} color={trace.current} sub={overload ? "3 mA 超過" : "上限 3 mA"} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

@@ -1,4 +1,4 @@
-/** Small helpers shared by the widgets of the 单片机与通信接口 chapter. */
+/** Small helpers shared by the widgets of the マイコンと通信インターフェース chapter. */
 
 /** A repeatable pseudo-random number in [0, 1) for an integer. Widgets use it instead of Math.random so a render never changes the picture. */
 export function hash01(i: number): number {

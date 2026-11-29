@@ -33,7 +33,7 @@ const DEFAULT_CHAR = "A"
 
 /** "A" → 'A', a space is named so it can be seen. */
 function charName(code: number): string {
-  return code === 0x20 ? "空格" : `'${String.fromCharCode(code)}'`
+  return code === 0x20 ? "スペース" : `'${String.fromCharCode(code)}'`
 }
 
 /**
@@ -59,10 +59,10 @@ export function UartFrameLab() {
   const data = Array.from({ length: 8 }, (_, k) => ((byte >> k) & 1) as 0 | 1)
   const ones = data.reduce<number>((a, b) => a + b, 0)
   const frame: { name: string; level: 0 | 1 }[] = [
-    { name: "起始", level: 0 },
+    { name: "スタート", level: 0 },
     ...data.map((level, k) => ({ name: `D${k}`, level })),
-    ...(parity === "none" ? [] : [{ name: "校验", level: ((parity === "even" ? ones : ones + 1) % 2) as 0 | 1 }]),
-    { name: "停止", level: 1 },
+    ...(parity === "none" ? [] : [{ name: "パリティ", level: ((parity === "even" ? ones : ones + 1) % 2) as 0 | 1 }]),
+    { name: "ストップ", level: 1 },
   ]
   const n = IDLE + frame.length + IDLE
 
@@ -82,9 +82,9 @@ export function UartFrameLab() {
   const tx: Level[] = [1, 1, ...frame.map((b) => b.level), 1, 1]
   const rx: Level[] = [1, 1, ...samples.map((s) => s.level), 1, 1]
   const spans: TimingSpan[] = [
-    { from: 0, to: IDLE, label: "空闲" },
+    { from: 0, to: IDLE, label: "アイドル" },
     ...frame.map((b, k) => ({ from: IDLE + k, to: IDLE + k + 1, label: b.name, highlight: !samples[k].ok })),
-    { from: n - IDLE, to: n, label: "空闲" },
+    { from: n - IDLE, to: n, label: "アイドル" },
   ]
   const marks: TimingMark[] = samples.map((s) => ({ at: Math.min(n, IDLE + s.at), color: s.ok ? trace.good : trace.power }))
 
@@ -104,23 +104,23 @@ export function UartFrameLab() {
   let tone: "neutral" | "good" | "bad" = "neutral"
   let note: string
   if (pos != null) {
-    note = sending ? `正在发送「${sending.name}」：TX 线是${sending.level ? "高" : "低"}电平，保持 ${formatSI(bitTime, "s")}。` : "线路空闲：TX 保持高电平。"
+    note = sending ? `「${sending.name}」を送信中：TX 線は ${sending.level ? "High" : "Low"} で、${formatSI(bitTime, "s")} のあいだ保持します。` : "線路はアイドル：TX は High を保ちます。"
   } else if (firstBad >= 0) {
     tone = "bad"
-    note = `偏差 ${sig(Math.abs(drift))}%：误差一位位累积，从「${frame[firstBad].name}」起，采样点滑进了相邻的位。接收端读到 ${hex(rxByte)}${rxByte === byte ? "（这个字符碰巧没读错，换一个就会错）" : `，而不是 ${hex(byte)}`}${framingError ? "，停止位还读成了 0，报帧错误" : ""}。`
+    note = `ずれ ${sig(Math.abs(drift))}%：誤差が 1 ビットごとに累積し、「${frame[firstBad].name}」からサンプル点が隣のビットにずれ込みます。受信側は ${hex(rxByte)} を読み取りました${rxByte === byte ? "（この文字はたまたま誤読しませんでしたが、別の文字なら誤ります）" : `。正しい値は ${hex(byte)} です`}${framingError ? "。ストップビットも 0 と読まれ、フレーミングエラーになります" : ""}。`
   } else if (drift === 0) {
     tone = "good"
-    note = "两边波特率完全一致：每个采样点（竖虚线）都落在一位的正中间。"
+    note = "両側のボーレートが完全に一致しています。どのサンプル点（縦の破線）も、ビットのちょうど真ん中に当たります。"
   } else {
     tone = "good"
-    note = `接收端${drift > 0 ? "快" : "慢"} ${sig(Math.abs(drift))}%：采样点一位比一位${drift > 0 ? "提前" : "滞后"}，到停止位累计偏了 ${fixed(lastShift, 2)} 位，还在位内，读到的仍是 ${hex(byte)}。`
+    note = `受信側が ${sig(Math.abs(drift))}% ${drift > 0 ? "速い" : "遅い"}：サンプル点が 1 ビットごとに${drift > 0 ? "早く" : "遅く"}なり、ストップビットまでに累計で ${fixed(lastShift, 2)} ビットずれますが、まだビットの範囲内で、読み取り値は ${hex(byte)} のままです。`
   }
-  if (!valid && pos == null) note = `输入框里不是可打印的 ASCII 字符，按 ${DEFAULT_CHAR} 发送。${note}`
+  if (!valid && pos == null) note = `入力欄が印字可能な ASCII 文字ではないので、${DEFAULT_CHAR} として送ります。${note}`
 
   return (
     <Lab
-      title="一帧串口数据"
-      hint="上面一行是 TX 线上的波形，下面一行是接收端读到的每一位。拖动波特率偏差，看采样点（竖虚线）怎么跑偏。"
+      title="シリアル通信の 1 フレーム"
+      hint="上の行は TX 線の波形、下の行は受信側が読み取った各ビットです。ボーレートのずれを動かして、サンプル点（縦の破線）がどうずれていくか見てください。"
       onReset={() => {
         setText(DEFAULT_CHAR)
         setBaud("9600")
@@ -133,24 +133,24 @@ export function UartFrameLab() {
         <Timing
           signals={[
             { label: "TX", values: tx },
-            { label: "读到", values: rx, color: trace.second },
+            { label: "読み取り", values: rx, color: trace.second },
           ]}
           spans={spans}
           marks={marks}
           cursor={pos ?? undefined}
           minSlot={28}
-          ariaLabel={`串口帧时序图：字符 ${charName(byte)}，TX 线和接收端读到的位`}
+          ariaLabel={`シリアルフレームのタイミングチャート：文字 ${charName(byte)}、TX 線と受信側が読み取ったビット`}
         />
-        <p className="mt-2 text-caption text-muted-foreground">竖虚线是接收端的采样时刻。带底色的位，采样点已经落到别的位上。</p>
+        <p className="mt-2 text-caption text-muted-foreground">縦の破線は受信側のサンプリング時刻です。色つきのビットは、サンプル点がすでに別のビットに入っています。</p>
       </LabStage>
       <LabControls>
-        <ControlField label="要发送的字符">
-          <Input aria-label="要发送的字符" className="w-16 text-center" value={text} onChange={(e) => setText(e.target.value.slice(-1))} />
-          <Button onClick={() => setPos(0)}>发送一帧</Button>
+        <ControlField label="送信する文字">
+          <Input aria-label="送信する文字" className="w-16 text-center" value={text} onChange={(e) => setText(e.target.value.slice(-1))} />
+          <Button onClick={() => setPos(0)}>1 フレーム送る</Button>
         </ControlField>
-        <ControlField label="波特率">
+        <ControlField label="ボーレート">
           <Segmented
-            aria-label="波特率"
+            aria-label="ボーレート"
             value={baud}
             onValueChange={setBaud}
             options={[
@@ -159,30 +159,30 @@ export function UartFrameLab() {
             ]}
           />
         </ControlField>
-        <ControlField label="校验位">
+        <ControlField label="パリティビット">
           <Segmented
-            aria-label="校验位"
+            aria-label="パリティビット"
             value={parity}
             onValueChange={setParity}
             options={[
-              { value: "none", label: "无" },
-              { value: "even", label: "偶校验" },
-              { value: "odd", label: "奇校验" },
+              { value: "none", label: "なし" },
+              { value: "even", label: "偶数パリティ" },
+              { value: "odd", label: "奇数パリティ" },
             ]}
           />
         </ControlField>
-        <SliderField label="接收端波特率偏差" value={drift} onChange={setDrift} min={-10} max={10} step={0.5} format={(v) => `${v > 0 ? "+" : ""}${sig(v)}%`} />
+        <SliderField label="受信側のボーレートのずれ" value={drift} onChange={setDrift} min={-10} max={10} step={0.5} format={(v) => `${v > 0 ? "+" : ""}${sig(v)}%`} />
       </LabControls>
       <LabReadouts>
-        <Readout label="发送" value={`${charName(byte)} = ${hex(byte)}`} sub={`二进制 ${bin(byte)}，低位先发`} />
-        <Readout label="每位时长" value={formatSI(bitTime, "s")} sub={`一帧 ${frame.length} 位，${formatSI(frame.length * bitTime, "s")}`} />
+        <Readout label="送信" value={`${charName(byte)} = ${hex(byte)}`} sub={`2 進数 ${bin(byte)}、下位ビットから送る`} />
+        <Readout label="1 ビットの長さ" value={formatSI(bitTime, "s")} sub={`1 フレーム ${frame.length} ビット、${formatSI(frame.length * bitTime, "s")}`} />
         <Readout
-          label="接收端读到"
+          label="受信側の読み取り"
           value={`${hex(rxByte)}${rxByte >= 0x20 && rxByte <= 0x7e ? ` ${charName(rxByte)}` : ""}`}
-          sub={framingError ? "帧错误：停止位不是 1" : rxByte === byte ? "和发送的一致" : "读错了"}
+          sub={framingError ? "フレーミングエラー：ストップビットが 1 でない" : rxByte === byte ? "送信と一致" : "誤読"}
           color={trace.second}
         />
-        <Readout label="停止位处的偏移" value={`${fixed(lastShift, 2)} 位`} sub="超过 0.5 位就采错" />
+        <Readout label="ストップビット位置でのずれ" value={`${fixed(lastShift, 2)} ビット`} sub="0.5 ビットを超えると誤サンプル" />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

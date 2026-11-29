@@ -127,20 +127,20 @@ export function SpiLab() {
   let tone: "neutral" | "good" = "neutral"
   let note: string
   if (k === 0) {
-    note = `片选拉低，传输开始，时钟还没动。主机准备发 ${hex(master)}，从机准备回 ${hex(slave)}，都是高位先发。`
+    note = `チップセレクトが Low になって転送が始まりましたが、クロックはまだ動いていません。マスタは ${hex(master)} を、スレーブは ${hex(slave)} を送る準備ができていて、どちらも上位ビットから送ります。`
   } else if (k < 8) {
-    note = `过了 ${k} 个采样沿：主机的高 ${k} 位已经移进从机，从机的高 ${k} 位也移进了主机。两边同时在发、同时在收。`
+    note = `サンプリングエッジを ${k} 個過ぎました。マスタの上位 ${k} ビットはスレーブへ、スレーブの上位 ${k} ビットもマスタへ移りました。両側が同時に送り、同時に受けています。`
   } else {
     tone = "good"
-    note = `8 个时钟之后，两个寄存器的内容正好对调：主机收到 ${hex(slave)}，从机收到 ${hex(master)}。模式 ${mode} 在${rising ? "上升" : "下降"}沿采样。`
+    note = `8 クロック後、2 つのレジスタの中身がちょうど入れ替わりました。マスタは ${hex(slave)} を、スレーブは ${hex(master)} を受け取りました。モード ${mode} では${rising ? "立ち上がり" : "立ち下がり"}エッジでサンプルします。`
   }
-  const fixes = [masterParsed == null && `主机字节不是 00–FF 的十六进制数，按 ${hex(DEFAULT_MASTER)} 处理。`, slaveParsed == null && `从机字节不是 00–FF 的十六进制数，按 ${hex(DEFAULT_SLAVE)} 处理。`].filter(Boolean)
+  const fixes = [masterParsed == null && `マスタのバイトが 00〜FF の 16 進数ではないので、${hex(DEFAULT_MASTER)} として扱います。`, slaveParsed == null && `スレーブのバイトが 00〜FF の 16 進数ではないので、${hex(DEFAULT_SLAVE)} として扱います。`].filter(Boolean)
   if (fixes.length) note = `${fixes.join("")}${note}`
 
   return (
     <Lab
-      title="SPI：一个字节的交换"
-      hint="切换四种模式，看时钟的空闲电平和采样沿（竖虚线）怎么变。拖动时钟数，看两个移位寄存器一位位交换。"
+      title="SPI：1 バイトの交換"
+      hint="4 つのモードを切り替えて、クロックのアイドルレベルとサンプリングエッジ（縦の破線）がどう変わるか見ます。クロック数を動かして、2 つのシフトレジスタが 1 ビットずつ入れ替わる様子を見ましょう。"
       onReset={() => {
         setMode("0")
         setMasterText("A5")
@@ -160,22 +160,22 @@ export function SpiLab() {
           spans={spans}
           marks={edges.map((at) => ({ at, color: trace.good }))}
           cursor={cursor}
-          ariaLabel={`SPI 模式 ${mode} 的时序图：主机发 ${hex(master)}，从机回 ${hex(slave)}`}
+          ariaLabel={`SPI モード ${mode} のタイミングチャート：マスタが ${hex(master)} を送り、スレーブが ${hex(slave)} を返す`}
         />
-        <p className="mt-2 text-caption text-muted-foreground">竖虚线是采样沿，两边都在这一刻读数据线。双线是「无所谓」，虚线是高阻。</p>
+        <p className="mt-2 text-caption text-muted-foreground">縦の破線がサンプリングエッジで、両側がこの瞬間にデータ線を読みます。二重線は「どちらでもよい」、点線はハイインピーダンスを表します。</p>
         <div className="mt-4 grid gap-x-6 gap-y-4 @lg:grid-cols-2">
-          <ShiftRegister title="主机的移位寄存器" value={masterNow} arrived={k} ownColor={MOSI_COLOR} otherColor={MISO_COLOR} caption="左端移出 → MOSI，MISO → 右端移入" />
-          <ShiftRegister title="从机的移位寄存器" value={slaveNow} arrived={k} ownColor={MISO_COLOR} otherColor={MOSI_COLOR} caption="左端移出 → MISO，MOSI → 右端移入" />
+          <ShiftRegister title="マスタのシフトレジスタ" value={masterNow} arrived={k} ownColor={MOSI_COLOR} otherColor={MISO_COLOR} caption="左端から出る → MOSI、MISO → 右端から入る" />
+          <ShiftRegister title="スレーブのシフトレジスタ" value={slaveNow} arrived={k} ownColor={MISO_COLOR} otherColor={MOSI_COLOR} caption="左端から出る → MISO、MOSI → 右端から入る" />
         </div>
       </LabStage>
       <LabControls>
-        <ControlField label="SPI 模式">
+        <ControlField label="SPI モード">
           <Segmented
-            aria-label="SPI 模式"
+            aria-label="SPI モード"
             value={mode}
             onValueChange={setMode}
             options={[
-              { value: "0", label: "模式 0" },
+              { value: "0", label: "モード 0" },
               { value: "1", label: "1" },
               { value: "2", label: "2" },
               { value: "3", label: "3" },
@@ -183,7 +183,7 @@ export function SpiLab() {
           />
         </ControlField>
         <SliderField
-          label="已经过的时钟数"
+          label="経過したクロック数"
           value={k}
           onChange={(v) => {
             setAnim(null)
@@ -194,29 +194,29 @@ export function SpiLab() {
           step={1}
           format={(v) => `${v} / 8`}
         />
-        <ControlField label="主机发送（十六进制）">
+        <ControlField label="マスタの送信（16 進数）">
           <span className="tabular text-small text-muted-foreground">0x</span>
-          <Input aria-label="主机发送的字节，十六进制" className="w-16" value={masterText} maxLength={4} onChange={(e) => setMasterText(e.target.value)} />
+          <Input aria-label="マスタが送るバイト（16 進数）" className="w-16" value={masterText} maxLength={4} onChange={(e) => setMasterText(e.target.value)} />
           <Button
             onClick={() => {
               setStep(8)
               setAnim(0)
             }}
           >
-            交换一个字节
+            1 バイトを交換
           </Button>
         </ControlField>
-        <ControlField label="从机回应（十六进制）">
+        <ControlField label="スレーブの応答（16 進数）">
           <span className="tabular text-small text-muted-foreground">0x</span>
-          <Input aria-label="从机回应的字节，十六进制" className="w-16" value={slaveText} maxLength={4} onChange={(e) => setSlaveText(e.target.value)} />
+          <Input aria-label="スレーブが返すバイト（16 進数）" className="w-16" value={slaveText} maxLength={4} onChange={(e) => setSlaveText(e.target.value)} />
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="模式" value={`模式 ${mode}`} sub={`CPOL = ${cpol}，CPHA = ${cpha}`} />
-        <Readout label="时钟空闲时" value={cpol ? "高电平" : "低电平"} />
-        <Readout label="采样沿" value={rising ? "上升沿" : "下降沿"} sub={`每个周期的第${cpha ? "二" : "一"}个沿`} color={trace.good} />
-        <Readout label="主机寄存器" value={hex(masterNow)} color={MOSI_COLOR} />
-        <Readout label="从机寄存器" value={hex(slaveNow)} color={MISO_COLOR} />
+        <Readout label="モード" value={`モード ${mode}`} sub={`CPOL = ${cpol}，CPHA = ${cpha}`} />
+        <Readout label="クロックのアイドル時" value={cpol ? "High" : "Low"} />
+        <Readout label="サンプリングエッジ" value={rising ? "立ち上がりエッジ" : "立ち下がりエッジ"} sub={`各周期の${cpha ? "2" : "1"} 番目のエッジ`} color={trace.good} />
+        <Readout label="マスタのレジスタ" value={hex(masterNow)} color={MOSI_COLOR} />
+        <Readout label="スレーブのレジスタ" value={hex(slaveNow)} color={MISO_COLOR} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

@@ -83,22 +83,22 @@ export function DebounceLab() {
   let note: string
   if (count === 0) {
     tone = "bad"
-    note = `消抖时间 ${hold} ms 比这次按住的时间（约 ${fixed(held, 1)} ms）还长，这次按下没被认出来。真人按键通常按住 100 ms 以上，10–20 ms 的消抖不会漏。`
+    note = `デバウンス時間 ${hold} ms が、今回押していた時間（約 ${fixed(held, 1)} ms）より長いので、この押下は認識されませんでした。人が押すボタンは通常 100 ms 以上押され続けるので、10〜20 ms のデバウンスなら取りこぼしません。`
   } else if (count === 1) {
     tone = "good"
-    note = `电平要保持 ${hold} ms 不变才算数。每一段弹跳都比这短，全被忽略，只数到 1 次按下。代价是晚 ${hold} ms 才反应，人感觉不出来。`
+    note = `レベルが ${hold} ms 変わらずに続いて初めて有効になります。チャタリングの各区間はそれより短いので、すべて無視され、押下は 1 回だけ数えられます。代わりに反応が ${hold} ms 遅れますが、人には感じられません。`
   } else if (hold === 0) {
     tone = "warn"
-    note = `没有消抖：每个下降沿都被当成一次按下。你只按了一下，单片机数到 ${count} 次。`
+    note = `デバウンスなし：立ち下がりエッジのたびに 1 回の押下とみなされます。押したのは 1 回だけなのに、マイコンは ${count} 回と数えました。`
   } else {
     tone = "warn"
-    note = `${hold} ms 还不够：有的弹跳比它长，被当成了新的按下，数到 ${count} 次。`
+    note = `${hold} ms ではまだ足りません。チャタリングの中にはそれより長いものがあり、新しい押下とみなされて ${count} 回と数えられました。`
   }
 
   return (
     <Lab
-      title="按键抖动与消抖"
-      hint="按键接了上拉：松开是高电平，按下是低电平。按一下，再拖动消抖时间。"
+      title="ボタンのチャタリングとデバウンス"
+      hint="ボタンにはプルアップがついていて、離すと High、押すと Low になります。1 回押してから、デバウンス時間を動かしてみましょう。"
       onReset={() => {
         setBounce(FIRST)
         setHold(10)
@@ -109,31 +109,31 @@ export function DebounceLab() {
           <Plot
             height={150}
             x={{ min: 0, max: T_MAX, ticks: TICKS }}
-            y={{ min: -0.5, max: 4, label: "引脚电压 (V)", ticks: [0, VDD] }}
-            series={[{ points: staircase(edges, VDD), label: "原始信号：触点在弹跳", color: trace.voltage, step: true }]}
-            ariaLabel="按键引脚上的原始电压"
+            y={{ min: -0.5, max: 4, label: "ピンの電圧 (V)", ticks: [0, VDD] }}
+            series={[{ points: staircase(edges, VDD), label: "生の信号：接点がバウンスしている", color: trace.voltage, step: true }]}
+            ariaLabel="ボタンのピンにかかる生の電圧"
           />
           <Plot
             height={170}
             x={{ min: 0, max: T_MAX, label: "時間 (ms)", ticks: TICKS }}
-            y={{ min: -0.25, max: 1.5, label: "程序认定的电平 (0 / 1)", ticks: [0, 1] }}
-            series={[{ points: staircase(clean, 1), label: "消抖之后", color: trace.second, step: true }]}
+            y={{ min: -0.25, max: 1.5, label: "プログラムが認識するレベル (0 / 1)", ticks: [0, 1] }}
+            series={[{ points: staircase(clean, 1), label: "デバウンス後", color: trace.second, step: true }]}
             markers={falls.filter((x) => x <= T_MAX).map((x) => ({ x, y: 0.5, color: trace.power }))}
-            ariaLabel="消抖之后程序认定的电平"
+            ariaLabel="デバウンス後にプログラムが認識するレベル"
           />
-          <p className="text-caption text-muted-foreground">圆点：单片机在这里记下一次「按下」。为了看清弹跳，这次只按住了不到 30 ms。</p>
+          <p className="text-caption text-muted-foreground">丸：マイコンがここで 1 回の「押下」を記録します。チャタリングを見やすくするため、今回は 30 ms 未満しか押していません。</p>
         </div>
       </LabStage>
       <LabControls>
-        <ControlField label="按键">
-          <Button onClick={() => setBounce(randomBounce())}>按下按键</Button>
+        <ControlField label="ボタン">
+          <Button onClick={() => setBounce(randomBounce())}>ボタンを押す</Button>
         </ControlField>
-        <SliderField label="消抖时间" value={hold} onChange={setHold} min={0} max={30} step={0.5} unit="ms" color={trace.second} />
+        <SliderField label="デバウンス時間" value={hold} onChange={setHold} min={0} max={30} step={0.5} unit="ms" color={trace.second} />
       </LabControls>
       <LabReadouts>
-        <Readout label="原始信号的下降沿" value={`${rawFalls} 个`} color={trace.voltage} />
-        <Readout label="触点稳定闭合了" value={`${fixed(held, 1)} ms`} />
-        <Readout label="单片机数到" value={`${count} 次按下`} color={trace.power} />
+        <Readout label="生の信号の立ち下がりエッジ" value={`${rawFalls} 個`} color={trace.voltage} />
+        <Readout label="接点が安定して閉じていた時間" value={`${fixed(held, 1)} ms`} />
+        <Readout label="マイコンが数えた回数" value={`${count} 回の押下`} color={trace.power} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>
