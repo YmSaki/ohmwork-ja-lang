@@ -12,7 +12,7 @@ import { Bjt, Diode, Ground, Inductor, Junction, Port, Rail, Resistor, Schematic
  */
 export function RelayDriverFigure() {
   return (
-    <Schematic width={280} height={226} label="单片机引脚经过 1 kΩ 电阻驱动 NPN 三极管，三极管接在继电器线圈和地之间，线圈两端反向并联一只续流二极管">
+    <Schematic width={280} height={226} label="マイコンのピンが 1 kΩ の抵抗を通して NPN トランジスタを駆動する。トランジスタはリレーのコイルとグランドの間にあり、コイルの両端にはフリーホイールダイオードが逆向きに並列接続されている">
       <Rail x={160} y={40} label="5 V" />
       <Wire points={[[160, 40], [160, 50]]} />
       <Wire points={[[100, 50], [160, 50]]} />
@@ -22,8 +22,8 @@ export function RelayDriverFigure() {
       <Wire points={[[50, 160], [56, 160]]} />
       <Junction x={160} y={50} />
       <Junction x={160} y={110} />
-      <Inductor x={160} y={80} rot={90} label="继电器线圈" value="约 70 mA" />
-      <Diode x={100} y={80} rot={270} label="续流二极管" value="1N4148" labelSide="left" />
+      <Inductor x={160} y={80} rot={90} label="リレーのコイル" value="約 70 mA" />
+      <Diode x={100} y={80} rot={270} label="フリーホイールダイオード" value="1N4148" labelSide="left" />
       <Bjt x={146} y={160} label="S8050" />
       <Resistor x={86} y={160} label="1 kΩ" />
       <Port x={50} y={160} label="GPIO" side="left" />

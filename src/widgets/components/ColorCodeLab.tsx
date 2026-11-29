@@ -18,25 +18,25 @@ interface BandColor {
 
 /* The standard resistor colour code (IEC 60062). The hex values are the paint on the real part, so they are data, not theme. */
 const COLORS: BandColor[] = [
-  { key: "black", name: "黑", hex: "#1c1c1c", digit: 0, exp: 0 }, // design-allow: 色环是实物颜色
-  { key: "brown", name: "棕", hex: "#7b4a1e", digit: 1, exp: 1, tol: 1 }, // design-allow: 色环是实物颜色
-  { key: "red", name: "红", hex: "#d0281e", digit: 2, exp: 2, tol: 2 }, // design-allow: 色环是实物颜色
-  { key: "orange", name: "橙", hex: "#f07f13", digit: 3, exp: 3 }, // design-allow: 色环是实物颜色
-  { key: "yellow", name: "黄", hex: "#f5d10d", digit: 4, exp: 4 }, // design-allow: 色环是实物颜色
-  { key: "green", name: "绿", hex: "#2e9e4b", digit: 5, exp: 5, tol: 0.5 }, // design-allow: 色环是实物颜色
-  { key: "blue", name: "蓝", hex: "#2b63c9", digit: 6, exp: 6, tol: 0.25 }, // design-allow: 色环是实物颜色
-  { key: "violet", name: "紫", hex: "#8e44ad", digit: 7, exp: 7, tol: 0.1 }, // design-allow: 色环是实物颜色
-  { key: "grey", name: "灰", hex: "#8c8c8c", digit: 8 }, // design-allow: 色环是实物颜色
-  { key: "white", name: "白", hex: "#f7f7f7", digit: 9 }, // design-allow: 色环是实物颜色
-  { key: "gold", name: "金", hex: "#c9a227", exp: -1, tol: 5 }, // design-allow: 色环是实物颜色
-  { key: "silver", name: "银", hex: "#bfc3c7", exp: -2, tol: 10 }, // design-allow: 色环是实物颜色
+  { key: "black", name: "黒", hex: "#1c1c1c", digit: 0, exp: 0 }, // design-allow: カラーバンドは実物の色
+  { key: "brown", name: "茶", hex: "#7b4a1e", digit: 1, exp: 1, tol: 1 }, // design-allow: カラーバンドは実物の色
+  { key: "red", name: "赤", hex: "#d0281e", digit: 2, exp: 2, tol: 2 }, // design-allow: カラーバンドは実物の色
+  { key: "orange", name: "橙", hex: "#f07f13", digit: 3, exp: 3 }, // design-allow: カラーバンドは実物の色
+  { key: "yellow", name: "黄", hex: "#f5d10d", digit: 4, exp: 4 }, // design-allow: カラーバンドは実物の色
+  { key: "green", name: "緑", hex: "#2e9e4b", digit: 5, exp: 5, tol: 0.5 }, // design-allow: カラーバンドは実物の色
+  { key: "blue", name: "青", hex: "#2b63c9", digit: 6, exp: 6, tol: 0.25 }, // design-allow: カラーバンドは実物の色
+  { key: "violet", name: "紫", hex: "#8e44ad", digit: 7, exp: 7, tol: 0.1 }, // design-allow: カラーバンドは実物の色
+  { key: "grey", name: "灰", hex: "#8c8c8c", digit: 8 }, // design-allow: カラーバンドは実物の色
+  { key: "white", name: "白", hex: "#f7f7f7", digit: 9 }, // design-allow: カラーバンドは実物の色
+  { key: "gold", name: "金", hex: "#c9a227", exp: -1, tol: 5 }, // design-allow: カラーバンドは実物の色
+  { key: "silver", name: "銀", hex: "#bfc3c7", exp: -2, tol: 10 }, // design-allow: カラーバンドは実物の色
 ]
 const BY_KEY = Object.fromEntries(COLORS.map((c) => [c.key, c])) as Record<ColorKey, BandColor>
 
 /* Body paint: carbon-film parts (usually 4 bands) are beige, metal-film parts (usually 5 bands) are blue. */
 const BODY = {
-  "4": "#e3cfa4", // design-allow: 碳膜电阻本体的实物颜色
-  "5": "#8fbadb", // design-allow: 金属膜电阻本体的实物颜色
+  "4": "#e3cfa4", // design-allow: 炭素皮膜抵抗の本体の実物の色
+  "5": "#8fbadb", // design-allow: 金属皮膜抵抗の本体の実物の色
 }
 
 type Role = "first" | "digit" | "mult" | "tol"
@@ -47,8 +47,8 @@ const ROLES: Record<Count, Role[]> = {
   "5": ["first", "digit", "digit", "mult", "tol"],
 }
 const ROLE_NAME: Record<Count, string[]> = {
-  "4": ["第一位数字", "第二位数字", "倍率", "精度"],
-  "5": ["第一位数字", "第二位数字", "第三位数字", "倍率", "精度"],
+  "4": ["第 1 数字", "第 2 数字", "乗数", "許容差"],
+  "5": ["第 1 数字", "第 2 数字", "第 3 数字", "乗数", "許容差"],
 }
 /** Band centres along the body (which spans x = 62 … 238). The tolerance band sits apart, as on the real part. */
 const BAND_X: Record<Count, number[]> = {
@@ -121,17 +121,17 @@ export function ColorCodeLab({ keepAs }: { keepAs?: string }) {
 
   return (
     <Lab
-      title="色环读数器"
-      hint="先选 4 环还是 5 环，再给每一环选颜色。试着拼出 5 kΩ，看看会怎样。"
+      title="カラーコードリーダー"
+      hint="まず 4 本帯か 5 本帯かを選び、各帯の色を選びます。5 kΩ を作ってみると、何が起きるでしょうか。"
       onReset={() => {
         setCount("4")
         setPicked(INITIAL)
       }}
     >
       <LabStage>
-        <Schematic width={300} height={130} label={`一只 ${count} 环电阻，色环依次是${bands.map((c) => c.name).join("、")}`}>
+        <Schematic width={300} height={130} label={`${count} 本帯の抵抗。帯の色は順に ${bands.map((c) => c.name).join("、")}`}>
           <Label x={62} y={24} anchor="start" muted>
-            从色环密的一端读起 →
+            帯が詰まっている側から読む →
           </Label>
           {/* leads, then the body */}
           <path d="M12 60H62M238 60H288" strokeWidth={3} />
@@ -154,21 +154,21 @@ export function ColorCodeLab({ keepAs }: { keepAs?: string }) {
         </Schematic>
       </LabStage>
       <LabControls columns={3}>
-        <ControlField label="色环数">
+        <ControlField label="帯の本数">
           <Segmented
-            aria-label="色环数"
+            aria-label="帯の本数"
             value={count}
             onValueChange={setCount}
             options={[
-              { value: "4", label: "4 环" },
-              { value: "5", label: "5 环" },
+              { value: "4", label: "4 本帯" },
+              { value: "5", label: "5 本帯" },
             ]}
           />
         </ControlField>
         {roles.map((role, i) => (
-          <ControlField key={`${count}-${i}`} label={`第 ${i + 1} 环 · ${ROLE_NAME[count][i]}`}>
+          <ControlField key={`${count}-${i}`} label={`第 ${i + 1} 帯 · ${ROLE_NAME[count][i]}`}>
             <Select
-              aria-label={`第 ${i + 1} 环的颜色`}
+              aria-label={`第 ${i + 1} 帯の色`}
               value={bands[i].key}
               onValueChange={(key) => setBand(i, key as ColorKey)}
               options={allowed(role).map((c) => ({
@@ -186,18 +186,18 @@ export function ColorCodeLab({ keepAs }: { keepAs?: string }) {
         ))}
       </LabControls>
       <LabReadouts>
-        <Readout label="阻值" value={formatSI(value, "Ω")} />
-        <Readout label="精度" value={`±${tol}%`} />
-        <Readout label="合格范围" value={`${formatSI(lo, "Ω", 4)} – ${formatSI(hi, "Ω", 4)}`} />
-        <Readout label={`${series.name} 标准值`} value={standard ? "是" : "不是"} />
+        <Readout label="抵抗値" value={formatSI(value, "Ω")} />
+        <Readout label="許容差" value={`±${tol}%`} />
+        <Readout label="許容範囲" value={`${formatSI(lo, "Ω", 4)} – ${formatSI(hi, "Ω", 4)}`} />
+        <Readout label={`${series.name} 標準値`} value={standard ? "はい" : "いいえ"} />
       </LabReadouts>
       {standard ? (
         <LabNote tone="good">
-          {sum}，精度 ±{tol}%：实测落在 {formatSI(lo, "Ω", 4)} 到 {formatSI(hi, "Ω", 4)} 之间都算合格。它是 {series.name} 系列的标准值，买得到。
+          {sum}、許容差 ±{tol}%：実測値が {formatSI(lo, "Ω", 4)} から {formatSI(hi, "Ω", 4)} の間にあれば合格です。{series.name} 系列の標準値なので、入手できます。
         </LabNote>
       ) : (
         <LabNote tone="warn">
-          {sum}。读法没错，但它不在 {series.name} 系列里，市面上基本买不到。最接近的标准值是 {formatSI(scale10(below, exp3), "Ω")} 和 {formatSI(scale10(above, exp3), "Ω")}。
+          {sum}。読み方は正しいのですが、{series.name} 系列にない値なので、市販品はほぼ見つかりません。もっとも近い標準値は {formatSI(scale10(below, exp3), "Ω")} と {formatSI(scale10(above, exp3), "Ω")} です。
         </LabNote>
       )}
     </Lab>

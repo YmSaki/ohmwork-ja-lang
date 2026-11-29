@@ -41,29 +41,29 @@ export function ImpedancePhaseLab() {
 
   const hz = formatSI(freq, "Hz")
   const amps = formatSI(ip, "A")
-  const phaseText = lead === 0 ? "同相" : `电流${lead > 0 ? "超前" : "滞后"} ${fixed(Math.abs(lead), kind === "rc" ? 1 : 0)}°`
+  const phaseText = lead === 0 ? "同相" : `電流が${lead > 0 ? "進み" : "遅れ"} ${fixed(Math.abs(lead), kind === "rc" ? 1 : 0)}°`
   const nearShort = z < 5
 
   let note: React.ReactNode
   if (kind === "r") {
-    note = `电阻：电流和电压同时到达波峰。不管频率怎么变，阻抗都是 ${ohms(R)}，电流峰值都是 ${amps}。`
+    note = `抵抗：電流と電圧は同時にピークに達します。周波数が変わっても、インピーダンスは ${ohms(R)}、電流のピークは ${amps} のままです。`
   } else if (kind === "c") {
     note = nearShort
-      ? `电容：${hz} 时容抗只剩 ${ohms(xc)}，对这么高的频率它近乎短路，1 V 就推出 ${amps} 的电流。相位关系不变，电流仍然超前 90°。`
-      : `电容：电流比电压早四分之一个周期到达波峰（超前 90°）。${hz} 时容抗 ${ohms(xc)}，电流峰值 ${amps}。`
+      ? `コンデンサ：${hz} ではリアクタンスが ${ohms(xc)} しかなく、これだけ高い周波数ではほぼ短絡です。1 V で ${amps} の電流が流れます。位相関係は変わらず、電流は 90° 進んだままです。`
+      : `コンデンサ：電流は電圧より 4 分の 1 周期早くピークに達します（90° 進み）。${hz} ではリアクタンスは ${ohms(xc)}、電流のピークは ${amps} です。`
   } else if (kind === "l") {
     note = nearShort
-      ? `电感：${hz} 时感抗只剩 ${ohms(xl)}，对这么低的频率它近乎一根导线，1 V 就推出 ${amps} 的电流。相位关系不变，电流仍然滞后 90°。`
-      : `电感：电流比电压晚四分之一个周期到达波峰（滞后 90°）。${hz} 时感抗 ${ohms(xl)}，电流峰值 ${amps}。`
+      ? `インダクタ：${hz} ではリアクタンスが ${ohms(xl)} しかなく、これだけ低い周波数ではほぼ電線と同じです。1 V で ${amps} の電流が流れます。位相関係は変わらず、電流は 90° 遅れたままです。`
+      : `インダクタ：電流は電圧より 4 分の 1 周期遅れてピークに達します（90° 遅れ）。${hz} ではリアクタンスは ${ohms(xl)}、電流のピークは ${amps} です。`
   } else {
     note =
       xc > 3 * R
-        ? `容抗 ${ohms(xc)} 比电阻大得多，总阻抗 ${ohms(z)} 主要由电容决定。电流超前 ${fixed(lead, 1)}°，整体更像一只电容。`
+        ? `容量性リアクタンス ${ohms(xc)} は抵抗よりずっと大きく、全体のインピーダンス ${ohms(z)} はほぼコンデンサで決まります。電流は ${fixed(lead, 1)}° 進み、全体としてコンデンサに近い振る舞いです。`
         : xc < R / 3
-          ? `容抗只有 ${ohms(xc)}，比电阻小得多，总阻抗 ${ohms(z)} 几乎就是电阻。电流只超前 ${fixed(lead, 1)}°，整体更像一只电阻。`
+          ? `容量性リアクタンスは ${ohms(xc)} しかなく抵抗よりずっと小さいので、全体のインピーダンス ${ohms(z)} はほぼ抵抗そのものです。電流の進みは ${fixed(lead, 1)}° だけで、全体として抵抗に近い振る舞いです。`
           : (
             <>
-              串联后的阻抗是 <Tex>{String.raw`\sqrt{R^2 + X_C^2} = ${tex.si(z, "Ω")}`}</Tex>，不是直接相加的 {ohms(R + xc)}。电流超前 {fixed(lead, 1)}°，落在电阻的 0° 和电容的 90° 之间。
+              直列にしたインピーダンスは <Tex>{String.raw`\sqrt{R^2 + X_C^2} = ${tex.si(z, "Ω")}`}</Tex>で、単純に足した {ohms(R + xc)} にはなりません。電流は {fixed(lead, 1)}° 進み、抵抗の 0° とコンデンサの 90° の間に入ります。
             </>
           )
   }
@@ -85,8 +85,8 @@ export function ImpedancePhaseLab() {
 
   return (
     <Lab
-      title="电压和电流，谁先到波峰"
-      hint="换一种元件接到交流信号源上，对比两条曲线的波峰（圆点）谁在前。再拖频率，看电流大小和相位各自怎么变。"
+      title="電圧と電流、どちらが先にピークに達するか"
+      hint="交流信号源につなぐ部品を替えて、2 本の曲線のピーク（丸）のどちらが先かを比べます。さらに周波数を動かして、電流の大きさと位相がそれぞれどう変わるか見てください。"
       onReset={() => {
         setKind("c")
         setFreq(1000)
@@ -94,7 +94,7 @@ export function ImpedancePhaseLab() {
     >
       <LabStage>
         <div className="grid items-center gap-x-6 gap-y-4 @xl:grid-cols-[auto_minmax(0,1fr)]">
-          <Schematic width={250} height={185} label="交流信号源接着被测元件的回路">
+          <Schematic width={250} height={185} label="交流信号源に測定対象の部品をつないだ回路">
             {kind === "rc" ? (
               <>
                 <Wire
@@ -131,16 +131,16 @@ export function ImpedancePhaseLab() {
                 [40, 140],
               ]}
             />
-            <Source x={40} y={110} rot={90} kind="ac" label="信号源" value="峰值 1 V" />
+            <Source x={40} y={110} rot={90} kind="ac" label="信号源" value="ピーク 1 V" />
             {element}
           </Schematic>
           <Plot
             height={220}
-            x={{ min: 0, max: 2, label: "时间 (周期)", ticks: [0, 0.5, 1, 1.5, 2] }}
-            y={{ min: -1.25, max: 1.25, label: "电压和电流（各按自身峰值缩放）", ticks: [-1, 0, 1] }}
+            x={{ min: 0, max: 2, label: "時間（周期）", ticks: [0, 0.5, 1, 1.5, 2] }}
+            y={{ min: -1.25, max: 1.25, label: "電圧と電流（それぞれ自身のピークで正規化）", ticks: [-1, 0, 1] }}
             series={[
-              { points: v, label: `电压，峰值 ${formatSI(VP, "V")}`, color: trace.voltage },
-              { points: i, label: `电流，峰值 ${amps}`, color: trace.current, dashed: true },
+              { points: v, label: `電圧、ピーク ${formatSI(VP, "V")}`, color: trace.voltage },
+              { points: i, label: `電流、ピーク ${amps}`, color: trace.current, dashed: true },
             ]}
             markers={[
               { x: 1.25, y: 1, color: trace.voltage },
@@ -150,25 +150,25 @@ export function ImpedancePhaseLab() {
         </div>
       </LabStage>
       <LabControls>
-        <ControlField label="接在信号源上的元件">
+        <ControlField label="信号源につなぐ部品">
           <Segmented
-            aria-label="接在信号源上的元件"
+            aria-label="信号源につなぐ部品"
             value={kind}
             onValueChange={setKind}
             options={[
-              { value: "r", label: "电阻" },
-              { value: "c", label: "电容" },
-              { value: "l", label: "电感" },
-              { value: "rc", label: "RC 串联" },
+              { value: "r", label: "抵抗" },
+              { value: "c", label: "コンデンサ" },
+              { value: "l", label: "インダクタ" },
+              { value: "rc", label: "RC 直列" },
             ]}
           />
         </ControlField>
-        <SliderField label="频率 f" value={freq} onChange={setFreq} min={10} max={1e6} log unit="Hz" />
+        <SliderField label="周波数 f" value={freq} onChange={setFreq} min={10} max={1e6} log unit="Hz" />
       </LabControls>
       <LabReadouts>
-        <Readout label="阻抗大小 |Z|" value={ohms(z)} sub={kind === "rc" ? <Tex>{String.raw`\sqrt{R^2 + X_C^2}`}</Tex> : kind === "c" ? "容抗 Xc" : kind === "l" ? "感抗 XL" : "电阻 R"} />
-        <Readout label="电流峰值" value={amps} sub={<Tex>{String.raw`1\,\mathrm{V} / |Z|`}</Tex>} color={trace.current} />
-        <Readout label="相位" value={phaseText} sub={lead === 0 ? "波峰同时到" : lead > 0 ? "电流的波峰先到" : "电流的波峰后到"} />
+        <Readout label="インピーダンスの大きさ |Z|" value={ohms(z)} sub={kind === "rc" ? <Tex>{String.raw`\sqrt{R^2 + X_C^2}`}</Tex> : kind === "c" ? "容量性リアクタンス Xc" : kind === "l" ? "誘導性リアクタンス XL" : "抵抗 R"} />
+        <Readout label="電流のピーク" value={amps} sub={<Tex>{String.raw`1\,\mathrm{V} / |Z|`}</Tex>} color={trace.current} />
+        <Readout label="位相" value={phaseText} sub={lead === 0 ? "ピークが同時" : lead > 0 ? "電流のピークが先" : "電流のピークが後"} />
       </LabReadouts>
       <LabNote tone={nearShort ? "warn" : "neutral"}>{note}</LabNote>
     </Lab>

@@ -20,18 +20,18 @@ export function KclNodeLab() {
   const mA = (v: number) => formatSI(v / 1000, "A")
 
   let note: string
-  if (i1 === 0 && i2 === 0) note = "三条支路都没有电流。0 = 0 + 0，定律照样成立。"
-  else if (i3 === 0) note = `流进 ${formatSI(i1, "A")}，全部从支路 2 流走，支路 3 上没有电流。`
-  else if (i2 === 0) note = `支路 2 上没有电流，流进来的 ${formatSI(i1, "A")} 全部从支路 3 流走。`
+  if (i1 === 0 && i2 === 0) note = "3 本の枝のどれにも電流が流れていません。0 = 0 + 0 で、法則はそのまま成り立ちます。"
+  else if (i3 === 0) note = `流れ込む ${formatSI(i1, "A")} は、すべて枝 2 から流れ出ます。枝 3 には電流が流れません。`
+  else if (i2 === 0) note = `枝 2 には電流が流れず、流れ込む ${formatSI(i1, "A")} はすべて枝 3 から流れ出ます。`
   else if (reversed) {
-    const lead = i1 === 0 ? `I1 是 0，支路 2 却要流走 ${formatSI(i2, "A")}。这些电流` : `支路 2 要流走 ${formatSI(i2, "A")}，比 I1 送来的 ${formatSI(i1, "A")} 还多。差的 ${formatSI(-i3, "A")} `
-    note = `${lead}只能由支路 3 补进来：I3 算出来是负数，说明它的实际方向和图上假设的相反，是流进节点的。`
-  } else note = `流进节点 ${formatSI(i1, "A")}，流出 ${formatSI(i2, "A")} + ${formatSI(i3, "A")}。进多少，出多少，节点上不会攒下电荷。`
+    const lead = i1 === 0 ? `I1 は 0 なのに、枝 2 からは ${formatSI(i2, "A")} が流れ出ようとします。この電流は` : `枝 2 から流れ出る ${formatSI(i2, "A")} は、I1 が運んでくる ${formatSI(i1, "A")} より多くなります。不足分の ${formatSI(-i3, "A")} は`
+    note = `${lead}枝 3 から補うしかありません。I3 が負の値になるのは、実際の向きが図で仮定した向きと逆で、節点へ流れ込んでいるということです。`
+  } else note = `節点に流れ込むのは ${formatSI(i1, "A")}、流れ出るのは ${formatSI(i2, "A")} + ${formatSI(i3, "A")} です。入った分だけ出ていくので、節点に電荷はたまりません。`
 
   return (
     <Lab
-      title="节点上的电流"
-      hint="调 I1 和 I2，I3 会自己变成让进出相等的那个值。"
+      title="節点を流れる電流"
+      hint="I1 と I2 を調整すると、I3 は出入りが等しくなる値に自動で変わります。"
       onReset={() => {
         setIn1(5)
         setOut2(3)
@@ -42,7 +42,7 @@ export function KclNodeLab() {
           Node at (140, 75). I1 arrives from (30, 75); I2 leaves along the top to (270, 30); I3 along the bottom to (270, 120).
           Arrows with their values: I1 under its wire (y = 89), I2 and I3 inside the fork (y = 42 and y = 108).
         */}
-        <Schematic width={300} height={150} label="一个节点连着三条支路：一条流入，两条流出">
+        <Schematic width={300} height={150} label="1 つの節点に 3 本の枝がつながり、1 本が流入、2 本が流出する">
           <Wire points={[[30, 75], [140, 75]]} current={i1} scale={SCALE} />
           <Wire points={[[140, 75], [140, 30], [270, 30]]} current={i2} scale={SCALE} />
           <Wire points={[[140, 75], [140, 120], [270, 120]]} current={i3} scale={SCALE} />
@@ -60,13 +60,13 @@ export function KclNodeLab() {
         </Schematic>
       </LabStage>
       <LabControls>
-        <SliderField label="流进节点的 I1" value={in1} onChange={setIn1} min={0} max={10} step={0.5} format={mA} color={trace.current} />
-        <SliderField label="支路 2 流走的 I2" value={out2} onChange={setOut2} min={0} max={10} step={0.5} format={mA} color={trace.current} />
+        <SliderField label="節点に流れ込む I1" value={in1} onChange={setIn1} min={0} max={10} step={0.5} format={mA} color={trace.current} />
+        <SliderField label="枝 2 から流れ出る I2" value={out2} onChange={setOut2} min={0} max={10} step={0.5} format={mA} color={trace.current} />
       </LabControls>
       <LabReadouts>
         <Readout label="I1（流入）" value={formatSI(i1, "A")} color={trace.current} />
         <Readout label="I2（流出）" value={formatSI(i2, "A")} color={trace.current} />
-        <Readout label={<Tex>{"I_3 = I_1 - I_2"}</Tex>} value={formatSI(i3, "A")} color={trace.current} sub={reversed ? "负号：实际是流入" : "流出"} />
+        <Readout label={<Tex>{"I_3 = I_1 - I_2"}</Tex>} value={formatSI(i3, "A")} color={trace.current} sub={reversed ? "負の値：実際は流入" : "流出"} />
       </LabReadouts>
       <LabNote tone={reversed ? "warn" : "neutral"}>{note}</LabNote>
     </Lab>

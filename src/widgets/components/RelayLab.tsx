@@ -61,8 +61,8 @@ export function RelayLab() {
 
   return (
     <Lab
-      title="继电器：小电流控制大负载"
-      hint="按住按键给线圈通电，看衔铁怎么动。再把灯改接到常闭触点试试。"
+      title="リレー：小さな電流で大きな負荷を制御する"
+      hint="ボタンを押し続けてコイルに通電し、接極子の動きを見ます。次に、ランプを b 接点（常閉）につなぎ替えてみましょう。"
       onReset={() => {
         setPressed(false)
         setContact("no")
@@ -73,14 +73,14 @@ export function RelayLab() {
         {/*
           Control loop (left): battery (30,110) + (30,80) − (30,140); push-button (70,40) from (40,40) to (100,40);
           coil (115,100) vertical from (115,70) to (115,130); bottom rail y = 170.
-          Load loop (right): armature pivot (170,130); contacts 常开 (154,73) and 常闭 (186,73);
+          Load loop (right): armature pivot (170,130); contacts NO (154,73) and NC (186,73);
           lamp (225,40) from (195,40) to (255,40); battery (270,110) + (270,80) − (270,140).
           The two loops share no wire: the left one ends at x = 115, the right one starts at x = 154.
         */}
-        <Schematic width={300} height={185} label="左边是 5 V 电源、按键和继电器线圈组成的控制回路，右边是 12 V 电源、灯和继电器触点组成的被控回路，两个回路之间没有导线相连">
+        <Schematic width={300} height={185} label="左は 5 V 電源、ボタン、リレーのコイルでできた制御回路。右は 12 V 電源、ランプ、リレーの接点でできた被制御回路。2 つの回路の間に電線はつながっていない">
           <rect x={100} y={50} width={120} height={96} rx={4} stroke="var(--muted-foreground)" strokeWidth={1.25} strokeDasharray="4 4" />
           <Label x={140} y={161} muted>
-            继电器
+            リレー
           </Label>
 
           {/* control loop */}
@@ -88,13 +88,13 @@ export function RelayLab() {
           <Wire points={[[100, 40], [115, 40], [115, 70]]} current={iCoil} />
           <Wire points={[[115, 130], [115, 170], [30, 170], [30, 140]]} current={iCoil} />
           <Battery x={30} y={110} rot={90} label={`${V_COIL} V`} />
-          <Switch x={70} y={40} closed={pressed} onClick={() => press(!pressed)} ariaLabel={pressed ? "松开按键" : "按下按键"} />
+          <Switch x={70} y={40} closed={pressed} onClick={() => press(!pressed)} ariaLabel={pressed ? "ボタンを離す" : "ボタンを押す"} />
           <Label x={70} y={18}>
-            按键
+            ボタン
           </Label>
           <Inductor x={115} y={100} rot={90} core color={pressed ? trace.current : undefined} />
           <Label x={131} y={127} anchor="start" muted>
-            线圈
+            コイル
           </Label>
           {/* the pull on the armature: the only link between the two sides */}
           <path d={`M130 100H${(linkX - 4).toFixed(1)}`} stroke={pressed ? trace.current : "var(--muted-foreground)"} strokeWidth={1.25} strokeDasharray="3 4" />
@@ -108,43 +108,43 @@ export function RelayLab() {
           <circle cx={154} cy={73} r={2.5} opacity={contact === "no" ? 1 : 0.4} />
           <circle cx={186} cy={73} r={2.5} opacity={contact === "nc" ? 1 : 0.4} />
           <circle cx={170} cy={130} r={2.5} />
-          <Lamp x={225} y={40} brightness={made ? 1 : 0} label="灯" />
+          <Lamp x={225} y={40} brightness={made ? 1 : 0} label="ランプ" />
           <Battery x={270} y={110} rot={90} label={`${V_LOAD} V`} labelSide="left" />
           <Label x={149} y={66} anchor="end" muted={contact !== "no"}>
-            常开
+            a 接点（常開）
           </Label>
           <Label x={191} y={66} anchor="start" muted={contact !== "nc"}>
-            常闭
+            b 接点（常閉）
           </Label>
         </Schematic>
       </LabStage>
       <LabControls>
-        <SwitchField label="按住按键" hint="给线圈通电" checked={pressed} onChange={press} />
-        <ControlField label="灯接在">
+        <SwitchField label="ボタンを押し続ける" hint="コイルに通電する" checked={pressed} onChange={press} />
+        <ControlField label="ランプをつなぐ接点">
           <Segmented
-            aria-label="灯接在哪个触点"
+            aria-label="ランプをつなぐ接点の選択"
             value={contact}
             onValueChange={setContact}
             options={[
-              { value: "no", label: "常开触点" },
-              { value: "nc", label: "常闭触点" },
+              { value: "no", label: "a 接点（常開）" },
+              { value: "nc", label: "b 接点（常閉）" },
             ]}
           />
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="线圈电流（控制侧）" value={formatSI(iCoil, "A")} color={trace.current} />
-        <Readout label="衔铁" value={pressed ? "吸合" : "释放"} />
-        <Readout label="灯的电流（负载侧）" value={formatSI(iLoad, "A")} color={trace.current} sub={made ? "灯亮" : "灯灭"} />
+        <Readout label="コイル電流（制御側）" value={formatSI(iCoil, "A")} color={trace.current} />
+        <Readout label="接極子" value={pressed ? "吸着" : "開放"} />
+        <Readout label="ランプの電流（負荷側）" value={formatSI(iLoad, "A")} color={trace.current} sub={made ? "点灯" : "消灯"} />
       </LabReadouts>
       <LabNote tone={made ? "good" : "neutral"}>
         {contact === "no"
           ? pressed
-            ? `按下按键：线圈流过约 ${formatSI(V_COIL / R_COIL, "A", 2)}，磁力把衔铁吸过来，常开触点闭合，${V_LOAD} V 回路接通，灯里流过 ${formatSI(V_LOAD / R_LAMP, "A")}。两个回路之间没有一根导线相连。`
-            : "按键松开：线圈没电，弹簧把衔铁拉回常闭一侧，常开触点断开，灯灭。"
+            ? `ボタンを押す：コイルに約 ${formatSI(V_COIL / R_COIL, "A", 2)} が流れ、磁力が接極子を引き寄せ、a 接点が閉じて ${V_LOAD} V の回路がつながり、ランプに ${formatSI(V_LOAD / R_LAMP, "A")} が流れます。2 つの回路の間は電線で一本もつながっていません。`
+            : "ボタンを離す：コイルへの通電が止まり、バネが接極子を b 接点側へ引き戻して、a 接点が開き、ランプが消えます。"
           : pressed
-            ? "按下按键：衔铁被吸走，离开了常闭触点，灯灭。常闭的意思就是「平时接通，线圈通电才断开」。"
-            : "线圈没电时，衔铁靠在常闭触点上，灯一直亮。需要「控制电路断电时负载也保持接通」的场合用它。"}
+            ? "ボタンを押す：接極子が引き寄せられて b 接点から離れ、ランプが消えます。b 接点（常閉）とは、「ふだんはつながっていて、コイルに通電したときに開く」接点のことです。"
+            : "コイルに通電していないとき、接極子は b 接点に接していて、ランプはつきっぱなしです。「制御回路が切れても負荷をつないだままにしたい」場面で使います。"}
       </LabNote>
     </Lab>
   )

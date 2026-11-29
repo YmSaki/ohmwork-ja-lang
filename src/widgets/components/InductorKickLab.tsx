@@ -138,13 +138,13 @@ export function InductorKickLab() {
   for (const tp of sampleTimes(prevWave, Math.max(0, prev.dur - HALF), prev.dur)) pts.push({ x: (tp - prev.dur) * 1e3, i: prevWave.i(tp), v: prevWave.v(tp) })
   for (const tc of sampleTimes(wave, 0, tShown)) pts.push({ x: tc * 1e3, i: wave.i(tc), v: wave.v(tc) })
 
-  const xAxis = { min: -HALF * 1e3, max: HALF * 1e3, label: "时间 (ms)" }
-  const event = { x: 0, label: closed ? "合上开关" : "断开开关" }
+  const xAxis = { min: -HALF * 1e3, max: HALF * 1e3, label: "時間 (ms)" }
+  const event = { x: 0, label: closed ? "スイッチを入れる" : "スイッチを切る" }
 
   return (
     <Lab
-      title="线圈的断电尖峰"
-      hint="慢放 1000 倍：屏幕上的 1 秒是电路里的 1 毫秒。合上开关，等电流升上去再断开；然后加上续流二极管重做一遍。"
+      title="コイルの遮断スパイク"
+      hint="1000 倍のスロー再生です。画面の 1 秒が回路の 1 ミリ秒にあたります。スイッチを入れ、電流が上がるのを待ってから切ります。そのあとフリーホイールダイオードを付けてもう一度試しましょう。"
       actions={<PlayButton playback={playback} />}
       onReset={() => {
         setL(0.1)
@@ -163,7 +163,7 @@ export function InductorKickLab() {
             Diode (170,90) rot 270: anode (170,120) at the bottom, cathode (170,60) towards the + rail.
             Switch (140,170) on the bottom rail: (110,170) – (170,170).
           */}
-          <Schematic width={300} height={205} label={`12 V 电源、开关和一个线圈（电感 L 串联线圈电阻 R）${diode ? "，线圈两端反向并联一只续流二极管" : ""}`}>
+          <Schematic width={300} height={205} label={`12 V 電源、スイッチ、コイル（インダクタンス L とコイル抵抗 R の直列）の回路${diode ? "。コイルの両端に、フリーホイールダイオードを逆向きに並列接続" : ""}`}>
             <Wire points={[[40, 80], [40, 30], [170, 30]]} current={iBattery} scale={0.2} />
             <Wire points={[[170, 30], [230, 30]]} current={iNow} scale={0.2} />
             <Wire points={[[230, 150], [230, 170], [170, 170]]} current={iBattery} scale={0.2} />
@@ -171,13 +171,13 @@ export function InductorKickLab() {
             <g opacity={diode ? undefined : 0.3}>
               <Wire points={[[230, 150], [170, 150], [170, 120]]} current={iDiode} scale={0.2} />
               <Wire points={[[170, 60], [170, 30]]} current={iDiode} scale={0.2} />
-              <Diode x={170} y={90} rot={270} label="续流" value="二极管" labelSide="left" />
+              <Diode x={170} y={90} rot={270} label="フリーホイール" value="ダイオード" labelSide="left" />
             </g>
             {diode && <Junction x={170} y={30} />}
             {diode && <Junction x={230} y={150} />}
             <rect x={214} y={36} width={82} height={108} rx={4} stroke="var(--muted-foreground)" strokeWidth={1.25} strokeDasharray="4 4" />
             <Label x={268} y={26} muted>
-              线圈
+              コイル
             </Label>
             <Battery x={40} y={110} rot={90} label={`${VS} V`} />
             <Inductor x={230} y={60} rot={90} label="L" value={formatSI(l, "H")} />
@@ -187,20 +187,20 @@ export function InductorKickLab() {
               <>
                 <path d="M153 152v4M153 164v3M145 160h4M157 160h4M147.5 154.5l2.5 2.5M158.5 154.5l-2.5 2.5M158.5 165.5l-2.5 -2.5" stroke={trace.power} />
                 <Label x={141} y={152} anchor="end" color={trace.power}>
-                  电弧
+                  アーク
                 </Label>
               </>
             )}
             <Label x={140} y={194} color={trace.voltage}>
-              开关两端 {formatSI(vNow, "V")}
+              スイッチ両端 {formatSI(vNow, "V")}
             </Label>
           </Schematic>
           <div className="flex min-w-0 flex-col gap-3">
             <Plot
               height={160}
               x={xAxis}
-              y={{ min: 0, max: 250, label: "线圈电流 (mA)" }}
-              series={[{ points: pts.map((p) => [p.x, p.i * 1e3] as const), label: "线圈电流", color: trace.current }]}
+              y={{ min: 0, max: 250, label: "コイル電流 (mA)" }}
+              series={[{ points: pts.map((p) => [p.x, p.i * 1e3] as const), label: "コイル電流", color: trace.current }]}
               lines={[event]}
               markers={[
                 ...(closed ? [] : [{ x: 0, y: i0 * 1e3, label: formatSI(i0, "A") }]),
@@ -210,9 +210,9 @@ export function InductorKickLab() {
             <Plot
               height={160}
               x={xAxis}
-              y={{ min: 0, max: 400, label: "开关两端电压 (V)" }}
-              series={[{ points: pts.map((p) => [p.x, p.v] as const), label: "开关两端电压", color: trace.voltage }]}
-              lines={[event, { y: VS, label: `电源 ${VS} V` }]}
+              y={{ min: 0, max: 400, label: "スイッチ両端の電圧 (V)" }}
+              series={[{ points: pts.map((p) => [p.x, p.v] as const), label: "スイッチ両端の電圧", color: trace.voltage }]}
+              lines={[event, { y: VS, label: `電源 ${VS} V` }]}
               markers={[
                 ...(kicked ? [{ x: 0, y: wave.v(0), label: formatSI(wave.v(0), "V") }] : []),
                 { x: tShown * 1e3, y: vNow, color: trace.voltage },
@@ -223,7 +223,7 @@ export function InductorKickLab() {
       </LabStage>
       <LabControls>
         <SliderField
-          label="电感 L"
+          label="インダクタンス L"
           value={l}
           onChange={(v) => {
             setL(v)
@@ -235,7 +235,7 @@ export function InductorKickLab() {
           unit="H"
         />
         <SliderField
-          label="线圈电阻 R"
+          label="コイル抵抗 R"
           value={r}
           onChange={(v) => {
             setR(v)
@@ -246,10 +246,10 @@ export function InductorKickLab() {
           log
           unit="Ω"
         />
-        <SwitchField label="合上开关" checked={closed} onChange={(on) => on !== closed && flip()} />
+        <SwitchField label="スイッチを入れる" checked={closed} onChange={(on) => on !== closed && flip()} />
         <SwitchField
-          label="加续流二极管"
-          hint="反向并联在线圈两端"
+          label="フリーホイールダイオードを付ける"
+          hint="コイルの両端に逆向きに並列接続"
           checked={diode}
           onChange={(on) => {
             setDiode(on)
@@ -258,27 +258,27 @@ export function InductorKickLab() {
         />
       </LabControls>
       <LabReadouts>
-        <Readout label={<>时间常数 <Tex>{String.raw`\tau = L/R`}</Tex></>} value={formatSI(tau, "s")} />
-        <Readout label={<>稳态电流 <Tex>{"V/R"}</Tex></>} value={formatSI(VS / r, "A")} />
-        <Readout label="线圈电流" value={formatSI(iNow, "A")} color={trace.current} />
-        <Readout label="开关两端电压" value={formatSI(vNow, "V")} color={trace.voltage} />
-        <Readout label={<>线圈储能 <Tex>{String.raw`\tfrac{1}{2}LI^2`}</Tex></>} value={formatSI(0.5 * l * iNow * iNow, "J")} />
+        <Readout label={<>時定数 <Tex>{String.raw`\tau = L/R`}</Tex></>} value={formatSI(tau, "s")} />
+        <Readout label={<>定常電流 <Tex>{"V/R"}</Tex></>} value={formatSI(VS / r, "A")} />
+        <Readout label="コイル電流" value={formatSI(iNow, "A")} color={trace.current} />
+        <Readout label="スイッチ両端の電圧" value={formatSI(vNow, "V")} color={trace.voltage} />
+        <Readout label={<>コイルの蓄積エネルギー <Tex>{String.raw`\tfrac{1}{2}LI^2`}</Tex></>} value={formatSI(0.5 * l * iNow * iNow, "J")} />
       </LabReadouts>
       {closed ? (
         <LabNote>
-          开关合上：电流不会一步到位，按 <Tex>{String.raw`\tau = \frac{L}{R} = ${tex.si(tau, "s")}`}</Tex> 往上爬，大约 <Tex>{String.raw`5\tau`}</Tex> 后稳定在{" "}
-          <Tex>{String.raw`\frac{V}{R} = ${tex.si(VS / r, "A")}`}</Tex>。电感越大、线圈电阻越小，爬得越慢。
+          スイッチを入れる：電流は一気には増えず、<Tex>{String.raw`\tau = \frac{L}{R} = ${tex.si(tau, "s")}`}</Tex> に沿って上がり、おおよそ <Tex>{String.raw`5\tau`}</Tex> 後に次の値で落ち着きます：{" "}
+          <Tex>{String.raw`\frac{V}{R} = ${tex.si(VS / r, "A")}`}</Tex>。インダクタンスが大きく、コイル抵抗が小さいほど、上がり方はゆっくりになります。
         </LabNote>
       ) : !kicked ? (
-        <LabNote>断开的时候线圈里还没有电流，所以什么也没发生。先合上开关，等电流升上去再断开。</LabNote>
+        <LabNote>切ったとき、コイルにはまだ電流が流れていないので、何も起きません。まずスイッチを入れ、電流が上がるのを待ってから切ってください。</LabNote>
       ) : diode ? (
         <LabNote tone="good">
-          有续流二极管：{formatSI(i0, "A")} 的电流改道走二极管，在线圈里绕圈，用 {formatSI(wave.tEnd, "s")} 慢慢耗尽。开关两端只比电源高一个二极管压降：
+          フリーホイールダイオードあり：{formatSI(i0, "A")} の電流はダイオードに回り込み、コイルの中を循環して {formatSI(wave.tEnd, "s")} かけてゆっくり消えます。スイッチ両端は、電源よりダイオードの順方向電圧ぶんだけ高くなるだけです：
           <Tex>{String.raw`${VS}\,\mathrm{V} + ${VF}\,\mathrm{V} = ${tex.si(VS + VF, "V")}`}</Tex>。
         </LabNote>
       ) : (
         <LabNote tone="bad">
-          没有续流二极管：{formatSI(i0, "A")} 的电流无路可走，约 {formatSI(wave.tEnd, "s", 2)} 就被掐断。线圈为了不让电流突变，把开关两端推到约 {VBD} V（这里按触点间隙在这个电压被击穿、拉出电弧来算），是电源电压的 {Math.round(VBD / VS)} 倍。换成三极管当开关，它会被击穿。
+          フリーホイールダイオードなし：{formatSI(i0, "A")} の電流は行き場を失い、約 {formatSI(wave.tEnd, "s", 2)} で断ち切られます。コイルは電流を急に変えまいとして、スイッチ両端を約 {VBD} V まで押し上げます（接点の隙間がこの電圧で絶縁破壊してアークが出る、という前提で計算しています）。これは電源電圧の {Math.round(VBD / VS)} 倍です。スイッチをトランジスタに置き換えたら、破壊されます。
         </LabNote>
       )}
     </Lab>

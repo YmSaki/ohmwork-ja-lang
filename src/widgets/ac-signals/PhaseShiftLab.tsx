@@ -34,17 +34,17 @@ export function PhaseShiftLab() {
   const crestA = 1.25 * PERIOD_MS
   const crestB = crestA - (phase / 360) * PERIOD_MS
 
-  const relation = phase === 0 ? "同相" : Math.abs(phase) === 180 ? "反相" : phase > 0 ? "B 超前" : "B 滞后"
+  const relation = phase === 0 ? "同相" : Math.abs(phase) === 180 ? "逆相" : phase > 0 ? "B が進み" : "B が遅れ"
   let note: string
-  if (phase === 0) note = "同相：两个波形完全重合，同时到达波峰。把它们加起来，幅度翻倍。"
-  else if (Math.abs(phase) === 180) note = "反相：A 到波峰时 B 正好在波谷。把它们加起来，处处为 0，完全抵消。"
+  if (phase === 0) note = "同相：2 つの波形が完全に重なり、同時にピークに達します。足し合わせると、振幅は 2 倍になります。"
+  else if (Math.abs(phase) === 180) note = "逆相：A がピークのとき、B はちょうど谷にあります。足し合わせると、どこでも 0 になり、完全に打ち消し合います。"
   else
-    note = `B ${phase > 0 ? "超前" : "滞后"} A ${sig(Math.abs(phase))}°：B 的波峰比 A ${phase > 0 ? "早" : "晚"}到 ${formatSI(shift, "s")}，也就是 ${sig(Math.abs(phase) / 360, 3)} 个周期。两者相加的幅度是 ${formatSI(sumAmp, "V")}。`
+    note = `B は A より ${sig(Math.abs(phase))}° ${phase > 0 ? "進んでいます" : "遅れています"}。B のピークは A より ${formatSI(shift, "s")} ${phase > 0 ? "早く" : "遅れて"}来ます。これは ${sig(Math.abs(phase) / 360, 3)} 周期にあたります。2 つを足した振幅は ${formatSI(sumAmp, "V")} です。`
 
   return (
     <Lab
-      title="相位差"
-      hint="A 和 B 都是 1 kHz、幅度 1 V 的正弦波。拖动相位，看 B 的波峰（圆点）相对 A 往前还是往后挪。"
+      title="位相差"
+      hint="A と B はどちらも 1 kHz、振幅 1 V の正弦波です。位相を動かして、B のピーク（丸）が A に対して前へ動くか後ろへ動くかを見ます。"
       onReset={() => {
         setPhase(90)
         setShowSum(false)
@@ -53,10 +53,10 @@ export function PhaseShiftLab() {
       <LabStage>
         <Plot
           height={230}
-          x={{ min: 0, max: WINDOW_MS, label: "时间 (ms)" }}
-          y={{ min: -2.2, max: 2.2, label: "电压 (V)", ticks: [-2, -1, 0, 1, 2] }}
+          x={{ min: 0, max: WINDOW_MS, label: "時間 (ms)" }}
+          y={{ min: -2.2, max: 2.2, label: "電圧 (V)", ticks: [-2, -1, 0, 1, 2] }}
           series={[
-            { points: a, label: "A（参考）", color: trace.voltage },
+            { points: a, label: "A（基準）", color: trace.voltage },
             { points: b, label: "B", color: trace.second },
             ...(showSum ? [{ points: sum, label: "A + B", color: trace.third, dashed: true }] : []),
           ]}
@@ -67,13 +67,13 @@ export function PhaseShiftLab() {
         />
       </LabStage>
       <LabControls>
-        <SliderField label="B 相对 A 的相位" value={phase} onChange={setPhase} min={-180} max={180} step={5} unit="°" color={trace.second} />
-        <SwitchField label="显示 A + B" hint="两个信号叠加后的波形" checked={showSum} onChange={setShowSum} />
+        <SliderField label="A に対する B の位相" value={phase} onChange={setPhase} min={-180} max={180} step={5} unit="°" color={trace.second} />
+        <SwitchField label="A + B を表示" hint="2 つの信号を足し合わせた波形" checked={showSum} onChange={setShowSum} />
       </LabControls>
       <LabReadouts>
-        <Readout label="相位差" value={`${sig(Math.abs(phase))}°`} sub={relation} color={trace.second} />
-        <Readout label="时间差" value={formatSI(shift, "s")} sub="相位差 ÷ 360° × 周期" />
-        <Readout label="A + B 的幅度" value={formatSI(sumAmp, "V")} sub="同相时 2 V，反相时 0" color={trace.third} />
+        <Readout label="位相差" value={`${sig(Math.abs(phase))}°`} sub={relation} color={trace.second} />
+        <Readout label="時間差" value={formatSI(shift, "s")} sub="位相差 ÷ 360° × 周期" />
+        <Readout label="A + B の振幅" value={formatSI(sumAmp, "V")} sub="同相のとき 2 V、逆相のとき 0" color={trace.third} />
       </LabReadouts>
       <LabNote>{note}</LabNote>
     </Lab>

@@ -48,7 +48,7 @@ const IDEAL: Record<Shape, [number, number][]> = {
 }
 /** Mean square of the ideal wave (Parseval: each harmonic of amplitude b carries b²/2 of it). */
 const MEAN_SQUARE: Record<Shape, number> = { square: 1, saw: 1 / 3, triangle: 1 / 3 }
-const NAME: Record<Shape, string> = { square: "方波", saw: "锯齿波", triangle: "三角波" }
+const NAME: Record<Shape, string> = { square: "矩形波", saw: "のこぎり波", triangle: "三角波" }
 
 /** The spectrum: one bar per harmonic. Harmonics above `upTo` are drawn faint: they are not in the sum. */
 function SpectrumBars({ amps, upTo, scale }: { amps: number[]; upTo: number; scale: Scale }) {
@@ -76,16 +76,16 @@ function SpectrumBars({ amps, upTo, scale }: { amps: number[]; upTo: number; sca
           <svg aria-hidden width="10" height="10" className="shrink-0">
             <rect width="10" height="10" rx="2" fill={trace.voltage} />
           </svg>
-          已叠加的谐波
+          足し合わせた高調波
         </span>
         <span className="inline-flex items-center gap-1.5">
           <svg aria-hidden width="10" height="10" className="shrink-0">
             <rect width="10" height="10" rx="2" fill="var(--input)" />
           </svg>
-          还没加进来的
+          まだ加えていないもの
         </span>
       </div>
-      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label="各次谐波幅度的柱状图" className="block max-w-full select-none">
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label="各次高調波の振幅の棒グラフ" className="block max-w-full select-none">
         <g stroke="var(--border)" strokeWidth="1">
           {yTicks.map((v) => (
             <line key={v} x1={m.l} x2={m.l + pw} y1={yOf(v)} y2={yOf(v)} />
@@ -104,10 +104,10 @@ function SpectrumBars({ amps, upTo, scale }: { amps: number[]; upTo: number; sca
             </text>
           ))}
           <text x={m.l + pw / 2} y={height - 6} textAnchor="middle">
-            谐波次数 n（频率 = n × 基波频率）
+            高調波の次数 n（周波数 = n × 基本波の周波数）
           </text>
           <text x={4} y={14} textAnchor="start">
-            {db ? "谐波幅度 (dB，波形峰值为 0 dB)" : "谐波幅度（波形峰值为 1）"}
+            {db ? "高調波の振幅 (dB、波形のピークを 0 dB とする)" : "高調波の振幅（波形のピークを 1 とする）"}
           </text>
         </g>
         {amps.map((a, k) => {
@@ -117,13 +117,13 @@ function SpectrumBars({ amps, upTo, scale }: { amps: number[]; upTo: number; sca
           const top = yOf(Math.min(v, hi))
           return (
             <rect key={n} x={m.l + (n - 0.5) * slot - barW / 2} y={top} width={barW} height={base - top} rx={Math.min(2, barW / 2)} fill={n <= upTo ? trace.voltage : "var(--input)"}>
-              <title>{`第 ${n} 次谐波，幅度 ${sig(a, 3)}`}</title>
+              <title>{`第 ${n} 次高調波、振幅 ${sig(a, 3)}`}</title>
             </rect>
           )
         })}
         <line x1={cutX} x2={cutX} y1={m.t} y2={base} stroke="var(--faint-foreground)" strokeWidth="1.25" strokeDasharray="4 4" />
         <text x={cutX + (cutLeft ? -6 : 6)} y={m.t + 14} textAnchor={cutLeft ? "end" : "start"} className="tabular fill-faint-foreground text-caption">
-          {`保留到第 ${upTo} 次`}
+          {`第 ${upTo} 次まで残す`}
         </text>
       </svg>
     </div>
@@ -163,34 +163,34 @@ export function FourierLab() {
     if (included.length === 1)
       note = (
         <>
-          只有基波：一个幅度约 1.27（<Tex>{String.raw`4/\pi`}</Tex>）的正弦波。它和方波频率相同，但一点棱角都没有。
+          基本波だけ：振幅が約 1.27（<Tex>{String.raw`4/\pi`}</Tex>）の正弦波です。矩形波と周波数は同じですが、角はまったくありません。
         </>
       )
-    else if (last < 10) note = `加到第 ${last} 次谐波：边沿变陡了，平顶还在起伏。方波只有奇次谐波，偶数那几格是空的。`
-    else note = `加到第 ${last} 次谐波：已经很像方波。跳变两侧的小尖峰大约是跳变高度的 9%，谐波再多它也不会消失，只会变窄。`
+    else if (last < 10) note = `第 ${last} 次高調波まで加えました。エッジは急になりましたが、平らな部分にはまだ波打ちが残っています。矩形波には奇数次の高調波しかないので、偶数次のところは空いています。`
+    else note = `第 ${last} 次高調波まで加えました。かなり矩形波に近づいています。ジャンプの両側にできる小さなとがりは、ジャンプの高さの約 9% で、高調波を増やしても消えず、幅が狭くなるだけです。`
   } else if (shape === "saw") {
     if (included.length === 1)
       note = (
         <>
-          只有基波。锯齿波的奇次、偶次谐波都有，幅度按 <Tex>{"1/n"}</Tex> 递减。
+          基本波だけ。のこぎり波には奇数次も偶数次も高調波があり、振幅は <Tex>{"1/n"}</Tex> で小さくなります。
         </>
       )
-    else if (last < 10) note = `加到第 ${last} 次谐波：斜坡成形了，但跳变的地方还很圆。跳变越陡，需要的高次谐波越多。`
-    else note = `加到第 ${last} 次谐波：斜坡已经很直。和方波一样，跳变两侧的小尖峰不会随着谐波增多而消失。`
+    else if (last < 10) note = `第 ${last} 次高調波まで加えました。傾斜の形は整いましたが、ジャンプの部分はまだ丸いままです。ジャンプが急なほど、多くの高次高調波が必要になります。`
+    else note = `第 ${last} 次高調波まで加えました。傾斜はかなりまっすぐです。矩形波と同じく、ジャンプの両側の小さなとがりは、高調波を増やしても消えません。`
   } else {
     if (included.length === 1)
       note = (
         <>
-          只用基波就很像三角波了，差距只有 {percent(error)}。三角波没有跳变，谐波按 <Tex>{"1/n^2"}</Tex> 衰减，高次谐波非常弱。
+          基本波だけでもかなり三角波に似ていて、差はわずか {percent(error)} です。三角波にはジャンプがなく、高調波は <Tex>{"1/n^2"}</Tex> で減衰し、高次の高調波はとても弱くなります。
         </>
       )
-    else note = `加到第 ${last} 次谐波，差距只剩 ${percent(error, 1)}。三角波只有尖角、没有跳变，几个谐波就够了。`
+    else note = `第 ${last} 次高調波まで加えて、差は ${percent(error, 1)} だけになりました。三角波には角はあってもジャンプはないので、数個の高調波で足ります。`
   }
 
   return (
     <Lab
-      title="用正弦波拼出一个波形"
-      hint="把谐波一个一个加进来，看上图的合成波形怎样逼近理想波形，下图的频谱里哪些柱子被点亮。"
+      title="正弦波を足し合わせて波形をつくる"
+      hint="高調波を 1 つずつ加えて、上の合成波形が理想の波形にどう近づくか、下のスペクトルでどの棒が点灯するかを見ます。"
       onReset={() => {
         setShape("square")
         setUpTo(5)
@@ -200,11 +200,11 @@ export function FourierLab() {
       <LabStage>
         <Plot
           height={230}
-          x={{ min: 0, max: 2, label: "时间 (周期)", ticks: [0, 0.5, 1, 1.5, 2] }}
-          y={{ min: -1.5, max: 1.5, label: "电压 (V)", ticks: [-1, 0, 1] }}
+          x={{ min: 0, max: 2, label: "時間（周期）", ticks: [0, 0.5, 1, 1.5, 2] }}
+          y={{ min: -1.5, max: 1.5, label: "電圧 (V)", ticks: [-1, 0, 1] }}
           series={[
-            { points: IDEAL[shape], label: `理想的${NAME[shape]}`, color: trace.ref, dashed: true },
-            { points: synth, label: `${included.length} 个正弦波之和`, color: trace.voltage },
+            { points: IDEAL[shape], label: `理想的な${NAME[shape]}`, color: trace.ref, dashed: true },
+            { points: synth, label: `正弦波 ${included.length} 個の和`, color: trace.voltage },
           ]}
         />
         <div className="mt-4">
@@ -212,35 +212,35 @@ export function FourierLab() {
         </div>
       </LabStage>
       <LabControls columns={3}>
-        <ControlField label="目标波形">
+        <ControlField label="目標の波形">
           <Segmented
-            aria-label="目标波形"
+            aria-label="目標の波形"
             value={shape}
             onValueChange={setShape}
             options={[
-              { value: "square", label: "方波" },
-              { value: "saw", label: "锯齿波" },
+              { value: "square", label: "矩形波" },
+              { value: "saw", label: "のこぎり波" },
               { value: "triangle", label: "三角波" },
             ]}
           />
         </ControlField>
-        <SliderField label="保留到第几次谐波" value={upTo} onChange={setUpTo} min={1} max={MAX_N} step={1} format={(v) => `第 ${v} 次`} color={trace.voltage} />
-        <ControlField label="频谱的纵轴">
+        <SliderField label="何次の高調波まで残すか" value={upTo} onChange={setUpTo} min={1} max={MAX_N} step={1} format={(v) => `第 ${v} 次`} color={trace.voltage} />
+        <ControlField label="スペクトルの縦軸">
           <Segmented
-            aria-label="频谱的纵轴"
+            aria-label="スペクトルの縦軸"
             value={scale}
             onValueChange={setScale}
             options={[
-              { value: "linear", label: "线性" },
-              { value: "db", label: "分贝" },
+              { value: "linear", label: "リニア" },
+              { value: "db", label: "デシベル" },
             ]}
           />
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="已叠加" value={`${included.length} 个正弦波`} sub={listed} color={trace.voltage} />
-        <Readout label="最高频率成分" value={formatSI(last * F0, "Hz")} sub="基波按 1 kHz 算" />
-        <Readout label="和理想波形的差距" value={percent(error, 1)} sub="均方根误差" />
+        <Readout label="足し合わせた数" value={`正弦波 ${included.length} 個`} sub={listed} color={trace.voltage} />
+        <Readout label="最高の周波数成分" value={formatSI(last * F0, "Hz")} sub="基本波を 1 kHz として計算" />
+        <Readout label="理想の波形との差" value={percent(error, 1)} sub="二乗平均平方根誤差" />
       </LabReadouts>
       <LabNote>{note}</LabNote>
     </Lab>
