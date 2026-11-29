@@ -80,20 +80,20 @@ export function DipolePatternLab() {
   const armPx = half * PX_PER_WAVELENGTH
 
   let note: { tone: "neutral" | "good" | "warn"; text: string }
-  if (!broadside) note = { tone: "warn", text: `主瓣分裂了：天线上方向相反的几段电流在垂直方向互相抵消，最强的方向歪到了 ${peakText}° 和 ${180 - peakText}°。天线不是越长越好。` }
-  else if (length > 1.02) note = { tone: "neutral", text: "超过一个波长：天线上出现了方向相反的电流（曲线翻到下方的部分），方向图冒出旁瓣。1.25λ 附近垂直方向的增益最高，约 5.2 dBi，再长主瓣就要分裂。" }
-  else if (length >= 0.6) note = { tone: "neutral", text: "天线加长，主瓣变扁变窄，增益升高。但接近一个波长时，馈电点正好落在电流的零点上，阻抗高达上千欧，很难直接接 50 Ω 的线。" }
-  else if (length > 0.4) note = { tone: "good", text: "半波偶极子：电流在中间最大、两端为零，馈电点阻抗约 73 Ω，容易匹配。垂直于天线的方向最强，顺着天线的方向什么也收不到。" }
-  else note = { tone: "warn", text: "比半波短很多的「电小天线」：方向图几乎没变，理想增益也只低零点几 dB。代价在别处：辐射电阻只剩几欧到十几欧，还串着很大的容抗，难匹配、带宽窄，损耗吃掉大半功率。" }
+  if (!broadside) note = { tone: "warn", text: `メインローブが分裂しました。アンテナ上で向きが逆の電流が垂直方向で打ち消し合い、最も強い方向が ${peakText}° と ${180 - peakText}° にずれています。アンテナは長ければよいというものではありません。` }
+  else if (length > 1.02) note = { tone: "neutral", text: "1 波長を超えました。アンテナ上に向きが逆の電流（曲線が下側に折り返す部分）が現れ、指向性にサイドローブが出ます。1.25λ 付近で垂直方向のゲインが最大になり（約 5.2 dBi）、これ以上長くするとメインローブが分裂します。" }
+  else if (length >= 0.6) note = { tone: "neutral", text: "アンテナを長くすると、メインローブは平たく細くなり、ゲインが上がります。しかし 1 波長に近づくと、給電点がちょうど電流の節にあたり、インピーダンスが数千オームに達して、50 Ω の線に直接つなぎにくくなります。" }
+  else if (length > 0.4) note = { tone: "good", text: "半波長ダイポール：電流は中央で最大、両端で 0 になり、給電点のインピーダンスは約 73 Ω で整合しやすくなります。アンテナに垂直な方向が最も強く、アンテナに沿った方向ではまったく受信できません。" }
+  else note = { tone: "warn", text: "半波長よりずっと短い「電気的に小さいアンテナ」：指向性はほとんど変わらず、理想ゲインも数分の 1 dB 下がるだけです。代償は別のところにあります。放射抵抗が数オームから十数オームしかなく、大きな容量性リアクタンスも直列に入るため、整合が難しく、帯域が狭く、損失が電力の大半を食います。" }
 
   return (
-    <Lab title="偶极子的电流与方向图" hint="拖动天线长度：上图是导线上的电流驻波，下图是它向各个方向辐射的强弱。" onReset={() => setLength(0.5)}>
+    <Lab title="ダイポールの電流と指向性" hint="アンテナの長さを動かします。上の図は導線上の電流定在波、下の図は各方向への放射の強さです。" onReset={() => setLength(0.5)}>
       <LabStage>
         <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
           <figure>
-            <Schematic width={270} height={128} label={`长 ${fixed(length, 2)} 个波长的偶极子上的电流分布`}>
+            <Schematic width={270} height={128} label={`長さ ${fixed(length, 2)} 波長のダイポール上の電流分布`}>
               <Label x={AX} y={14} size={12} muted>
-                馈电点
+                給電点
               </Label>
               <path d={`${current}L${(AX + armPx).toFixed(1)} ${AY}L${(AX - armPx).toFixed(1)} ${AY}Z`} fill={trace.current} opacity={0.12} stroke="none" />
               <path d={current} stroke={trace.current} strokeWidth={2} />
@@ -103,10 +103,10 @@ export function DipolePatternLab() {
                 L = {fixed(length, 2)} λ
               </Label>
             </Schematic>
-            <figcaption className="mt-1 max-w-[270px] text-center text-caption text-muted-foreground">电流分布。翻到下方的部分，电流方向相反。</figcaption>
+            <figcaption className="mt-1 max-w-[270px] text-center text-caption text-muted-foreground">電流分布。下側に折り返している部分は、電流の向きが逆です。</figcaption>
           </figure>
           <figure>
-            <Schematic width={280} height={264} label={`长 ${fixed(length, 2)} 个波长的偶极子的方向图，最强方向与天线成 ${peakText} 度`}>
+            <Schematic width={280} height={264} label={`長さ ${fixed(length, 2)} 波長のダイポールの指向性。最も強い方向はアンテナと ${peakText} 度をなす`}>
               <g stroke="var(--border)" strokeWidth={1}>
                 {[0, 30, 60, 90, 120, 150].map((deg) => {
                   const dx = R * Math.cos((deg * Math.PI) / 180)
@@ -125,7 +125,7 @@ export function DipolePatternLab() {
                 <circle key={deg} cx={(CX + R * Math.cos((deg * Math.PI) / 180)).toFixed(1)} cy={(CY - R * Math.sin((deg * Math.PI) / 180)).toFixed(1)} r={4} fill={trace.voltage} stroke="var(--sunken)" strokeWidth={1.5} />
               ))}
               <Label x={CX} y={21} size={12} muted>
-                90°（垂直于天线）
+                90°（アンテナに垂直）
               </Label>
               <Label x={CX} y={254} size={12} muted>
                 90°
@@ -137,13 +137,13 @@ export function DipolePatternLab() {
                 180°
               </Label>
             </Schematic>
-            <figcaption className="mt-1 max-w-[280px] text-center text-caption text-muted-foreground">方向图：离中心越远，这个方向辐射越强。虚线圈是半功率（−3 dB）。</figcaption>
+            <figcaption className="mt-1 max-w-[280px] text-center text-caption text-muted-foreground">指向性：中心から遠いほど、その方向への放射が強くなります。破線の円は半電力（−3 dB）です。</figcaption>
           </figure>
         </div>
       </LabStage>
       <LabControls>
-        <SliderField label="天线总长 L" value={length} onChange={setLength} min={0.1} max={1.5} step={0.01} format={(v) => `${fixed(v, 2)} λ`} />
-        <ControlField label="常见长度">
+        <SliderField label="アンテナ全長 L" value={length} onChange={setLength} min={0.1} max={1.5} step={0.01} format={(v) => `${fixed(v, 2)} λ`} />
+        <ControlField label="よく使う長さ">
           {PRESETS.map((v) => (
             <Button key={v} size="sm" aria-pressed={length === v} className={length === v ? "border-foreground" : undefined} onClick={() => setLength(v)}>
               {v} λ
@@ -152,9 +152,9 @@ export function DipolePatternLab() {
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="最强方向（与天线的夹角）" value={broadside ? "90°" : `${peakText}° 和 ${180 - peakText}°`} color={trace.voltage} sub={broadside ? "垂直于天线" : "偏离了垂直方向"} />
-        <Readout label="主瓣宽度（−3 dB）" value={`${fixed(widthDeg, 0)}°`} />
-        <Readout label="增益（理想、无损耗）" value={`${fixed(dbi, 2)} dBi`} sub={Math.abs(length - 0.5) < 0.005 ? "半波偶极子的标准值" : undefined} />
+        <Readout label="最も強い方向（アンテナとの角度）" value={broadside ? "90°" : `${peakText}° と ${180 - peakText}°`} color={trace.voltage} sub={broadside ? "アンテナに垂直" : "垂直からずれている"} />
+        <Readout label="メインローブ幅（−3 dB）" value={`${fixed(widthDeg, 0)}°`} />
+        <Readout label="ゲイン（理想、損失なし）" value={`${fixed(dbi, 2)} dBi`} sub={Math.abs(length - 0.5) < 0.005 ? "半波長ダイポールの標準値" : undefined} />
       </LabReadouts>
       <LabNote tone={note.tone}>{note.text}</LabNote>
     </Lab>

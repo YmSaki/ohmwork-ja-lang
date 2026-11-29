@@ -66,24 +66,24 @@ export function LdoLab() {
   let note: string
   if (regulator === "modern" && vin > MODERN_VIN_MAX) {
     tone = "bad"
-    note = `大多数低压差的 CMOS LDO 输入耐压只有 ${MODERN_VIN_MAX} V 左右，接 ${formatSI(vin, "V")} 会直接击穿。输入电压高时要选耐压够的型号，或者先用 DC-DC 降一级。`
+    note = `低ドロップアウトの CMOS LDO の多くは、入力耐圧が ${MODERN_VIN_MAX} V 程度しかなく、${formatSI(vin, "V")} をつなぐと破壊されます。入力電圧が高いときは、耐圧が足りる型番を選ぶか、先に DC-DC で 1 段下げてください。`
   } else if (!regulating) {
     tone = "warn"
-    note = `输入 ${formatSI(vin, "V")} 低于「输出 + 压差」= ${formatSI(vinMin, "V")}。调整管已经开到最大也不够，输出掉到 ${formatSI(vout, "V")}，而且输入怎么变它就跟着怎么变，稳压失效。`
+    note = `入力 ${formatSI(vin, "V")} が「出力 + ドロップアウト電圧」= ${formatSI(vinMin, "V")} を下回っています。パストランジスタを全開にしても足りず、出力は ${formatSI(vout, "V")} まで下がり、入力に追従して変わるので、安定化は効いていません。`
   } else if (tj > T_SHUTDOWN) {
     tone = "bad"
-    note = `发热 ${formatSI(heat, "W")}，按热阻估算结温要到 ${temp(tj)}。真实芯片到 ${T_SHUTDOWN} °C 左右就会过热保护、切断输出，凉下来再接通，电路表现为反复重启。降低输入电压，或者换成 DC-DC。`
+    note = `発熱は ${formatSI(heat, "W")} で、熱抵抗から見積もると接合部温度は ${temp(tj)} に達します。実際の IC は ${T_SHUTDOWN} °C 前後で過熱保護が働いて出力を遮断し、冷えるとまたつながるので、回路は再起動を繰り返します。入力電圧を下げるか、DC-DC に替えてください。`
   } else if (tj > T_RATED) {
     tone = "warn"
-    note = `结温约 ${temp(tj)}，超过了 ${T_RATED} °C 的允许工作上限，再热一点就会触发过热保护。换散热更好的封装、加大铜皮，或者减小压降。`
+    note = `接合部温度は約 ${temp(tj)} で、許容される動作上限 ${T_RATED} °C を超えています。もう少し熱くなると過熱保護が働きます。放熱のよいパッケージにするか、銅箔を広げるか、電圧降下を減らしてください。`
   } else {
-    note = `发热 ${formatSI(heat, "W")}，结温约 ${temp(tj)}，可以长期工作。效率 ${percent(efficiency)}：输入的每 1 W 里有 ${fixed(1 - efficiency, 2)} W 变成了热。`
+    note = `発熱は ${formatSI(heat, "W")}、接合部温度は約 ${temp(tj)} で、長く動作できます。効率は ${percent(efficiency)} で、入力 1 W のうち ${fixed(1 - efficiency, 2)} W が熱になります。`
   }
 
   return (
     <Lab
-      title="线性稳压器实验台"
-      hint="初始状态是 12 V 降到 3.3 V、负载 0.5 A。把输入电压往下拖，看发热和结温怎么变；再拖到比输出还低试试。"
+      title="リニアレギュレータの実験台"
+      hint="初期状態は、12 V を 3.3 V に下げ、負荷 0.5 A です。入力電圧を下げて、発熱と接合部温度がどう変わるか見ます。さらに出力より低くなるまで下げてみましょう。"
       onReset={() => {
         setVin(12)
         setTarget("3.3")
@@ -100,44 +100,44 @@ export function LdoLab() {
            * Pass element (150, 50) horizontal: (120, 50), (180, 50).
            * Load (250, 110) vertical: (250, 80), (250, 140).
            */}
-          <Schematic width={280} height={190} label="输入电源经过一只自动调节的串联电阻（调整管）给负载供电">
+          <Schematic width={280} height={190} label="入力電源が、自動で調整される直列抵抗（パストランジスタ）を通して負荷に電力を供給する図">
             <Wire points={[[40, 80], [40, 50], [120, 50]]} current={i} scale={1} />
             <Wire points={[[180, 50], [250, 50], [250, 80]]} current={i} scale={1} />
             <Wire points={[[250, 140], [250, 170], [40, 170], [40, 140]]} current={i} scale={1} />
-            <Source kind="dc" x={40} y={110} rot={90} label="输入" value={formatSI(vin, "V")} />
+            <Source kind="dc" x={40} y={110} rot={90} label="入力" value={formatSI(vin, "V")} />
             <Resistor variable x={150} y={50} color={tj > T_RATED ? trace.power : undefined} />
-            <Label x={150} y={24}>调整管</Label>
+            <Label x={150} y={24}>パストランジスタ</Label>
             <Label x={150} y={80} muted>
-              压降 {formatSI(vdrop, "V")}
+              電圧降下 {formatSI(vdrop, "V")}
             </Label>
             <Label x={150} y={96} color={trace.power}>
-              发热 {formatSI(heat, "W")}
+              発熱 {formatSI(heat, "W")}
             </Label>
             <Label x={215} y={38} color={trace.voltage}>
               {formatSI(vout, "V")}
             </Label>
-            <Resistor x={250} y={110} rot={90} label="负载" value={formatSI(i, "A")} labelSide="left" />
+            <Resistor x={250} y={110} rot={90} label="負荷" value={formatSI(i, "A")} labelSide="left" />
           </Schematic>
           <Plot
             height={220}
-            x={{ min: 0, max: VIN_MAX, label: "输入电压 (V)" }}
-            y={{ min: 0, max: 6.5, label: "输出电压 (V)" }}
+            x={{ min: 0, max: VIN_MAX, label: "入力電圧 (V)" }}
+            y={{ min: 0, max: 6.5, label: "出力電圧 (V)" }}
             series={[
-              // stops short of the top band, where the "最低输入" label sits
-              { points: [[0, 0], [5.5, 5.5]], label: "输出 = 输入", color: trace.ref, dashed: true, width: 1.5 },
-              { points: [[0, 0], [dropout, 0], [vinMin, vset], [VIN_MAX, vset]], label: "稳压器的输出", color: trace.voltage },
+              // stops short of the top band, where the "最低入力" label sits
+              { points: [[0, 0], [5.5, 5.5]], label: "出力 = 入力", color: trace.ref, dashed: true, width: 1.5 },
+              { points: [[0, 0], [dropout, 0], [vinMin, vset], [VIN_MAX, vset]], label: "レギュレータの出力", color: trace.voltage },
             ]}
-            lines={[{ x: vinMin, label: `最低输入 ${formatSI(vinMin, "V")}` }]}
+            lines={[{ x: vinMin, label: `最低入力 ${formatSI(vinMin, "V")}` }]}
             markers={[{ x: vin, y: vout, label: formatSI(vout, "V"), color: trace.voltage }]}
           />
         </div>
       </LabStage>
       <LabControls>
-        <SliderField label="输入电压" value={vin} onChange={setVin} min={2} max={VIN_MAX} step={0.1} unit="V" color={trace.voltage} />
-        <SliderField label="负载电流" value={i} onChange={setI} min={0.01} max={1} step={0.01} unit="A" color={trace.current} />
-        <ControlField label="输出电压">
+        <SliderField label="入力電圧" value={vin} onChange={setVin} min={2} max={VIN_MAX} step={0.1} unit="V" color={trace.voltage} />
+        <SliderField label="負荷電流" value={i} onChange={setI} min={0.01} max={1} step={0.01} unit="A" color={trace.current} />
+        <ControlField label="出力電圧">
           <Segmented
-            aria-label="输出电压"
+            aria-label="出力電圧"
             value={target}
             onValueChange={setTarget}
             options={[
@@ -146,20 +146,20 @@ export function LdoLab() {
             ]}
           />
         </ControlField>
-        <ControlField label="稳压器的压差">
+        <ControlField label="レギュレータのドロップアウト電圧">
           <Segmented
-            aria-label="稳压器的压差"
+            aria-label="レギュレータのドロップアウト電圧"
             value={regulator}
             onValueChange={setRegulator}
             options={[
-              { value: "ams1117", label: "AMS1117 约 1.1 V" },
-              { value: "modern", label: "新型 LDO 约 0.2 V" },
+              { value: "ams1117", label: "AMS1117 約 1.1 V" },
+              { value: "modern", label: "新型 LDO 約 0.2 V" },
             ]}
           />
         </ControlField>
-        <ControlField label="封装（热阻为典型量级）">
+        <ControlField label="パッケージ（熱抵抗は代表的な値）">
           <Segmented
-            aria-label="封装"
+            aria-label="パッケージ"
             value={pkg}
             onValueChange={setPkg}
             options={[
@@ -171,10 +171,10 @@ export function LdoLab() {
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="输出电压" value={formatSI(vout, "V")} color={trace.voltage} />
-        <Readout label={<>发热 <Tex>{String.raw`(V_{\mathrm{in}} - V_{\mathrm{out}}) \times I`}</Tex></>} value={formatSI(heat, "W")} color={trace.power} sub={`调整管等效 ${formatSI(rPass, "Ω")}`} />
-        <Readout label={<>效率 <Tex>{String.raw`\approx V_{\mathrm{out}} / V_{\mathrm{in}}`}</Tex></>} value={percent(efficiency, 1)} />
-        <Readout label="结温估算" value={temp(tj)} sub={<Tex>{`${AMBIENT}\\,{}^{\\circ}\\mathrm{C} + ${tex.si(heat, "W")} \\times ${theta}\\,{}^{\\circ}\\mathrm{C/W}`}</Tex>} />
+        <Readout label="出力電圧" value={formatSI(vout, "V")} color={trace.voltage} />
+        <Readout label={<>発熱 <Tex>{String.raw`(V_{\mathrm{in}} - V_{\mathrm{out}}) \times I`}</Tex></>} value={formatSI(heat, "W")} color={trace.power} sub={`パストランジスタの等価抵抗 ${formatSI(rPass, "Ω")}`} />
+        <Readout label={<>効率 <Tex>{String.raw`\approx V_{\mathrm{out}} / V_{\mathrm{in}}`}</Tex></>} value={percent(efficiency, 1)} />
+        <Readout label="接合部温度の見積もり" value={temp(tj)} sub={<Tex>{`${AMBIENT}\\,{}^{\\circ}\\mathrm{C} + ${tex.si(heat, "W")} \\times ${theta}\\,{}^{\\circ}\\mathrm{C/W}`}</Tex>} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

@@ -108,22 +108,22 @@ export function ConstellationLab() {
 
   const note: { tone: "good" | "warn" | "bad"; text: string } =
     errors === 0 && ser < 1e-3
-      ? { tone: "good", text: `${NAMES[scheme]}：每团点云都离判决边界（虚线）很远，接收机几乎不会认错。信噪比还有富余，可以换点更密的调制来提速。` }
+      ? { tone: "good", text: `${NAMES[scheme]}：どの点の集まりも判定境界（破線）から十分離れており、受信機はほぼ誤りません。SN 比に余裕があるので、点がより密な変調方式に替えて高速化できます。` }
       : ser < 0.02
-        ? { tone: "warn", text: `${NAMES[scheme]}：点云的边缘碰到了判决边界，偶尔有点落进邻居的格子，接收机就把它认成别的符号（红叉）。零星的错误还能靠纠错编码救回来。` }
-        : { tone: "bad", text: `${NAMES[scheme]}：相邻的点云已经重叠，接收机分不清发的是哪个点，成片判错。要么提高信噪比，要么退回点更少的调制方式。` }
+        ? { tone: "warn", text: `${NAMES[scheme]}：点の集まりの端が判定境界に触れ、ときどき隣のマスに入る点があり、受信機は別のシンボルと誤認します（赤い × 印）。散発的な誤りなら、誤り訂正符号で救えます。` }
+        : { tone: "bad", text: `${NAMES[scheme]}：隣り合う点の集まりが重なり、受信機はどの点が送られたのか区別できず、まとまって誤判定します。SN 比を上げるか、点の少ない変調方式に戻してください。` }
 
   return (
     <Lab
-      title="星座图与噪声"
-      hint="把信噪比往下拖，看点云什么时候糊成一片；再换一种调制方式比一比。"
+      title="コンスタレーション図とノイズ"
+      hint="SN 比を下げて、点の集まりがいつ一つにぼやけるか見ます。次に別の変調方式に替えて比べましょう。"
       onReset={() => {
         setScheme("qam16")
         setSnrDb(18)
       }}
     >
       <LabStage>
-        <Schematic width={SIZE} height={SIZE} label={`${NAMES[scheme]} 星座图：${ideal.length} 个理想点，以及信噪比 ${snrDb} dB 时接收到的 ${COUNT} 个带噪声的点`}>
+        <Schematic width={SIZE} height={SIZE} label={`${NAMES[scheme]} のコンスタレーション図：理想点が ${ideal.length} 個と、SN 比 ${snrDb} dB で受信したノイズ入りの ${COUNT} 個の点`}>
           <defs>
             <clipPath id={clipId}>
               <rect x={MID - EDGE} y={MID - EDGE} width={EDGE * 2} height={EDGE * 2} />
@@ -167,30 +167,30 @@ export function ConstellationLab() {
         <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-caption text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden className="size-2 shrink-0 rounded-full bg-foreground" />
-            理想位置和它代表的比特
+            理想の位置と、それが表すビット
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: trace.current }} />
-            收到的点
+            受信した点
           </span>
           <span className="inline-flex items-center gap-1.5">
             <svg aria-hidden width="8" height="8" className="shrink-0">
               <path d="M1 1l6 6m0 -6l-6 6" stroke={trace.power} strokeWidth="1.5" fill="none" />
             </svg>
-            判错的点
+            誤判定した点
           </span>
         </div>
       </LabStage>
       <LabControls>
-        <ControlField label="调制方式">
-          <Segmented size="sm" value={scheme} onValueChange={setScheme} options={SCHEMES} aria-label="调制方式" />
+        <ControlField label="変調方式">
+          <Segmented size="sm" value={scheme} onValueChange={setScheme} options={SCHEMES} aria-label="変調方式" />
         </ControlField>
-        <SliderField label="信噪比" value={snrDb} onChange={setSnrDb} min={0} max={30} step={0.5} unit="dB" />
+        <SliderField label="SN 比" value={snrDb} onChange={setSnrDb} min={0} max={30} step={0.5} unit="dB" />
       </LabControls>
       <LabReadouts>
-        <Readout label="每个符号携带" value={`${bitsPerSymbol} 比特`} sub={`${ideal.length} 个点`} />
-        <Readout label={`这 ${COUNT} 个符号里判错`} value={`${errors} 个`} color={trace.power} />
-        <Readout label="理论误符号率" value={ser >= 1e-4 ? percent(ser, ser < 0.01 ? 2 : 1) : "低于 0.01%"} />
+        <Readout label="1 シンボルが運ぶ情報" value={`${bitsPerSymbol} ビット`} sub={`${ideal.length} 点`} />
+        <Readout label={`この ${COUNT} シンボルのうち誤判定`} value={`${errors} 個`} color={trace.power} />
+        <Readout label="理論上のシンボル誤り率" value={ser >= 1e-4 ? percent(ser, ser < 0.01 ? 2 : 1) : "0.01% 未満"} />
       </LabReadouts>
       <LabNote tone={note.tone}>{note.text}</LabNote>
     </Lab>

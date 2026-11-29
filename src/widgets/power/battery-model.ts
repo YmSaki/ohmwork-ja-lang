@@ -38,13 +38,13 @@ export function openCircuitVoltage(soc: number): number {
   return V_FULL
 }
 
-/** "2 小时 17 分钟", "36 分钟": a duration given in hours, the way people say it. */
+/** "2 時間 17 分", "36 分": a duration given in hours, the way people say it. */
 export function formatHours(hours: number): string {
-  if (!Number.isFinite(hours) || hours <= 0) return "0 分钟"
+  if (!Number.isFinite(hours) || hours <= 0) return "0 分"
   const total = Math.round(hours * 60)
-  if (total < 1) return "不到 1 分钟"
+  if (total < 1) return "1 分未満"
   const h = Math.floor(total / 60)
   const m = total % 60
-  if (h === 0) return `${m} 分钟`
-  return m === 0 ? `${h} 小时` : `${h} 小时 ${m} 分钟`
+  if (h === 0) return `${m} 分`
+  return m === 0 ? `${h} 時間` : `${h} 時間 ${m} 分`
 }

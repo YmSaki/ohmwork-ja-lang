@@ -9,15 +9,16 @@ function fspl(metres: number, mhz: number) {
 
 /* Typical receiver sensitivities (order of magnitude; real parts vary by a few dB with data rate and chip). */
 const RECEIVERS = [
-  { value: "wifi", label: "Wi-Fi 高速率：约 −75 dBm", name: "Wi-Fi", dbm: -75 },
-  { value: "ble", label: "蓝牙 BLE：约 −95 dBm", name: "BLE", dbm: -95 },
-  { value: "zigbee", label: "Zigbee：约 −100 dBm", name: "Zigbee", dbm: -100 },
-  { value: "lora", label: "LoRa SF12：约 −137 dBm", name: "LoRa SF12", dbm: -137 },
+  { value: "wifi", label: "Wi-Fi 高速：約 −75 dBm", name: "Wi-Fi", dbm: -75 },
+  { value: "ble", label: "Bluetooth BLE：約 −95 dBm", name: "BLE", dbm: -95 },
+  { value: "zigbee", label: "Zigbee：約 −100 dBm", name: "Zigbee", dbm: -100 },
+  { value: "lora", label: "LoRa SF12：約 −137 dBm", name: "LoRa SF12", dbm: -137 },
 ]
 
 const BANDS = [
   { value: "433", label: "433" },
   { value: "868", label: "868" },
+  { value: "920", label: "920" },
   { value: "2400", label: "2400" },
   { value: "5800", label: "5800" },
 ]
@@ -53,45 +54,45 @@ export function LinkBudgetLab() {
 
   const note: { tone: "good" | "warn" | "bad"; text: string } =
     margin < 0
-      ? { tone: "bad", text: `接收功率 ${formatDb(pr, "dBm")} 比灵敏度还低 ${fixed(-margin, 1)} dB：收不到。缩短距离、加大功率、换高增益天线，或者换一种更灵敏（也更慢）的技术。` }
+      ? { tone: "bad", text: `受信電力 ${formatDb(pr, "dBm")} は感度より ${fixed(-margin, 1)} dB 低く、受信できません。距離を縮める、送信電力を上げる、高ゲインのアンテナにする、あるいはもっと高感度な（その分遅い）方式に替えてください。` }
       : margin < 10
-        ? { tone: "warn", text: `余量只有 ${fixed(margin, 1)} dB：纸面上能通，但有人走过、关一扇门就可能掉线。实际设计至少留 10–20 dB 的衰落余量。` }
-        : { tone: "good", text: `余量 ${fixed(margin, 1)} dB，链路可靠。余量可以拿来换距离：每 6 dB 能让自由空间里的距离翻一倍。${reach > D_MAX ? "不过几十公里外的「理论最远」只在毫无遮挡时成立，地面上先撞上的是地形和地球曲率。" : ""}` }
+        ? { tone: "warn", text: `マージンは ${fixed(margin, 1)} dB しかありません。机上では通じますが、人が通ったりドアを閉めたりしただけで切れるかもしれません。実際の設計では、フェージングマージンを少なくとも 10〜20 dB 確保します。` }
+        : { tone: "good", text: `マージンは ${fixed(margin, 1)} dB で、リンクは信頼できます。マージンは距離に換えられます。自由空間では 6 dB ごとに距離が 2 倍になります。${reach > D_MAX ? "ただし数十 km 先の「理論上の最大距離」は、遮るものがまったくない場合にだけ成り立ち、地上では先に地形と地球の曲率にぶつかります。" : ""}` }
 
   return (
-    <Lab title="链路预算计算器" hint="拖动距离和额外损耗，看接收功率什么时候跌到灵敏度以下。" onReset={() => setS(INITIAL)}>
+    <Lab title="リンクバジェット計算機" hint="距離と追加損失を動かして、受信電力がいつ感度を下回るか見ます。" onReset={() => setS(INITIAL)}>
       <LabStage>
         <Plot
           height={240}
-          x={{ min: D_MIN, max: D_MAX, log: true, label: "距离 (m)" }}
-          y={{ min: -160, max: 40, label: "接收功率 (dBm)" }}
+          x={{ min: D_MIN, max: D_MAX, log: true, label: "距離 (m)" }}
+          y={{ min: -160, max: 40, label: "受信電力 (dBm)" }}
           series={[
-            { fn: received, label: "接收功率", color: trace.voltage },
-            { fn: () => receiver.dbm, label: `${receiver.name} 灵敏度 ${fixed(receiver.dbm, 0)} dBm`, color: trace.ref, dashed: true },
+            { fn: received, label: "受信電力", color: trace.voltage },
+            { fn: () => receiver.dbm, label: `${receiver.name} の感度 ${fixed(receiver.dbm, 0)} dBm`, color: trace.ref, dashed: true },
           ]}
-          lines={reach >= D_MIN && reach <= D_MAX ? [{ x: reach, label: `理论最远 ${formatDistance(reach)}` }] : []}
+          lines={reach >= D_MIN && reach <= D_MAX ? [{ x: reach, label: `理論上の最大距離 ${formatDistance(reach)}` }] : []}
           markers={[{ x: s.distance, y: pr, label: formatDb(pr, "dBm"), color: trace.voltage }]}
         />
       </LabStage>
       <LabControls>
-        <SliderField label="发射功率" value={s.tx} onChange={set("tx")} min={-10} max={30} step={1} format={(v) => `${fixed(v, 0)} dBm（${formatSI(10 ** (v / 10) / 1000, "W")}）`} color={trace.voltage} />
-        <SliderField label="距离" value={s.distance} onChange={set("distance")} min={D_MIN} max={D_MAX} log unit="m" />
-        <SliderField label="发射天线增益" value={s.gt} onChange={set("gt")} min={-5} max={12} step={0.5} unit="dBi" />
-        <SliderField label="接收天线增益" value={s.gr} onChange={set("gr")} min={-5} max={12} step={0.5} unit="dBi" />
-        <SliderField label="额外损耗（墙、人体、馈线）" value={s.extra} onChange={set("extra")} min={0} max={60} step={1} unit="dB" color={trace.power} />
-        <ControlField label="频率（MHz）">
-          <Segmented size="sm" value={s.band} onValueChange={set("band")} options={BANDS} aria-label="频率（MHz）" />
+        <SliderField label="送信電力" value={s.tx} onChange={set("tx")} min={-10} max={30} step={1} format={(v) => `${fixed(v, 0)} dBm（${formatSI(10 ** (v / 10) / 1000, "W")}）`} color={trace.voltage} />
+        <SliderField label="距離" value={s.distance} onChange={set("distance")} min={D_MIN} max={D_MAX} log unit="m" />
+        <SliderField label="送信アンテナのゲイン" value={s.gt} onChange={set("gt")} min={-5} max={12} step={0.5} unit="dBi" />
+        <SliderField label="受信アンテナのゲイン" value={s.gr} onChange={set("gr")} min={-5} max={12} step={0.5} unit="dBi" />
+        <SliderField label="追加損失（壁、人体、給電線）" value={s.extra} onChange={set("extra")} min={0} max={60} step={1} unit="dB" color={trace.power} />
+        <ControlField label="周波数（MHz）">
+          <Segmented size="sm" value={s.band} onValueChange={set("band")} options={BANDS} aria-label="周波数（MHz）" />
         </ControlField>
-        <ControlField label="接收机灵敏度（典型量级）">
-          <Select options={RECEIVERS} value={s.receiver} onValueChange={set("receiver")} aria-label="接收机灵敏度" className="w-full" />
+        <ControlField label="受信機の感度（代表的な値）">
+          <Select options={RECEIVERS} value={s.receiver} onValueChange={set("receiver")} aria-label="受信機の感度" className="w-full" />
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="EIRP" value={formatDb(eirp, "dBm")} sub="发射功率 + 发射天线增益" />
-        <Readout label="自由空间路径损耗" value={formatDb(loss)} />
-        <Readout label="接收功率" value={formatDb(pr, "dBm")} color={trace.voltage} />
-        <Readout label="链路余量" value={formatDb(margin)} sub={`接收功率 − 灵敏度（${fixed(receiver.dbm, 0)} dBm）`} />
-        <Readout label="理论最远距离" value={formatDistance(reach)} sub="自由空间，余量为 0" />
+        <Readout label="EIRP" value={formatDb(eirp, "dBm")} sub="送信電力 + 送信アンテナのゲイン" />
+        <Readout label="自由空間伝搬損失" value={formatDb(loss)} />
+        <Readout label="受信電力" value={formatDb(pr, "dBm")} color={trace.voltage} />
+        <Readout label="リンクマージン" value={formatDb(margin)} sub={`受信電力 − 感度（${fixed(receiver.dbm, 0)} dBm）`} />
+        <Readout label="理論上の最大距離" value={formatDistance(reach)} sub="自由空間、マージン 0" />
       </LabReadouts>
       <LabNote tone={note.tone}>{note.text}</LabNote>
     </Lab>

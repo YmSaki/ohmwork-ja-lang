@@ -89,31 +89,31 @@ export function ChargeLab() {
   const vNow = sim.voltage[k][1]
   const iNow = sim.current[k][1]
   const socNow = sim.soc[k]
-  const stage = k < sim.kCv ? "恒流充电" : k < sim.kDone ? "恒压充电" : "已充满"
+  const stage = k < sim.kCv ? "定電流充電" : k < sim.kDone ? "定電圧充電" : "充電完了"
 
   let tone: "neutral" | "good" | "warn" = "good"
   let note: string
   if (cRate > 1) {
     tone = "warn"
-    note = `${sig(cRate, 2)}C 充电，超过了大多数锂电池允许的 1C。电量才到 ${percent(socCv)}，电压就顶到了 4.2 V；电池发热大、老化快，低温下还可能析出金属锂，有安全风险。`
+    note = `${sig(cRate, 2)}C 充電は、多くのリチウム電池が許容する 1C を超えています。残量が ${percent(socCv)} の時点で電圧が 4.2 V に達し、電池の発熱が大きく、劣化も早まります。低温では金属リチウムが析出するおそれもあり、安全上のリスクがあります。`
   } else if (cRate > 0.5) {
     tone = "neutral"
-    note = `${sig(cRate, 2)}C 充电：电量到 ${percent(socCv)} 时电压就碰到 4.2 V，剩下的只能靠恒压阶段慢慢补。和 0.5C 相比电流大了，总时间却没有按比例缩短。`
+    note = `${sig(cRate, 2)}C 充電：残量 ${percent(socCv)} で電圧が 4.2 V に達し、残りは定電圧の段階でゆっくり補うしかありません。0.5C と比べて電流は大きいのに、総時間は比例して短くなりません。`
   } else {
-    note = `${sig(cRate, 2)}C 充电，比较温和：恒流阶段就能充到 ${percent(socCv)}，电池发热小，对寿命友好。`
+    note = `${sig(cRate, 2)}C 充電は穏やかです。定電流の段階で ${percent(socCv)} まで充電でき、電池の発熱は小さく、寿命にもやさしい充電です。`
   }
 
   return (
     <Lab
-      title="锂电池的恒流恒压充电"
-      hint="一节 2000 mAh 的锂电池从放空充到满。调充电电流，看恒流和恒压两个阶段各占多久。"
+      title="リチウム電池の定電流・定電圧充電"
+      hint="2000 mAh のリチウム電池 1 本を、空から満充電まで充電します。充電電流を調整して、定電流と定電圧の 2 つの段階がそれぞれどれだけかかるか見ます。"
       actions={<PlayButton playback={playback} />}
       onReset={() => setISet(1)}
     >
       <LabStage>
         <div className="grid items-center gap-x-6 gap-y-4 @md:grid-cols-[auto_minmax(0,1fr)]">
           {/* Battery gauge (110 × 190): body 25–85 × 22–146, inner fill area 31–79 × 28–140, texts below. */}
-          <Schematic width={110} height={190} label={`电池电量 ${percent(socNow)}，${stage}`}>
+          <Schematic width={110} height={190} label={`電池残量 ${percent(socNow)}、${stage}`}>
             <rect x={43} y={12} width={24} height={10} rx={2} />
             <rect x={25} y={22} width={60} height={124} rx={8} />
             <rect x={31} y={140 - 112 * socNow} width={48} height={112 * socNow} rx={3} fill={trace.good} stroke="none" />
@@ -128,22 +128,22 @@ export function ChargeLab() {
             <Plot
               height={160}
               x={{ min: 0, max: HOURS }}
-              y={{ min: 2.8, max: 4.6, label: "电池端电压 (V)", format: (v) => fixed(v, 2) }}
+              y={{ min: 2.8, max: 4.6, label: "電池の端子電圧 (V)", format: (v) => fixed(v, 2) }}
               series={[
-                { points: sim.voltage, label: "端电压", color: trace.voltage },
-                { points: [[0, V_FULL], [HOURS, V_FULL]], label: "充电上限 4.2 V", color: trace.ref, dashed: true, width: 1.5 },
+                { points: sim.voltage, label: "端子電圧", color: trace.voltage },
+                { points: [[0, V_FULL], [HOURS, V_FULL]], label: "充電上限 4.2 V", color: trace.ref, dashed: true, width: 1.5 },
               ]}
               lines={[{ x: tCv }, { x: tNow }]}
               markers={[{ x: tNow, y: vNow, label: `${fixed(vNow, 2)} V`, color: trace.voltage }]}
             />
             <Plot
               height={170}
-              x={{ min: 0, max: HOURS, label: "时间 (h)" }}
-              y={{ min: 0, max: 4, label: "充电电流 (A)" }}
-              series={[{ points: sim.current, label: "充电电流", color: trace.current }]}
-              lines={[{ x: tCv, label: "转入恒压" }, { x: tNow }]}
+              x={{ min: 0, max: HOURS, label: "時間 (h)" }}
+              y={{ min: 0, max: 4, label: "充電電流 (A)" }}
+              series={[{ points: sim.current, label: "充電電流", color: trace.current }]}
+              lines={[{ x: tCv, label: "定電圧へ移行" }, { x: tNow }]}
               markers={[
-                { x: tDone, y: 0, label: "充满，停止" },
+                { x: tDone, y: 0, label: "満充電、停止" },
                 { x: tNow, y: iNow, label: formatSI(iNow, "A"), color: trace.current },
               ]}
             />
@@ -152,7 +152,7 @@ export function ChargeLab() {
       </LabStage>
       <LabControls columns={1}>
         <SliderField
-          label="充电电流"
+          label="充電電流"
           value={iSet}
           onChange={setISet}
           min={0.5}
@@ -163,10 +163,10 @@ export function ChargeLab() {
         />
       </LabControls>
       <LabReadouts>
-        <Readout label="恒流阶段" value={formatHours(tCv)} sub={`充到 ${percent(socCv)}`} />
-        <Readout label="恒压阶段" value={formatHours(tDone - tCv)} sub={`再补 ${percent(socEnd - socCv)}`} />
-        <Readout label="总充电时间" value={formatHours(tDone)} />
-        <Readout label="截止电流" value={formatSI(iSet * TERMINATION, "A")} sub="设定电流的 1/10" />
+        <Readout label="定電流の段階" value={formatHours(tCv)} sub={`${percent(socCv)} まで充電`} />
+        <Readout label="定電圧の段階" value={formatHours(tDone - tCv)} sub={`さらに ${percent(socEnd - socCv)} を補う`} />
+        <Readout label="総充電時間" value={formatHours(tDone)} />
+        <Readout label="充電終止電流" value={formatSI(iSet * TERMINATION, "A")} sub="設定電流の 1/10" />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>
