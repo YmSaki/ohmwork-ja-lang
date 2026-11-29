@@ -92,26 +92,26 @@ export function TiltLab() {
   const f = (n: number) => n.toFixed(1)
 
   const note = shake
-    ? `加上 ${VIBRATION} g 的振动，算出的角度就在真实值附近乱跳，抖动约 ±${fixed(jitter, 0)}°。加速度计分不清重力和振动，所以还要陀螺仪来帮忙。`
+    ? `${VIBRATION} g の振動が加わると、計算した角度が真の値の周りで乱れ、ばらつきは約 ±${fixed(jitter, 0)}° になります。加速度センサは重力と振動を区別できないので、ジャイロセンサの助けも必要です。`
     : theta === 0
       ? (
           <>
-            平放：重力全压在 Z 轴上，<Tex>{String.raw`a_z = 1\,\mathrm{g}`}</Tex>，<Tex>{"a_x = 0"}</Tex>。
+            水平：重力がすべて Z 軸にかかり、<Tex>{String.raw`a_z = 1\,\mathrm{g}`}</Tex>、<Tex>{"a_x = 0"}</Tex> です。
           </>
         )
       : Math.abs(theta) === 90
-        ? "竖起来了：重力全落在 X 轴上，Z 轴读数是 0。"
+        ? "立てました：重力がすべて X 軸にかかり、Z 軸の読み値は 0 です。"
         : (
           <>
-            板子倾斜 {fixed(theta, 0)}°：X 轴分到 <Tex>{String.raw`\sin\theta = ${tex.num(tidy(sin, 2))}\,\mathrm{g}`}</Tex>，Z 轴分到{" "}
-            <Tex>{String.raw`\cos\theta = ${tex.num(tidy(cos, 2))}\,\mathrm{g}`}</Tex>。<Tex>{String.raw`\operatorname{atan2}(a_x, a_z)`}</Tex> 把角度原样算了回来。
+            基板を {fixed(theta, 0)}° 傾けると、X 軸には <Tex>{String.raw`\sin\theta = ${tex.num(tidy(sin, 2))}\,\mathrm{g}`}</Tex>、Z 軸には{" "}
+            <Tex>{String.raw`\cos\theta = ${tex.num(tidy(cos, 2))}\,\mathrm{g}`}</Tex>が分かれます。<Tex>{String.raw`\operatorname{atan2}(a_x, a_z)`}</Tex> で、角度がそのまま計算で戻ります。
           </>
         )
 
   return (
     <Lab
-      title="用重力测倾角"
-      hint="拖倾角，看重力怎么分到 X、Z 两根轴上。再打开振动，看只靠加速度计算出来的角度有多抖。"
+      title="重力で傾きを測る"
+      hint="傾き角を動かして、重力が X・Z の 2 軸にどう分かれるか見ます。次に振動をオンにして、加速度センサだけで計算した角度がどれだけ乱れるか見ましょう。"
       actions={<PlayButton playback={playback} />}
       onReset={() => {
         setTheta(30)
@@ -126,7 +126,7 @@ export function TiltLab() {
             Axis names sit 102 px (X) and 66 px (Z) from the pivot, so they stay inside at any angle
             (X at ±90°: y = 10 or 214; Z at ±90°: x = 64 or 196).
           */}
-          <Schematic width={260} height={230} label="一块倾斜的电路板，重力被分解到板子的 X 轴和 Z 轴上">
+          <Schematic width={260} height={230} label="傾いた基板と、基板の X 軸・Z 軸に分解される重力">
             <path d="M24 112H236" stroke="var(--border)" strokeDasharray="4 4" />
             <g transform={`rotate(${-theta} ${CX} ${CY})`}>
               <rect x={CX - 60} y={CY - 6} width={120} height={12} rx={2} fill="var(--background)" />
@@ -154,21 +154,21 @@ export function TiltLab() {
             x={{ min: -KEPT / RATE, max: 0, label: "時間 (s)" }}
             y={{ min: -135, max: 135, ticks: [-90, -45, 0, 45, 90], label: "角度 (°)" }}
             series={[
-              { points: history, label: "加速度计算出的角度", color: EST_COLOR },
-              { fn: () => theta, label: "真实倾角", color: trace.ref, dashed: true },
+              { points: history, label: "加速度から計算した角度", color: EST_COLOR },
+              { fn: () => theta, label: "実際の傾き角", color: trace.ref, dashed: true },
             ]}
           />
         </div>
       </LabStage>
       <LabControls>
-        <SliderField label="倾角 θ" value={theta} onChange={setTheta} min={-90} max={90} step={1} unit="°" />
-        <SwitchField label="加振动噪声" hint="像电机在转或手在抖，每根轴多出约 0.15 g" checked={shake} onChange={setShake} />
+        <SliderField label="傾き角 θ" value={theta} onChange={setTheta} min={-90} max={90} step={1} unit="°" />
+        <SwitchField label="振動ノイズを加える" hint="モータが回っているときや手が震えているときのように、各軸に約 0.15 g が加わる" checked={shake} onChange={setShake} />
       </LabControls>
       <LabReadouts>
-        <Readout label="X 轴读数 ax" value={`${tidy(ax, 2)} g`} color={AX_COLOR} sub="g·sin θ" />
-        <Readout label="Z 轴读数 az" value={`${tidy(az, 2)} g`} color={AZ_COLOR} sub="g·cos θ" />
-        <Readout label="反算角度 atan2(ax, az)" value={`${tidy(angle, 1)}°`} color={EST_COLOR} />
-        <Readout label="角度抖动（最近 2 秒）" value={shake ? `±${fixed(jitter, 1)}°` : "0°"} />
+        <Readout label="X 軸の読み値 ax" value={`${tidy(ax, 2)} g`} color={AX_COLOR} sub="g·sin θ" />
+        <Readout label="Z 軸の読み値 az" value={`${tidy(az, 2)} g`} color={AZ_COLOR} sub="g·cos θ" />
+        <Readout label="逆算した角度 atan2(ax, az)" value={`${tidy(angle, 1)}°`} color={EST_COLOR} />
+        <Readout label="角度のばらつき（直近 2 秒）" value={shake ? `±${fixed(jitter, 1)}°` : "0°"} />
       </LabReadouts>
       <LabNote tone={shake ? "warn" : "neutral"}>{note}</LabNote>
     </Lab>

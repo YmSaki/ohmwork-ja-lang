@@ -61,19 +61,19 @@ export function AveragingLab() {
 
   const note =
     sigma === 0
-      ? "噪声调到了 0：这时平均没有任何好处，只剩下「反应变慢」这一个代价。"
+      ? "ノイズを 0 にしました。このとき平均化には何の利点もなく、「反応が遅くなる」という代償だけが残ります。"
       : n === 1
-        ? "没有做平均：每次读数都带着全部噪声，但真实温度一变，读数马上跟上。"
+        ? "平均化なし：読み値は毎回ノイズをそのまま含みますが、実際の温度が変わると、読み値はすぐに追従します。"
         : (
           <>
-            {n} 次平均把抖动压到原来的 {percent(ratio)}（理论值 <Tex>{String.raw`1/\sqrt{${n}} = ${percent(theory).replace("%", String.raw`\%`)}`}</Tex>）。代价是反应变慢：第 {STEP_AT} 次采样时温度突然升了 2 °C，平均值要再过 {n} 次采样才完全跟上。
+            {n} 回の平均で、ばらつきが元の {percent(ratio)} に抑えられました（理論値 <Tex>{String.raw`1/\sqrt{${n}} = ${percent(theory).replace("%", String.raw`\%`)}`}</Tex>）。代償は反応が遅くなることです。{STEP_AT} 回目のサンプリングで温度が急に 2 °C 上がったとき、平均値が完全に追いつくまでにさらに {n} 回のサンプリングが必要です。
           </>
         )
 
   return (
     <Lab
-      title="多次采样取平均"
-      hint="细线是每次的原始读数，粗线是最近 N 次的平均。加大 N，看抖动变小，也看它跟上温度突变要多久。"
+      title="複数回のサンプリングで平均をとる"
+      hint="細い線は毎回の生の読み値、太い線は直近 N 回の平均です。N を増やして、ばらつきが小さくなる様子と、温度の急変に追いつくまでの時間を見ます。"
       onReset={() => {
         setSigma(0.4)
         setK(4)
@@ -82,11 +82,11 @@ export function AveragingLab() {
       <LabStage>
         <Plot
           height={240}
-          x={{ min: 0, max: SHOWN, label: "采样次数 (次)" }}
-          y={{ min: 22, max: 30, label: "读数 (°C)" }}
+          x={{ min: 0, max: SHOWN, label: "サンプリング回数 (回)" }}
+          y={{ min: 22, max: 30, label: "読み値 (°C)" }}
           series={[
-            { points: rawPts, label: "原始读数", color: trace.second, width: 1 },
-            { points: avgPts, label: `最近 ${n} 次的平均`, color: trace.voltage, width: 2.5 },
+            { points: rawPts, label: "生の読み値", color: trace.second, width: 1 },
+            { points: avgPts, label: `直近 ${n} 回の平均`, color: trace.voltage, width: 2.5 },
             {
               points: [
                 [0, T_BEFORE],
@@ -94,7 +94,7 @@ export function AveragingLab() {
                 [SHOWN, T_AFTER],
               ],
               step: true,
-              label: "真实温度",
+              label: "実際の温度",
               color: trace.ref,
               dashed: true,
             },
@@ -102,18 +102,18 @@ export function AveragingLab() {
         />
       </LabStage>
       <LabControls>
-        <SliderField label="噪声大小（标准差）" value={sigma} onChange={setSigma} min={0} max={1} step={0.05} format={(v) => `${fixed(v, 2)} °C`} color={trace.second} />
-        <SliderField label="平均次数 N" value={k} onChange={setK} min={0} max={6} step={1} format={(v) => `${2 ** v} 次`} color={trace.voltage} />
+        <SliderField label="ノイズの大きさ（標準偏差）" value={sigma} onChange={setSigma} min={0} max={1} step={0.05} format={(v) => `${fixed(v, 2)} °C`} color={trace.second} />
+        <SliderField label="平均回数 N" value={k} onChange={setK} min={0} max={6} step={1} format={(v) => `${2 ** v} 回`} color={trace.voltage} />
       </LabControls>
       <LabReadouts>
-        <Readout label="原始读数的抖动" value={`±${fixed(rawJitter, 2)} °C`} color={trace.second} />
-        <Readout label="平均后的抖动" value={`±${fixed(avgJitter, 2)} °C`} color={trace.voltage} />
-        <Readout label="降到原来的" value={percent(ratio)} sub={
+        <Readout label="生の読み値のばらつき" value={`±${fixed(rawJitter, 2)} °C`} color={trace.second} />
+        <Readout label="平均後のばらつき" value={`±${fixed(avgJitter, 2)} °C`} color={trace.voltage} />
+        <Readout label="元の何倍まで下がったか" value={percent(ratio)} sub={
             <>
-              理论 <Tex>{String.raw`1/\sqrt{${n}} = ${percent(theory).replace("%", String.raw`\%`)}`}</Tex>
+              理論値 <Tex>{String.raw`1/\sqrt{${n}} = ${percent(theory).replace("%", String.raw`\%`)}`}</Tex>
             </>
           } />
-        <Readout label="跟上变化需要" value={`${n} 次采样`} />
+        <Readout label="変化に追いつくまで" value={`${n} 回のサンプリング`} />
       </LabReadouts>
       <LabNote tone={n >= 32 && sigma > 0 ? "warn" : "neutral"}>{note}</LabNote>
     </Lab>

@@ -50,16 +50,16 @@ export function NtcLab() {
   const tone = codesPerDeg < 10 || hot ? "warn" : codesPerDeg >= 30 ? "good" : "neutral"
   const main =
     codesPerDeg >= 30
-      ? `这一段最灵敏：温度变 1 °C，ADC 读数变 ${perDeg} 个码，能分辨约 ${sig(1 / codesPerDeg, 2)} °C。`
+      ? `この区間がもっとも敏感です。温度が 1 °C 変わると ADC の読み値は ${perDeg} コード変わり、約 ${sig(1 / codesPerDeg, 2)} °C まで見分けられます。`
       : codesPerDeg >= 10
-        ? `温度变 1 °C，读数变 ${perDeg} 个码，够用。离「NTC = R」的温度（${fixed(tEqual, 0)} °C）越远，曲线越平。`
-        : `曲线在这里已经变平：1 °C 只对应 ${perDeg} 个码，分辨率掉到约 ${sig(1 / codesPerDeg, 2)} °C。想在这个温度附近测得细，固定电阻要换成接近 NTC 此刻阻值（${formatSI(r, "Ω")}）的。`
-  const heat = hot ? `另外 NTC 自己在耗散 ${formatSI(selfHeat, "W")}：固定电阻太小，电流大，自热会把读数抬高。` : ""
+        ? `温度が 1 °C 変わると読み値は ${perDeg} コード変わり、十分使えます。「NTC = R」となる温度（${fixed(tEqual, 0)} °C）から離れるほど、曲線は平らになります。`
+        : `曲線はここで平らになっています。1 °C が ${perDeg} コードにしか対応せず、分解能は約 ${sig(1 / codesPerDeg, 2)} °C まで落ちます。この温度付近を細かく測りたいなら、固定抵抗を、いまの NTC の抵抗値（${formatSI(r, "Ω")}）に近いものに替えます。`
+  const heat = hot ? `また NTC 自身が ${formatSI(selfHeat, "W")} を消費しています。固定抵抗が小さすぎて電流が大きいと、自己発熱が読み値を押し上げます。` : ""
 
   return (
     <Lab
-      title="NTC 测温实验台"
-      hint="拖温度，看阻值和分压输出怎么走。再换一换固定电阻 R，看 S 形曲线最陡的那一段搬到哪里。"
+      title="NTC 温度測定の実験台"
+      hint="温度を動かして、抵抗値と分圧出力がどう動くか見ます。次に固定抵抗 R を替えて、S 字曲線のいちばん急な区間がどこへ移るか見ましょう。"
       onReset={() => {
         setTemp(25)
         setRf(10_000)
@@ -73,7 +73,7 @@ export function NtcLab() {
             fixed R centre (70, 170), terminals (70, 140) / (70, 200) · ground at (70, 200)
             output wire (70, 120) → port (130, 120); part labels on the left, output on the right.
           */}
-          <Schematic width={190} height={228} label="NTC 在上、固定电阻在下的分压电路，中点接 ADC">
+          <Schematic width={190} height={228} label="上に NTC、下に固定抵抗を置いた分圧回路で、中点を ADC につなぐ">
             <Rail x={70} y={34} label="3.3 V" />
             <Wire points={[[70, 34], [70, 40]]} current={i} scale={0.002} />
             <Resistor x={70} y={70} rot={90} label="NTC" value={formatSI(r, "Ω")} labelSide="left" color={R_COLOR} />
@@ -93,18 +93,18 @@ export function NtcLab() {
             <Plot
               height={180}
               x={{ min: T_MIN, max: T_MAX, label: "温度 (°C)" }}
-              y={{ min: 300, max: 300_000, log: true, label: "阻值 (Ω)" }}
+              y={{ min: 300, max: 300_000, log: true, label: "抵抗値 (Ω)" }}
               series={[
-                { fn: ntc, label: "NTC 阻值（纵轴是对数）", color: R_COLOR },
-                { fn: () => rf, label: "固定电阻 R", color: trace.ref, dashed: true },
+                { fn: ntc, label: "NTC の抵抗値（縦軸は対数）", color: R_COLOR },
+                { fn: () => rf, label: "固定抵抗 R", color: trace.ref, dashed: true },
               ]}
               markers={[{ x: temp, y: r, label: formatSI(r, "Ω"), color: R_COLOR }]}
             />
             <Plot
               height={180}
               x={{ min: T_MIN, max: T_MAX, label: "温度 (°C)" }}
-              y={{ min: 0, max: VCC, ticks: [0, 1, 2, 3], label: "分压输出 (V)" }}
-              series={[{ fn: (t) => divider(t, rf), label: "分压输出", color: trace.voltage }]}
+              y={{ min: 0, max: VCC, ticks: [0, 1, 2, 3], label: "分圧出力 (V)" }}
+              series={[{ fn: (t) => divider(t, rf), label: "分圧出力", color: trace.voltage }]}
               lines={[{ x: tEqual, label: "NTC = R" }]}
               markers={[{ x: temp, y: v, label: `${fixed(v, 2)} V`, color: trace.voltage }]}
             />
@@ -113,14 +113,14 @@ export function NtcLab() {
       </LabStage>
       <LabControls>
         <SliderField label="温度" value={temp} onChange={setTemp} min={T_MIN} max={T_MAX} step={1} format={(t) => `${fixed(t, 0)} °C`} />
-        <SliderField label="固定电阻 R" value={rf} onChange={setRf} min={1000} max={100_000} log snap="E12" unit="Ω" />
+        <SliderField label="固定抵抗 R" value={rf} onChange={setRf} min={1000} max={100_000} log snap="E12" unit="Ω" />
       </LabControls>
       <LabReadouts>
-        <Readout label="NTC 阻值" value={formatSI(r, "Ω")} color={R_COLOR} />
-        <Readout label="分压输出" value={`${fixed(v, 3)} V`} color={trace.voltage} />
-        <Readout label="ADC 读数（12 位）" value={String(code)} sub={`反算温度 ${fixed(tBack, 2)} °C`} />
-        <Readout label="这里的灵敏度" value={`${perDeg} 码/°C`} sub={`1 个码 ≈ ${sig(1 / codesPerDeg, 2)} °C`} />
-        <Readout label="NTC 自热功率" value={formatSI(selfHeat, "W")} color={trace.power} />
+        <Readout label="NTC の抵抗値" value={formatSI(r, "Ω")} color={R_COLOR} />
+        <Readout label="分圧出力" value={`${fixed(v, 3)} V`} color={trace.voltage} />
+        <Readout label="ADC の読み値（12 ビット）" value={String(code)} sub={`逆算した温度 ${fixed(tBack, 2)} °C`} />
+        <Readout label="ここでの感度" value={`${perDeg} コード/°C`} sub={`1 コード ≈ ${sig(1 / codesPerDeg, 2)} °C`} />
+        <Readout label="NTC の自己発熱電力" value={formatSI(selfHeat, "W")} color={trace.power} />
       </LabReadouts>
       <LabNote tone={tone}>
         {main}

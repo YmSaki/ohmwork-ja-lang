@@ -99,15 +99,15 @@ export function EncoderLab() {
 
   const note =
     rpm === 0
-      ? `停住了：A、B 都不再跳变，计数停在 ${count}。这个数只存在计数器里，一断电就没了，所以增量式编码器上电后要先找零点。`
+      ? `停止：A も B も変化しなくなり、カウントは ${count} で止まっています。この数はカウンタの中にしかなく、電源を切ると消えるので、インクリメンタル式エンコーダは電源投入後に原点を探す必要があります。`
       : forward
-        ? "正转：A 先跳变，B 晚四分之一个周期跟上。每次 A 上升时 B 还是低电平，于是计数往上加。"
-        : "反转：现在是 B 先跳变。每次 A 上升时 B 已经是高电平，于是计数往下减。"
+        ? "正転：A が先に変化し、B は 4 分の 1 周期遅れてついてきます。A が立ち上がるたびに B はまだ Low なので、カウントが増えます。"
+        : "逆転：今度は B が先に変化します。A が立ち上がるたびに B はすでに High なので、カウントが減ります。"
 
   return (
     <Lab
-      title="正交编码器实验台"
-      hint="码盘每圈 12 线，A、B 两个探头错开四分之一格。拖转速，把它拖到负数让码盘反转，看哪一路先跳变。"
+      title="直交エンコーダの実験台"
+      hint="エンコーダ円盤は 1 周あたり 12 本のスリットがあり、A・B の 2 つのセンサが 4 分の 1 ピッチずれています。回転速度を動かし、負の値にして円盤を逆回転させて、どちらが先に変化するか見ます。"
       actions={<PlayButton playback={playback} />}
       onReset={() => {
         setRpm(20)
@@ -121,7 +121,7 @@ export function EncoderLab() {
             Sensor A at the top of the track (100, 56), name above the rim at (100, 34).
             Sensor B 37.5° clockwise at about (131.7, 66.7), name outside the rim at (152, 48).
           */}
-          <Schematic width={200} height={190} label="带 12 个透光窗口的码盘，上方有 A、B 两个探头">
+          <Schematic width={200} height={190} label="12 個の透過窓を持つエンコーダ円盤と、その上にある A・B 2 つのセンサ">
             <g transform={`rotate(${discDeg} ${CX} ${CY})`}>
               <circle cx={CX} cy={CY} r={64} fill="var(--input)" />
               {WINDOWS.map((d) => (
@@ -142,25 +142,25 @@ export function EncoderLab() {
           <Plot
             height={190}
             hover={false}
-            ariaLabel="A、B 两相方波随时间的变化"
+            ariaLabel="A 相と B 相の方形波の時間変化"
             x={{ min: -WINDOW, max: 0, label: "時間 (s)" }}
             y={{ min: 0, max: 4, ticks: [ROW_B[0], ROW_A[0]], format: (v) => (v > 1.5 ? "A" : "B") }}
             series={[
               { points: a, step: true, label: "A 相", color: A_COLOR },
               { points: b, step: true, label: "B 相", color: B_COLOR },
             ]}
-            lines={lastRise == null ? [] : [{ x: lastRise, label: forward ? "A 上升，B 是低" : "A 上升，B 是高" }]}
+            lines={lastRise == null ? [] : [{ x: lastRise, label: forward ? "A が立ち上がり、B は Low" : "A が立ち上がり、B は High" }]}
           />
         </div>
       </LabStage>
       <LabControls columns={1}>
-        <SliderField label="转速（正数顺时针，负数逆时针）" value={rpm} onChange={setRpm} min={-60} max={60} step={5} format={(v) => `${fixed(v, 0)} 圈/分`} />
+        <SliderField label="回転速度（正は時計回り、負は反時計回り）" value={rpm} onChange={setRpm} min={-60} max={60} step={5} format={(v) => `${fixed(v, 0)} rpm`} />
       </LabControls>
       <LabReadouts>
-        <Readout label="方向" value={rpm === 0 ? "停止" : forward ? "正转" : "反转"} sub={rpm === 0 ? "没有跳变" : forward ? "A 领先 B" : "B 领先 A"} />
-        <Readout label="计数（4 倍频）" value={fixed(count, 0)} sub={`每圈 ${COUNTS} 个计数`} />
-        <Readout label="转过的角度" value={`${fixed(angle, 1)}°`} sub={`1 个计数 = ${360 / COUNTS}°`} />
-        <Readout label="A 相频率" value={formatSI(Math.abs(revPerSec) * LINES, "Hz")} color={A_COLOR} />
+        <Readout label="方向" value={rpm === 0 ? "停止" : forward ? "正転" : "逆転"} sub={rpm === 0 ? "変化なし" : forward ? "A が B より先" : "B が A より先"} />
+        <Readout label="カウント（4 逓倍）" value={fixed(count, 0)} sub={`1 周あたり ${COUNTS} カウント`} />
+        <Readout label="回転した角度" value={`${fixed(angle, 1)}°`} sub={`1 カウント = ${360 / COUNTS}°`} />
+        <Readout label="A 相の周波数" value={formatSI(Math.abs(revPerSec) * LINES, "Hz")} color={A_COLOR} />
       </LabReadouts>
       <LabNote>{note}</LabNote>
     </Lab>

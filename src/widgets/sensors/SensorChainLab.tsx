@@ -33,17 +33,17 @@ export function SensorChainLab() {
 
   const tone = clipped ? "bad" : willClip ? "warn" : used >= 0.7 ? "good" : "neutral"
   const note = clipped
-    ? `放大后本该是 ${formatSI(vIdeal, "V")}，但 ADC 最高只认 3.3 V：读数顶在 ${levels - 1} 不动，${fixed(tClip, 0)} °C 以上的温度全读成同一个数。这就是饱和。`
+    ? `増幅後は本来 ${formatSI(vIdeal, "V")} になるはずですが、ADC は 3.3 V までしか認識できず、読み値は ${levels - 1} で頭打ちになり、${fixed(tClip, 0)} °C 以上の温度はすべて同じ値になります。これが飽和です。`
     : willClip
-      ? `现在没事，但温度一过 ${fixed(tClip, 0)} °C 就会饱和，0–100 °C 的上半段读不出来。放大倍数要降到 3.3 倍以内。`
+      ? `いまは問題ありませんが、温度が ${fixed(tClip, 0)} °C を超えると飽和し、0〜100 °C の上半分が読めません。増幅率を 3.3 倍以内に下げる必要があります。`
       : used >= 0.7
-        ? `0–100 °C 用掉了 ADC 量程的 ${percent(used)}，没有饱和。现在读数每跳 1 格代表 ${sig(degPerLsb, 2)} °C。`
-        : `100 °C 时放大后也只有 ${formatSI(vFull, "V")}，只用了 ADC 量程的 ${percent(used)}，其余的码白白空着。加大放大倍数，每一格代表的温度会更小。`
+        ? `0〜100 °C で ADC の測定範囲の ${percent(used)} を使い、飽和していません。いまは読み値が 1 つ変わるごとに ${sig(degPerLsb, 2)} °C を表します。`
+        : `100 °C でも増幅後は ${formatSI(vFull, "V")} しかなく、ADC の測定範囲の ${percent(used)} しか使っておらず、残りのコードは無駄になっています。増幅率を上げると、1 コードが表す温度がもっと小さくなります。`
 
   return (
     <Lab
-      title="信号链实验台"
-      hint="温度先变成电压，放大后再变成数字。调放大倍数和 ADC 位数，看读数的一格代表多少度；再把放大倍数拉大，看它怎么饱和。"
+      title="信号チェーンの実験台"
+      hint="温度がまず電圧になり、増幅されてから数値になります。増幅率と ADC のビット数を調整して、読み値の 1 コードが何度にあたるか見ます。さらに増幅率を大きくして、どう飽和するか見ましょう。"
       onReset={() => {
         setTemp(25)
         setGain(1)
@@ -57,15 +57,15 @@ export function SensorChainLab() {
             sensor box x 14…84 · amplifier triangle x 148…198 · ADC box x 256…326
             row above (y 22): what each block is; row below (y 101): its live value.
           */}
-          <Schematic width={340} height={110} label="信号链：温度经 LM35 变成电压，放大后送进 ADC">
+          <Schematic width={340} height={110} label="信号チェーン：温度が LM35 で電圧になり、増幅されて ADC に入る">
             <Label x={49} y={22} size={12} muted>
-              传感器
+              センサ
             </Label>
             <Label x={173} y={22} size={12} muted>
-              放大
+              増幅
             </Label>
             <Label x={291} y={22} size={12} muted>
-              模数转换
+              AD 変換
             </Label>
 
             <rect x={14} y={32} width={70} height={50} rx={3} fill="var(--background)" />
@@ -93,13 +93,13 @@ export function SensorChainLab() {
               ADC
             </Label>
             <Label x={291} y={71} size={12} muted>
-              {bits} 位
+              {bits} ビット
             </Label>
 
             <Label x={49} y={101}>{temp} °C</Label>
             <Label x={173} y={101}>×{sig(gain)}</Label>
             <Label x={291} y={101} color={clipped ? trace.power : undefined}>
-              读数 {code}
+              読み値 {code}
             </Label>
           </Schematic>
           <Plot
@@ -107,9 +107,9 @@ export function SensorChainLab() {
             x={{ min: 0, max: T_FULL, label: "温度 (°C)" }}
             y={{ min: 0, max: 4, label: "電圧 (V)" }}
             series={[
-              { fn: () => VREF, label: "ADC 上限 3.3 V", color: trace.ref, dashed: true },
-              { fn: (t) => t * SENSITIVITY, label: "传感器输出", color: trace.second, dashed: true },
-              { fn: (t) => Math.min(VREF, t * SENSITIVITY * gain), label: "放大后（进 ADC）", color: trace.voltage },
+              { fn: () => VREF, label: "ADC の上限 3.3 V", color: trace.ref, dashed: true },
+              { fn: (t) => t * SENSITIVITY, label: "センサ出力", color: trace.second, dashed: true },
+              { fn: (t) => Math.min(VREF, t * SENSITIVITY * gain), label: "増幅後（ADC に入る）", color: trace.voltage },
             ]}
             markers={[{ x: temp, y: vAdc, label: formatSI(vAdc, "V"), color: clipped ? trace.power : trace.voltage }]}
           />
@@ -117,14 +117,14 @@ export function SensorChainLab() {
       </LabStage>
       <LabControls columns={3}>
         <SliderField label="温度" value={temp} onChange={setTemp} min={0} max={T_FULL} step={1} format={(v) => `${v} °C`} />
-        <SliderField label="放大倍数" value={gain} onChange={setGain} min={1} max={10} step={0.1} format={(v) => `${sig(v)} 倍`} color={trace.voltage} />
-        <SliderField label="ADC 位数" value={bits} onChange={setBits} min={8} max={16} step={2} format={(v) => `${v} 位`} />
+        <SliderField label="増幅率" value={gain} onChange={setGain} min={1} max={10} step={0.1} format={(v) => `${sig(v)} 倍`} color={trace.voltage} />
+        <SliderField label="ADC のビット数" value={bits} onChange={setBits} min={8} max={16} step={2} format={(v) => `${v} ビット`} />
       </LabControls>
       <LabReadouts>
-        <Readout label="传感器输出" value={formatSI(vSensor, "V")} color={trace.second} />
-        <Readout label="放大后" value={formatSI(vAdc, "V")} color={trace.voltage} sub={clipped ? "已饱和" : undefined} />
-        <Readout label="ADC 读数" value={String(code)} sub={`最大 ${levels - 1}`} />
-        <Readout label="1 格（1 LSB）代表" value={`${sig(degPerLsb, 2)} °C`} sub={<Tex>{String.raw`${tex.si(lsb, "V")} / ${tex.num(sig(SENSITIVITY * gain * 1000))}\,\mathrm{mV/{}^{\circ}C}`}</Tex>} />
+        <Readout label="センサ出力" value={formatSI(vSensor, "V")} color={trace.second} />
+        <Readout label="増幅後" value={formatSI(vAdc, "V")} color={trace.voltage} sub={clipped ? "飽和中" : undefined} />
+        <Readout label="ADC の読み値" value={String(code)} sub={`最大 ${levels - 1}`} />
+        <Readout label="1 コード（1 LSB）が表す値" value={`${sig(degPerLsb, 2)} °C`} sub={<Tex>{String.raw`${tex.si(lsb, "V")} / ${tex.num(sig(SENSITIVITY * gain * 1000))}\,\mathrm{mV/{}^{\circ}C}`}</Tex>} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>
