@@ -38,19 +38,19 @@ export function ComparatorLab() {
   let note: string
   if (gain < 1000) {
     tone = "warn"
-    note = `开环增益只有 ${gainText(gain)}：输入差要到 ±${formatSI(linear, "V")} 输出才顶到电源轨，波形还带着输入的形状。真实运放的增益在 10 万倍上下，这段过渡窄到看不见。`
+    note = `開ループゲインは ${gainText(gain)} しかなく、入力差が ±${formatSI(linear, "V")} に達して初めて出力が電源レールに張りつき、波形には入力の形が残ります。実際のオペアンプのゲインは 10 万倍前後で、この遷移区間は見えないほど狭くなります。`
   } else if (stuck) {
-    note = `参考电压${vref > 0 ? "高过了输入的最高点（+3 V）" : "低过了输入的最低点（−3 V）"}：两个输入端谁高谁低从不改变，输出一直停在 ${positive === 1 ? "+5 V" : "−5 V"}。`
+    note = `基準電圧が入力の${vref > 0 ? "最高点（+3 V）より高い" : "最低点（−3 V）より低い"}ため、2 つの入力端のどちらが高いかは変わらず、出力は ${positive === 1 ? "+5 V" : "−5 V"} のままです。`
   } else if (feed === "plus") {
-    note = `Vin 高于 ${fixed(vref, 1)} V 时，同相端（+）比反相端（−）高，输出跳到 +5 V；低于时掉到 −5 V。中间没有别的状态。`
+    note = `Vin が ${fixed(vref, 1)} V より高いと、非反転入力（+）が反転入力（−）より高くなり、出力は +5 V に跳ね上がります。低いと −5 V に落ちます。中間の状態はありません。`
   } else {
-    note = `信号换到了反相端（−）：Vin 高于 ${fixed(vref, 1)} V 时输出反而掉到 −5 V，低于时才是 +5 V。`
+    note = `信号を反転入力（−）に切り替えました。Vin が ${fixed(vref, 1)} V より高いと出力は逆に −5 V に落ち、低いときに +5 V になります。`
   }
 
   return (
     <Lab
-      title="开环运放当比较器"
-      hint="拖动参考电压，看输出在哪里翻转；再把开环增益调小，看它为什么不再像比较器。"
+      title="開ループのオペアンプをコンパレータとして使う"
+      hint="基準電圧を動かして、出力がどこで反転するか見ます。次に開ループゲインを小さくして、なぜコンパレータらしくなくなるかを確かめます。"
       onReset={() => {
         setVref(1)
         setGain(100000)
@@ -63,7 +63,7 @@ export function ComparatorLab() {
            * Op-amp centre (134, 85): upper input (94, 71), lower input (94, 99), output (178, 85).
            * Supply pins leave the triangle's sloped edges at x = 134: top edge y ≈ 70, bottom edge y ≈ 100.
            */}
-          <Schematic width={262} height={156} label="没有反馈的运放：一个输入端接信号，另一个接参考电压">
+          <Schematic width={262} height={156} label="帰還のないオペアンプ：一方の入力端に信号、もう一方に基準電圧をつなぐ">
             <Wire points={[[24, 71], [94, 71]]} />
             <Wire points={[[24, 99], [94, 99]]} />
             <Wire points={[[178, 85], [214, 85]]} />
@@ -87,35 +87,35 @@ export function ComparatorLab() {
           </Schematic>
           <Plot
             height={230}
-            x={{ min: 0, max: WINDOW, label: "时间 (ms)" }}
-            y={{ min: -6, max: 6, label: "电压 (V)", ticks: [-5, -2.5, 0, 2.5, 5] }}
+            x={{ min: 0, max: WINDOW, label: "時間 (ms)" }}
+            y={{ min: -6, max: 6, label: "電圧 (V)", ticks: [-5, -2.5, 0, 2.5, 5] }}
             series={[
-              { fn: vin, label: "输入 Vin", color: trace.voltage },
-              { fn: () => vref, label: "参考 Vref", color: trace.ref, dashed: true },
-              { points: output, label: "输出 Vout", color: trace.second },
+              { fn: vin, label: "入力 Vin", color: trace.voltage },
+              { fn: () => vref, label: "基準 Vref", color: trace.ref, dashed: true },
+              { points: output, label: "出力 Vout", color: trace.second },
             ]}
           />
         </div>
       </LabStage>
       <LabControls columns={3}>
-        <SliderField label="参考电压 Vref" value={vref} onChange={setVref} min={-4} max={4} step={0.1} format={(v) => `${fixed(v, 1)} V`} />
-        <SliderField label="开环增益 A" value={gain} onChange={setGain} min={1} max={1000000} log format={gainText} />
-        <ControlField label="信号 Vin 接到">
+        <SliderField label="基準電圧 Vref" value={vref} onChange={setVref} min={-4} max={4} step={0.1} format={(v) => `${fixed(v, 1)} V`} />
+        <SliderField label="開ループゲイン A" value={gain} onChange={setGain} min={1} max={1000000} log format={gainText} />
+        <ControlField label="信号 Vin のつなぎ先">
           <Segmented
-            aria-label="信号接到哪个输入端"
+            aria-label="信号をつなぐ入力端"
             value={feed}
             onValueChange={setFeed}
             options={[
-              { value: "plus", label: "同相端 +" },
-              { value: "minus", label: "反相端 −" },
+              { value: "plus", label: "非反転入力 +" },
+              { value: "minus", label: "反転入力 −" },
             ]}
           />
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="开环增益" value={gainText(gain)} sub={`${fixed(dbV(gain), 0)} dB`} />
-        <Readout label="不饱和的输入差" value={`±${formatSI(linear, "V")}`} sub="超出就顶到电源轨" />
-        <Readout label="输出为正的时间" value={percent(positive)} color={trace.second} />
+        <Readout label="開ループゲイン" value={gainText(gain)} sub={`${fixed(dbV(gain), 0)} dB`} />
+        <Readout label="飽和しない入力差" value={`±${formatSI(linear, "V")}`} sub="超えると電源レールに張りつく" />
+        <Readout label="出力が正の時間" value={percent(positive)} color={trace.second} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

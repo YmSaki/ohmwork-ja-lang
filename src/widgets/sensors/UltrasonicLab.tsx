@@ -184,7 +184,7 @@ export function UltrasonicLab() {
           height={200}
           hover={false}
           ariaLabel="Trig、超声和 Echo 三路信号随时间的变化"
-          x={{ min: 0, max: AXIS_MS, label: "时间 (ms)" }}
+          x={{ min: 0, max: AXIS_MS, label: "時間 (ms)" }}
           y={{ min: 0, max: 5, ticks: [ECHO[0], SOUND[0], TRIG[0]], format: (v) => (v > 3 ? "Trig" : v > 1.5 ? "超声" : "Echo") }}
           series={[
             { points: trigPts, step: true, label: "Trig：10 μs 触发脉冲", color: trace.voltage },

@@ -240,8 +240,8 @@ export function RectifierLab() {
           </Schematic>
           <Plot
             height={230}
-            x={{ min: 0, max: 40, label: "时间 (ms)" }}
-            y={{ min: -14, max: 14, label: "电压 (V)" }}
+            x={{ min: 0, max: 40, label: "時間 (ms)" }}
+            y={{ min: -14, max: 14, label: "電圧 (V)" }}
             series={[
               { points: sim.input, label: "变压器次级", color: trace.ref, dashed: true, width: 1.5 },
               { points: sim.output, label: hasCap ? "整流滤波后的输出" : "整流后的输出", color: trace.voltage },

@@ -115,7 +115,7 @@ export function DebounceLab() {
           />
           <Plot
             height={170}
-            x={{ min: 0, max: T_MAX, label: "时间 (ms)", ticks: TICKS }}
+            x={{ min: 0, max: T_MAX, label: "時間 (ms)", ticks: TICKS }}
             y={{ min: -0.25, max: 1.5, label: "程序认定的电平 (0 / 1)", ticks: [0, 1] }}
             series={[{ points: staircase(clean, 1), label: "消抖之后", color: trace.second, step: true }]}
             markers={falls.filter((x) => x <= T_MAX).map((x) => ({ x, y: 0.5, color: trace.power }))}

@@ -67,8 +67,8 @@ export function AdcLab() {
       <LabStage>
         <Plot
           height={260}
-          x={{ min: 0, max: SPAN * 1000, label: "时间 (ms)" }}
-          y={{ min: 0, max: VREF, label: "电压 (V)", ticks: [0, 1, 2, 3] }}
+          x={{ min: 0, max: SPAN * 1000, label: "時間 (ms)" }}
+          y={{ min: 0, max: VREF, label: "電圧 (V)", ticks: [0, 1, 2, 3] }}
           series={[
             { points: model.input, label: "模拟输入", color: trace.voltage, width: 1.25 },
             { points: model.held, label: `ADC 读数（${bits} 位）`, color: trace.second, step: true },

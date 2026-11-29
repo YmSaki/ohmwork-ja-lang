@@ -31,21 +31,21 @@ export function FollowerLab() {
   let note: string
   if (buffer && limited) {
     tone = "warn"
-    note = `${formatSI(rl, "Ω")} 的负载在 2.5 V 下要 ${formatSI(V_OPEN / rl, "A")}，超过了这只运放 20 mA 的输出能力，电压掉到 ${formatSI(v, "V")}。跟随器也不是什么都带得动。`
+    note = `${formatSI(rl, "Ω")} の負荷は 2.5 V のとき ${formatSI(V_OPEN / rl, "A")} を必要とし、このオペアンプの出力能力 20 mA を超えるので、電圧は ${formatSI(v, "V")} まで下がります。ボルテージフォロワも何でも駆動できるわけではありません。`
   } else if (buffer) {
     tone = "good"
-    note = `运放的输入端不取电流，分压点稳稳停在 2.5 V；输出端跟着它也是 2.5 V，负载要的 ${formatSI(iLoad, "A")} 全部由运放的电源提供。`
+    note = `オペアンプの入力端は電流を取らないので、分圧点は 2.5 V に安定します。出力もそれに追従して 2.5 V になり、負荷が必要とする ${formatSI(iLoad, "A")} はすべてオペアンプの電源から供給されます。`
   } else if (drop > 0.05) {
     tone = "warn"
-    note = `负载和 R2 并联，下面这一臂从 10 kΩ 变成了 ${formatSI(parallel(R2, rl), "Ω")}，电压从 2.5 V 掉到 ${formatSI(v, "V")}（少了 ${percent(drop)}）。`
+    note = `負荷が R2 と並列になり、下側の抵抗は 10 kΩ から ${formatSI(parallel(R2, rl), "Ω")} に変わって、電圧は 2.5 V から ${formatSI(v, "V")} に下がりました（${percent(drop)} 低下）。`
   } else {
-    note = `负载比分压电阻大得多，只抽走 ${formatSI(iLoad, "A")}，电压只掉了 ${percent(drop, 1)}。负载越小，掉得越多。`
+    note = `負荷が分圧抵抗よりずっと大きいので、取り出す電流は ${formatSI(iLoad, "A")} だけで、電圧の低下は ${percent(drop, 1)} にとどまります。負荷抵抗が小さいほど、低下は大きくなります。`
   }
 
   return (
     <Lab
-      title="分压器带负载：直接接和加跟随器"
-      hint="先把负载电阻往小拖，看电压怎么掉下去；再打开跟随器。"
+      title="負荷つきの分圧回路：直接つなぐ場合とフォロワを入れる場合"
+      hint="まず負荷抵抗を小さくして、電圧がどう下がるか見ます。次にボルテージフォロワをオンにします。"
       onReset={() => {
         setRl(1000)
         setBuffer(false)
@@ -59,7 +59,7 @@ export function FollowerLab() {
            * Follower: op-amp (150, 109), + on top → + (110, 95), − (110, 123), output (194, 109);
            * its supply pin meets the sloped top edge at (150, 94).
            */}
-          <Schematic width={300} height={196} label={buffer ? "分压器经过电压跟随器再接负载" : "分压器直接接负载"}>
+          <Schematic width={300} height={196} label={buffer ? "分圧回路をボルテージフォロワ経由で負荷につないだ図" : "分圧回路を負荷に直接つないだ図"}>
             <Rail x={60} y={30} label="5 V" />
             <Resistor x={60} y={60} rot={90} label="R1" value="10 kΩ" labelSide="left" />
             <Wire points={[[60, 90], [60, 100]]} />
@@ -95,24 +95,24 @@ export function FollowerLab() {
           </Schematic>
           <Plot
             height={220}
-            x={{ min: 10, max: 1e6, log: true, label: "负载电阻 (Ω)" }}
-            y={{ min: 0, max: 3, label: "负载上的电压 (V)" }}
+            x={{ min: 10, max: 1e6, log: true, label: "負荷抵抗 (Ω)" }}
+            y={{ min: 0, max: 3, label: "負荷の電圧 (V)" }}
             series={[
-              { fn: direct, label: "直接接负载", color: trace.voltage, dashed: buffer },
-              { fn: buffered, label: "经过跟随器", color: trace.good, dashed: !buffer },
+              { fn: direct, label: "負荷に直接つなぐ", color: trace.voltage, dashed: buffer },
+              { fn: buffered, label: "フォロワ経由", color: trace.good, dashed: !buffer },
             ]}
             markers={[{ x: rl, y: v, color }]}
           />
         </div>
       </LabStage>
       <LabControls>
-        <SliderField label="负载电阻 RL" value={rl} onChange={setRl} min={10} max={1e6} log snap="E12" unit="Ω" />
-        <SwitchField label="接入电压跟随器" checked={buffer} onChange={setBuffer} hint="在分压点和负载之间加一级运放" />
+        <SliderField label="負荷抵抗 RL" value={rl} onChange={setRl} min={10} max={1e6} log snap="E12" unit="Ω" />
+        <SwitchField label="ボルテージフォロワを入れる" checked={buffer} onChange={setBuffer} hint="分圧点と負荷の間にオペアンプを 1 段入れる" />
       </LabControls>
       <LabReadouts>
-        <Readout label="空载时的分压" value={formatSI(V_OPEN, "V")} />
-        <Readout label="负载上的电压" value={formatSI(v, "V")} color={color} />
-        <Readout label="从分压点抽走的电流" value={buffer ? "≈ 0" : formatSI(iLoad, "A")} color={trace.current} sub={buffer ? "运放输入端不取电流" : "全部流进负载"} />
+        <Readout label="無負荷時の分圧" value={formatSI(V_OPEN, "V")} />
+        <Readout label="負荷の電圧" value={formatSI(v, "V")} color={color} />
+        <Readout label="分圧点から取り出す電流" value={buffer ? "≈ 0" : formatSI(iLoad, "A")} color={trace.current} sub={buffer ? "オペアンプの入力端は電流を取らない" : "すべて負荷に流れる"} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

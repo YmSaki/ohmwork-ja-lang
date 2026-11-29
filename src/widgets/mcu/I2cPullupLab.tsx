@@ -57,7 +57,7 @@ export function I2cPullupLab() {
       <LabStage>
         <Plot
           height={220}
-          x={{ min: 0, max: T_MAX, label: "时间 (ns)", format: (v) => String(Math.round(v)) }}
+          x={{ min: 0, max: T_MAX, label: "時間 (ns)", format: (v) => String(Math.round(v)) }}
           y={{ min: 0, max: 4.2, label: "SCL 电压 (V)", ticks: [0, 1, 2, 3, 4] }}
           series={[{ fn: (t) => VDD * (1 - Math.exp(-t / tau)), label: "松手后的上升沿", color: trace.voltage }]}
           lines={[

@@ -37,24 +37,24 @@ export function ZenerLab() {
   let note: string
   if (hot) {
     tone = "bad"
-    note = `稳压管要耗 ${formatSI(pz, "W")}，超过它 0.5 W 的额定功耗，会烧毁。串联电阻太小了，把它加大。`
+    note = `ツェナーダイオードが ${formatSI(pz, "W")} を消費し、定格電力 0.5 W を超えているので焼損します。直列抵抗が小さすぎます。大きくしてください。`
   } else if (regulating) {
     tone = "good"
-    note = `稳压管击穿导通，把输出稳在 ${fixed(vout, 2)} V，多出来的 ${fixed(vin - vout, 2)} V 落在串联电阻上。电阻送来 ${formatSI(ir, "A")}${loaded ? `，负载拿走 ${formatSI(il, "A")}，剩下 ${formatSI(iz, "A")} 流过稳压管。` : "，全部流过稳压管。"}`
+    note = `ツェナーダイオードが降伏して導通し、出力を ${fixed(vout, 2)} V に保ちます。余った ${fixed(vin - vout, 2)} V は直列抵抗にかかります。抵抗から ${formatSI(ir, "A")} が流れてきて${loaded ? `、負荷が ${formatSI(il, "A")} を取り、残りの ${formatSI(iz, "A")} がツェナーダイオードに流れます。` : "、すべてツェナーダイオードに流れます。"}`
   } else if (loaded && vin > VZ && open < VZ + 0.2) {
     tone = "warn"
-    note = `负载要的电流太多：串联电阻和负载分压后只剩 ${fixed(open, 2)} V，稳压管得不到足够的电流（只有 ${formatSI(iz, "A")}），稳不住，输出掉到 ${fixed(vout, 2)} V。把串联电阻减小，或者减轻负载。`
+    note = `負荷が電流を取りすぎています。直列抵抗と負荷で分圧すると ${fixed(open, 2)} V しか残らず、ツェナーダイオードに十分な電流（${formatSI(iz, "A")} しかない）が流れず、安定せずに出力が ${fixed(vout, 2)} V まで下がります。直列抵抗を小さくするか、負荷を軽くしてください。`
   } else if (vin > VZ) {
     tone = "warn"
-    note = `稳压管里只有 ${formatSI(iz, "A")}，还在击穿曲线的拐弯处，输出（${fixed(vout, 2)} V）会跟着输入晃。一般要让它保持 1 mA 以上。`
+    note = `ツェナーダイオードに ${formatSI(iz, "A")} しか流れず、降伏曲線の曲がり角にあるので、出力（${fixed(vout, 2)} V）は入力につられて揺れます。一般に 1 mA 以上を保ちます。`
   } else {
-    note = `输入不到 5.1 V，稳压管没有击穿，几乎不导通，输出${loaded ? "由串联电阻和负载分压决定" : "跟着输入走"}。`
+    note = `入力が 5.1 V に届かず、ツェナーダイオードは降伏せず、ほとんど導通しません。出力は${loaded ? "直列抵抗と負荷の分圧で決まります" : "入力に追従します"}。`
   }
 
   return (
     <Lab
-      title="稳压二极管实验台"
-      hint="把输入电压从 0 往上拖，看输出在 5.1 V 附近被「按住」。再接上负载，把负载电阻调小试试。"
+      title="ツェナーダイオードの実験台"
+      hint="入力電圧を 0 から上げて、出力が 5.1 V 付近で「押さえられる」様子を見ます。次に負荷をつなぎ、負荷抵抗を小さくしてみましょう。"
       onReset={() => {
         setVin(9)
         setR(330)
@@ -70,7 +70,7 @@ export function ZenerLab() {
            * Output node (200,50). Zener (200,110) pointing up: cathode (200,80), anode (200,140).
            * Load (270,110) vertical: terminals (270,80) / (270,140). Return wire along y = 170.
            */}
-          <Schematic width={320} height={190} label="输入电源经串联电阻接到稳压管，负载并联在稳压管两端">
+          <Schematic width={320} height={190} label="入力電源が直列抵抗を通してツェナーダイオードにつながり、負荷がツェナーダイオードの両端に並列につながる図">
             <Wire points={[[40, 80], [40, 50], [90, 50]]} current={ir} scale={0.03} />
             <Wire points={[[150, 50], [200, 50]]} current={ir} scale={0.03} />
             <Wire points={[[200, 50], [200, 80]]} current={iz} scale={0.03} />
@@ -80,7 +80,7 @@ export function ZenerLab() {
               <>
                 <Wire points={[[200, 50], [270, 50], [270, 80]]} current={il} scale={0.03} />
                 <Wire points={[[270, 140], [270, 170], [200, 170]]} current={il} scale={0.03} />
-                <Resistor x={270} y={110} rot={90} label="负载" value={formatSI(rl, "Ω")} labelSide="left" />
+                <Resistor x={270} y={110} rot={90} label="負荷" value={formatSI(rl, "Ω")} labelSide="left" />
               </>
             ) : (
               <>
@@ -90,21 +90,21 @@ export function ZenerLab() {
             )}
             <Junction x={200} y={50} />
             <Junction x={200} y={170} />
-            <Battery x={40} y={110} rot={90} label="输入" value={`${fixed(vin, 1)} V`} />
+            <Battery x={40} y={110} rot={90} label="入力" value={`${fixed(vin, 1)} V`} />
             <Resistor x={120} y={50} label="R" value={formatSI(r, "Ω")} />
-            <Diode x={200} y={110} rot={270} variant="zener" label="稳压管" value="5.1 V" labelSide="left" color={hot ? trace.power : undefined} />
+            <Diode x={200} y={110} rot={270} variant="zener" label="ツェナー" value="5.1 V" labelSide="left" color={hot ? trace.power : undefined} />
             <Label x={236} y={36} color={trace.voltage}>
-              输出 {fixed(vout, 2)} V
+              出力 {fixed(vout, 2)} V
             </Label>
           </Schematic>
           <Plot
             height={220}
-            ariaLabel="输出电压随输入电压变化的曲线"
-            x={{ min: 0, max: 15, label: "输入电压 (V)" }}
-            y={{ min: 0, max: 8, label: "输出电压 (V)" }}
+            ariaLabel="入力電圧に対する出力電圧の変化を示す曲線"
+            x={{ min: 0, max: 15, label: "入力電圧 (V)" }}
+            y={{ min: 0, max: 8, label: "出力電圧 (V)" }}
             series={[
-              { fn: (x) => regulate(x, r, load).vout, label: "输出电压", color: trace.voltage },
-              { fn: (x) => (load == null ? x : (x * load) / (r + load)), label: "去掉稳压管会是多少", color: trace.ref, dashed: true },
+              { fn: (x) => regulate(x, r, load).vout, label: "出力電圧", color: trace.voltage },
+              { fn: (x) => (load == null ? x : (x * load) / (r + load)), label: "ツェナーダイオードがない場合の値", color: trace.ref, dashed: true },
             ]}
             markers={[{ x: vin, y: vout, label: `${fixed(vout, 2)} V`, color: trace.voltage }]}
             lines={[{ y: VZ, label: "5.1 V" }]}
@@ -112,16 +112,16 @@ export function ZenerLab() {
         </div>
       </LabStage>
       <LabControls>
-        <SliderField label="输入电压" value={vin} onChange={setVin} min={0} max={15} step={0.1} format={(x) => `${fixed(x, 1)} V`} color={trace.voltage} />
-        <SliderField label="串联电阻 R" value={r} onChange={setR} min={47} max={4700} log snap="E12" unit="Ω" />
-        <SwitchField label="接上负载" checked={loaded} onChange={setLoaded} hint="并联在稳压管两端" />
-        <SliderField label="负载电阻" value={rl} onChange={setRl} min={100} max={10000} log snap="E12" unit="Ω" disabled={!loaded} />
+        <SliderField label="入力電圧" value={vin} onChange={setVin} min={0} max={15} step={0.1} format={(x) => `${fixed(x, 1)} V`} color={trace.voltage} />
+        <SliderField label="直列抵抗 R" value={r} onChange={setR} min={47} max={4700} log snap="E12" unit="Ω" />
+        <SwitchField label="負荷をつなぐ" checked={loaded} onChange={setLoaded} hint="ツェナーダイオードの両端に並列" />
+        <SliderField label="負荷抵抗" value={rl} onChange={setRl} min={100} max={10000} log snap="E12" unit="Ω" disabled={!loaded} />
       </LabControls>
       <LabReadouts>
-        <Readout label="输出电压" value={`${fixed(vout, 2)} V`} color={trace.voltage} />
-        <Readout label="稳压管电流" value={formatSI(iz, "A")} color={trace.current} />
-        <Readout label="稳压管功耗" value={formatSI(pz, "W")} color={trace.power} sub="额定 0.5 W" />
-        <Readout label="负载电流" value={loaded ? formatSI(il, "A") : "未接负载"} />
+        <Readout label="出力電圧" value={`${fixed(vout, 2)} V`} color={trace.voltage} />
+        <Readout label="ツェナー電流" value={formatSI(iz, "A")} color={trace.current} />
+        <Readout label="ツェナーの消費電力" value={formatSI(pz, "W")} color={trace.power} sub="定格 0.5 W" />
+        <Readout label="負荷電流" value={loaded ? formatSI(il, "A") : "負荷なし"} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

@@ -105,7 +105,7 @@ export function SensorChainLab() {
           <Plot
             height={200}
             x={{ min: 0, max: T_FULL, label: "温度 (°C)" }}
-            y={{ min: 0, max: 4, label: "电压 (V)" }}
+            y={{ min: 0, max: 4, label: "電圧 (V)" }}
             series={[
               { fn: () => VREF, label: "ADC 上限 3.3 V", color: trace.ref, dashed: true },
               { fn: (t) => t * SENSITIVITY, label: "传感器输出", color: trace.second, dashed: true },

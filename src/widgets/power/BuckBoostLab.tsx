@@ -283,7 +283,7 @@ export function BuckBoostLab() {
             <Plot
               height={150}
               x={xAxis}
-              y={{ min: 0, max: vMax, label: "电压 (V)" }}
+              y={{ min: 0, max: vMax, label: "電圧 (V)" }}
               series={[
                 { points: node, step: true, label: "开关节点 SW", color: trace.voltage },
                 { points: [[0, op.vout], [2 * period, op.vout]], label: "输出", color: trace.second, dashed: true, width: 1.5 },

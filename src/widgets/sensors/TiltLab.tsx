@@ -151,7 +151,7 @@ export function TiltLab() {
           </Schematic>
           <Plot
             height={230}
-            x={{ min: -KEPT / RATE, max: 0, label: "时间 (s)" }}
+            x={{ min: -KEPT / RATE, max: 0, label: "時間 (s)" }}
             y={{ min: -135, max: 135, ticks: [-90, -45, 0, 45, 90], label: "角度 (°)" }}
             series={[
               { points: history, label: "加速度计算出的角度", color: EST_COLOR },

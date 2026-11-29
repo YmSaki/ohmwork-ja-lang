@@ -171,7 +171,7 @@ export function PullResistorLab() {
           </Schematic>
           <Plot
             height={200}
-            x={{ min: -WINDOW, max: 0, label: "时间 (s)", ticks: [-1, -0.75, -0.5, -0.25, 0] }}
+            x={{ min: -WINDOW, max: 0, label: "時間 (s)", ticks: [-1, -0.75, -0.5, -0.25, 0] }}
             y={{ min: -0.3, max: 3.7, label: "引脚电压 (V)", ticks: [0, 1, 2, 3] }}
             series={[{ points, label: "引脚电压", color: trace.voltage }]}
             lines={[

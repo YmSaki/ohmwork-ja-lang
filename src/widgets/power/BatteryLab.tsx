@@ -100,7 +100,7 @@ export function BatteryLab() {
         <Plot
           height={250}
           x={{ min: 0, max: CAPACITY_MAX, label: "已放出的容量 (mAh)", ticks: [0, 1000, 2000, 3000, 4000, 5000], format: (v) => String(Math.round(v)) }}
-          y={{ min: 2.8, max: 4.4, label: "电压 (V)", format: (v) => fixed(v, 2) }}
+          y={{ min: 2.8, max: 4.4, label: "電圧 (V)", format: (v) => fixed(v, 2) }}
           series={[
             { points: sim.open, label: "空载电压（开路）", color: trace.ref, dashed: true, width: 1.5 },
             { points: sim.loaded, label: "带负载的端电压", color: trace.voltage },

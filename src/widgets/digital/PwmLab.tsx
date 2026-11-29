@@ -126,7 +126,7 @@ export function PwmLab() {
           <Plot
             height={240}
             x={{ min: 0, max: span, label: "时间（自动量程）", format: (v) => formatSI(v, "s") }}
-            y={{ min: 0, max: 5.5, label: "电压 (V)", ticks: [0, 1, 2, 3, 4, 5] }}
+            y={{ min: 0, max: 5.5, label: "電圧 (V)", ticks: [0, 1, 2, 3, 4, 5] }}
             series={[
               { points: waves.square, label: "PWM 引脚", color: trace.voltage, step: true },
               {

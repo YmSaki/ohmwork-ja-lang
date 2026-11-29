@@ -167,14 +167,14 @@ export function ModulationLab() {
           )}
           <Plot
             height={digital ? 136 : 150}
-            x={{ min: 0, max: WINDOW, label: "时间 (ms)", ticks: TIME_TICKS }}
+            x={{ min: 0, max: WINDOW, label: "時間 (ms)", ticks: TIME_TICKS }}
             y={digital ? { min: -0.3, max: 1.3, ticks: [0, 1] } : { min: -1.3, max: 1.3, ticks: [-1, 0, 1] }}
             series={[digital ? { points: bitSteps, step: true, label: "基带：比特流", color: trace.second } : { fn: (t) => Math.sin(TAU * TONE * t), label: "基带：250 Hz 正弦", color: trace.second }]}
             ariaLabel="基带信号随时间的波形"
           />
           <Plot
             height={190}
-            x={{ min: 0, max: WINDOW, label: "时间 (ms)", ticks: TIME_TICKS }}
+            x={{ min: 0, max: WINDOW, label: "時間 (ms)", ticks: TIME_TICKS }}
             y={mode === "am" ? { min: -2.6, max: 2.6, ticks: [-2, -1, 0, 1, 2] } : { min: -1.3, max: 1.3, ticks: [-1, 0, 1] }}
             series={[
               { points: wave, label: "已调波形", color: trace.voltage, width: 1.5 },

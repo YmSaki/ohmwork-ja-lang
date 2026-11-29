@@ -125,7 +125,7 @@ export function DecouplingLab() {
           </Schematic>
           <Plot
             height={220}
-            x={{ min: 0, max: 300, label: "时间 (ns)" }}
+            x={{ min: 0, max: 300, label: "時間 (ns)" }}
             y={{ min: 2, max: 4.4, label: "芯片电源脚电压 (V)" }}
             series={[
               { points, label: "电源脚电压", color: trace.voltage },

@@ -36,33 +36,33 @@ export function BjtSwitchLab() {
   let tone: "neutral" | "good" | "warn" | "bad" = "neutral"
   let note: React.ReactNode
   if (region === "cutoff") {
-    note = `截止：控制电压没超过 0.7 V，基极没有电流，集电极也就没有电流。三极管像一只断开的开关，12 V 全压在它身上，灯不亮。`
+    note = `遮断：制御電圧が 0.7 V を超えていないので、ベース電流が流れず、コレクタ電流も流れません。トランジスタは開いたスイッチのようになり、12 V がそのままかかって、ランプは点灯しません。`
   } else if (region === "active") {
     tone = pq > P_MAX * 0.5 ? "bad" : "warn"
     note = (
       <>
-        放大区：<Tex>{String.raw`I_C = \beta I_B = ${beta} \times ${tex.si(ib, "A")} = ${tex.si(ic, "A")}`}</Tex>，灯没全亮。三极管自己扛着 {fixed(vce, 1)} V，发热 {formatSI(pq, "W")}
-        {pq > P_MAX * 0.5 ? "，贴片 S8050 的上限才 300 mW" : ""}。当开关用要避开这个状态：把基极电阻减小。
+        能動領域：<Tex>{String.raw`I_C = \beta I_B = ${beta} \times ${tex.si(ib, "A")} = ${tex.si(ic, "A")}`}</Tex>。ランプは全点灯しません。トランジスタ自身に {fixed(vce, 1)} V がかかり、{formatSI(pq, "W")} を発熱します
+        {pq > P_MAX * 0.5 ? "。表面実装の S8050 の上限は 300 mW しかありません" : ""}。スイッチとして使うなら、この状態は避けます。ベース抵抗を小さくしてください。
       </>
     )
   } else if (overdrive < 2) {
     tone = "warn"
-    note = `刚好饱和：基极电流只比最低要求多 ${fixed((overdrive - 1) * 100, 0)}%。换一只 β 小一点的管子、天气冷一点，就会掉回放大区。基极电阻还要再小。`
+    note = `ぎりぎり飽和：ベース電流は必要最小限より ${fixed((overdrive - 1) * 100, 0)}% 多いだけです。β が少し小さいトランジスタに替えたり、気温が少し下がったりすると、能動領域に戻ります。ベース抵抗をさらに小さくしてください。`
   } else if (ib > 0.02) {
     tone = "warn"
-    note = `饱和了，但基极电流有 ${formatSI(ib, "A")}，多数单片机引脚出不了这么多（一般不超过 20 mA）。基极电阻不用这么小。`
+    note = `飽和していますが、ベース電流が ${formatSI(ib, "A")} あり、多くのマイコンのピンはこれほど出せません（一般に 20 mA 以下）。ベース抵抗をここまで小さくする必要はありません。`
   } else if (ic / ib > 30) {
     note = (
       <>
-        饱和，但余量不算多：<Tex>{String.raw`I_C / I_B \approx ${tex.num(sig(ic / ib, 2))}`}</Tex>。β 是 {beta} 的这只管子没问题，换一只 β 低于 {sig(ic / ib, 2)} 的就会掉回放大区。经验做法是把{" "}
-        <Tex>{"I_C / I_B"}</Tex> 压到 10–20。
+        飽和していますが、余裕は多くありません：<Tex>{String.raw`I_C / I_B \approx ${tex.num(sig(ic / ib, 2))}`}</Tex>。β が {beta} のこのトランジスタなら問題ありませんが、β が {sig(ic / ib, 2)} を下回るものに替えると能動領域に戻ります。経験的には{" "}
+        <Tex>{"I_C / I_B"}</Tex> を 10〜20 に抑えます。
       </>
     )
   } else {
     tone = "good"
     note = (
       <>
-        深度饱和：<Tex>{String.raw`I_C / I_B \approx ${tex.num(sig(ic / ib, 2))}`}</Tex>，基极电流是最低要求的 {sig(overdrive, 2)} 倍，就算换一只 β 只有 50 的管子也照样导通。Vce 只剩 {fixed(vce, 1)} V，灯全亮，三极管只耗 {formatSI(pq, "W")}。
+        深い飽和：<Tex>{String.raw`I_C / I_B \approx ${tex.num(sig(ic / ib, 2))}`}</Tex>。ベース電流は必要最小限の {sig(overdrive, 2)} 倍あり、β が 50 しかないトランジスタに替えても導通します。Vce は {fixed(vce, 1)} V しかなく、ランプは全点灯し、トランジスタの消費は {formatSI(pq, "W")} だけです。
       </>
     )
   }
@@ -73,8 +73,8 @@ export function BjtSwitchLab() {
 
   return (
     <Lab
-      title="三极管开关实验台"
-      hint="3.3 V 的引脚通过 NPN 三极管控制一只 12 V、约 100 mA 的灯。把基极电阻往大拖，看灯什么时候变暗；再把 β 调小试试。"
+      title="トランジスタスイッチの実験台"
+      hint="3.3 V のピンが NPN トランジスタを通して、12 V・約 100 mA のランプを制御します。ベース抵抗を大きくして、ランプがいつ暗くなるか見てください。次に β を小さくしてみましょう。"
       onReset={() => {
         setVin(3.3)
         setRb(270)
@@ -88,46 +88,46 @@ export function BjtSwitchLab() {
            * NPN (190,130): collector (204,100), emitter (204,160).
            * Lamp (204,70) vertical: terminals (204,40) / (204,100). Rail at (204,30), ground at (204,172).
            */}
-          <Schematic width={300} height={196} label="单片机引脚经基极电阻驱动 NPN 三极管，三极管在灯和地之间做开关">
+          <Schematic width={300} height={196} label="マイコンのピンがベース抵抗を通して NPN トランジスタを駆動し、トランジスタがランプとグランドの間でスイッチになる図">
             <Wire points={[[40, 130], [80, 130]]} current={flow(ib, 0.002)} scale={0.002} />
             <Wire points={[[140, 130], [160, 130]]} current={flow(ib, 0.002)} scale={0.002} />
             <Wire points={[[204, 30], [204, 40]]} current={flow(ic, 0.03)} scale={0.03} />
             <Wire points={[[204, 160], [204, 172]]} current={flow(ic + ib, 0.03)} scale={0.03} />
             <Rail x={204} y={30} label="12 V" />
-            <Lamp x={204} y={70} rot={90} brightness={brightness} label="灯" />
+            <Lamp x={204} y={70} rot={90} brightness={brightness} label="ランプ" />
             <Bjt x={190} y={130} label="S8050" value={`Vce ${fixed(vce, 1)} V`} color={region === "active" && pq > P_MAX * 0.5 ? trace.power : undefined} />
             <Ground x={204} y={172} />
             <Resistor x={110} y={130} label="Rb" value={formatSI(rb, "Ω")} />
             <Port x={40} y={130} label={`${fixed(vin, 2)} V`} side="bottom" color={trace.voltage} />
             <Label x={40} y={117} muted>
-              引脚
+              ピン
             </Label>
           </Schematic>
           <div className="min-w-0">
             <Plot
               height={230}
-              ariaLabel="集电极电流随基极电流变化：先按 β 倍上升，再被负载封顶"
-              x={{ min: 0.001, max: 100, log: true, format: (v) => sig(v, 2), label: "基极电流 Ib (mA)" }}
-              y={{ min: 0.1, max: 1000, log: true, format: (v) => sig(v, 3), label: "集电极电流 Ic (mA)" }}
-              series={[{ fn: (x) => Math.min(beta * x, IC_SAT * 1000), label: `Ic = ${beta} × Ib，到 ${formatSI(IC_SAT, "A")} 封顶`, color: trace.current }]}
-              markers={[{ x: markX, y: markY, label: region === "cutoff" ? "截止" : formatSI(ic, "A"), color: trace.current }]}
+              ariaLabel="ベース電流に対するコレクタ電流の変化：最初は β 倍で上がり、その後は負荷で頭打ちになる"
+              x={{ min: 0.001, max: 100, log: true, format: (v) => sig(v, 2), label: "ベース電流 Ib (mA)" }}
+              y={{ min: 0.1, max: 1000, log: true, format: (v) => sig(v, 3), label: "コレクタ電流 Ic (mA)" }}
+              series={[{ fn: (x) => Math.min(beta * x, IC_SAT * 1000), label: `Ic = ${beta} × Ib、${formatSI(IC_SAT, "A")} で頭打ち`, color: trace.current }]}
+              markers={[{ x: markX, y: markY, label: region === "cutoff" ? "遮断" : formatSI(ic, "A"), color: trace.current }]}
               lines={[{ x: (IC_SAT * 1000) / 10, label: "Ib = Ic ÷ 10", color: trace.good }]}
             />
-            <p className="mt-1 text-caption text-muted-foreground">两条轴都是对数刻度，每一格是 10 倍。斜线段是放大区，平台是饱和区。</p>
+            <p className="mt-1 text-caption text-muted-foreground">両方の軸が対数目盛りで、1 目盛りが 10 倍です。斜めの部分が能動領域、平らな部分が飽和領域です。</p>
           </div>
         </div>
       </LabStage>
       <LabControls columns={3}>
-        <SliderField label="引脚输出电压" value={vin} onChange={setVin} min={0} max={3.3} step={0.05} format={(v) => `${fixed(v, 2)} V`} color={trace.voltage} />
-        <SliderField label="基极电阻 Rb" value={rb} onChange={setRb} min={100} max={1e6} log snap="E12" unit="Ω" />
-        <SliderField label="电流放大倍数 β" value={beta} onChange={setBeta} min={50} max={400} step={10} format={(v) => String(v)} />
+        <SliderField label="ピンの出力電圧" value={vin} onChange={setVin} min={0} max={3.3} step={0.05} format={(v) => `${fixed(v, 2)} V`} color={trace.voltage} />
+        <SliderField label="ベース抵抗 Rb" value={rb} onChange={setRb} min={100} max={1e6} log snap="E12" unit="Ω" />
+        <SliderField label="電流増幅率 β" value={beta} onChange={setBeta} min={50} max={400} step={10} format={(v) => String(v)} />
       </LabControls>
       <LabReadouts>
-        <Readout label="工作区" value={region === "cutoff" ? "截止" : region === "active" ? "放大" : "饱和"} />
-        <Readout label="基极电流 Ib" value={formatSI(ib, "A")} color={trace.current} />
-        <Readout label="集电极电流 Ic" value={formatSI(ic, "A")} color={trace.current} />
+        <Readout label="動作領域" value={region === "cutoff" ? "遮断" : region === "active" ? "能動" : "飽和"} />
+        <Readout label="ベース電流 Ib" value={formatSI(ib, "A")} color={trace.current} />
+        <Readout label="コレクタ電流 Ic" value={formatSI(ic, "A")} color={trace.current} />
         <Readout label="Vce" value={`${fixed(vce, 2)} V`} color={trace.voltage} />
-        <Readout label="三极管功耗" value={formatSI(pq, "W")} color={trace.power} />
+        <Readout label="トランジスタの消費電力" value={formatSI(pq, "W")} color={trace.power} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

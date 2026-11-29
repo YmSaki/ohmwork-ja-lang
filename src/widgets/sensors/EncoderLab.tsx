@@ -143,7 +143,7 @@ export function EncoderLab() {
             height={190}
             hover={false}
             ariaLabel="A、B 两相方波随时间的变化"
-            x={{ min: -WINDOW, max: 0, label: "时间 (s)" }}
+            x={{ min: -WINDOW, max: 0, label: "時間 (s)" }}
             y={{ min: 0, max: 4, ticks: [ROW_B[0], ROW_A[0]], format: (v) => (v > 1.5 ? "A" : "B") }}
             series={[
               { points: a, step: true, label: "A 相", color: A_COLOR },

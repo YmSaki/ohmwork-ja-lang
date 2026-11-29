@@ -29,8 +29,8 @@ export function GainBandwidthLab() {
 
   return (
     <Lab
-      title="增益越高，带宽越窄"
-      hint="把增益往上拖，看平坦的那一段怎么变短；再换一只更快的运放。"
+      title="ゲインが高いほど、帯域幅は狭くなる"
+      hint="ゲインを上げて、平らな区間がどう短くなるか見ます。次に、もっと速いオペアンプに替えてみましょう。"
       onReset={() => {
         setGain(100)
         setPart("LM358")
@@ -39,11 +39,11 @@ export function GainBandwidthLab() {
       <LabStage>
         <Plot
           height={250}
-          x={{ min: 10, max: 1e8, log: true, label: "频率 (Hz)" }}
-          y={{ min: -20, max: 120, label: "增益 (dB)", ticks: [-20, 0, 20, 40, 60, 80, 100, 120] }}
+          x={{ min: 10, max: 1e8, log: true, label: "周波数 (Hz)" }}
+          y={{ min: -20, max: 120, label: "ゲイン (dB)", ticks: [-20, 0, 20, 40, 60, 80, 100, 120] }}
           series={[
-            { fn: openLoop, label: "运放自己的开环增益", color: trace.ref, dashed: true },
-            { fn: closedLoop, label: "接成放大器后的增益", color: trace.voltage },
+            { fn: openLoop, label: "オペアンプ自体の開ループゲイン", color: trace.ref, dashed: true },
+            { fn: closedLoop, label: "増幅回路にしたときのゲイン", color: trace.voltage },
           ]}
           // the dot is the −3 dB point; its value is in the readout (a label here would sit on the open-loop line)
           markers={[{ x: fc, y: dbV(dc) - 3, color: trace.voltage }]}
@@ -51,10 +51,10 @@ export function GainBandwidthLab() {
         />
       </LabStage>
       <LabControls>
-        <SliderField label="设定的增益" value={gain} onChange={setGain} min={1} max={1000} log format={(v) => `${sig(v)} 倍`} color={trace.voltage} />
-        <ControlField label="运放型号">
+        <SliderField label="設定したゲイン" value={gain} onChange={setGain} min={1} max={1000} log format={(v) => `${sig(v)} 倍`} color={trace.voltage} />
+        <ControlField label="オペアンプの型番">
           <Segmented
-            aria-label="运放型号"
+            aria-label="オペアンプの型番"
             value={part}
             onValueChange={setPart}
             options={[
@@ -66,19 +66,19 @@ export function GainBandwidthLab() {
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="增益带宽积 GBW" value={formatSI(gbw, "Hz")} sub={part} />
-        <Readout label="设定的增益" value={`${sig(gain)} 倍`} sub={`${fixed(dbV(gain), 1)} dB`} />
-        <Readout label="带宽（−3 dB）" value={formatSI(fc, "Hz")} color={trace.voltage} sub="≈ GBW ÷ 增益" />
-        <Readout label="20 kHz 处的实际增益" value={`${sig(at20k)} 倍`} />
+        <Readout label="ゲイン帯域幅積 GBW" value={formatSI(gbw, "Hz")} sub={part} />
+        <Readout label="設定したゲイン" value={`${sig(gain)} 倍`} sub={`${fixed(dbV(gain), 1)} dB`} />
+        <Readout label="帯域幅（−3 dB）" value={formatSI(fc, "Hz")} color={trace.voltage} sub="≈ GBW ÷ ゲイン" />
+        <Readout label="20 kHz での実際のゲイン" value={`${sig(at20k)} 倍`} />
       </LabReadouts>
       <LabNote tone={audioOk ? "neutral" : "warn"}>
         {audioOk ? (
           <>
             <Tex>{String.raw`${tex.num(sig(gain))} \times ${tex.si(fc, "Hz")} \approx ${tex.si(gbw, "Hz")}`}</Tex>
-            ：增益和带宽的乘积基本不变。带宽内增益是平的，过了带宽就沿着开环增益那条线往下掉。
+            ：ゲインと帯域幅の積はほぼ一定です。帯域内ではゲインは平らで、帯域を超えると開ループゲインの線に沿って下がります。
           </>
         ) : (
-          `带宽只剩 ${formatSI(fc, "Hz")}，够不到 20 kHz：音频的高音到这里只被放大 ${sig(at20k)} 倍，而不是 ${sig(gain)} 倍。换一只 GBW 更高的运放，或者分成两级放大。`
+          `帯域幅は ${formatSI(fc, "Hz")} しかなく、20 kHz に届きません。オーディオの高音域はここで ${sig(at20k)} 倍にしか増幅されず、${sig(gain)} 倍にはなりません。GBW のより高いオペアンプに替えるか、2 段に分けて増幅してください。`
         )}
       </LabNote>
     </Lab>

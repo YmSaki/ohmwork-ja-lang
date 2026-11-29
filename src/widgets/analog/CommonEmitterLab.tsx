@@ -86,24 +86,24 @@ export function CommonEmitterLab() {
   let note: string
   if (q.sat) {
     tone = "bad"
-    note = `偏置太高，没有信号时三极管就已经饱和：集电极电压 ${volts(q.vc)}，只比发射极高 0.2 V。输入再怎么变，输出也只是跟着基极小幅晃动，不再放大。把偏置调低。`
+    note = `バイアスが高すぎて、信号がなくてもトランジスタはすでに飽和しています。コレクタ電圧は ${volts(q.vc)} で、エミッタより 0.2 V 高いだけです。入力をどう変えても、出力はベースにつられてわずかに揺れるだけで、増幅されません。バイアスを下げてください。`
   } else if (qCut) {
     tone = "bad"
-    note = `偏置太低，没有信号时三极管几乎不导通（截止），集电极电压贴在电源的 12 V 上。只有输入往上摆的那一小段能把它打开，其余时间输出都是平的。把偏置调高。`
+    note = `バイアスが低すぎて、信号がなくてもトランジスタはほとんど導通せず（遮断）、コレクタ電圧は電源の 12 V に張りついています。入力が上へ振れるごくわずかな区間だけ開き、それ以外の時間は出力が平らなままです。バイアスを上げてください。`
   } else if (amp === 0) {
     tone = "neutral"
-    note = `没有输入信号：电路停在静态工作点，集电极电流 ${formatSI(q.ic, "A")}，集电极电压 ${volts(q.vc)}。`
+    note = `入力信号なし：回路は静的動作点にとどまり、コレクタ電流は ${formatSI(q.ic, "A")}、コレクタ電圧は ${volts(q.vc)} です。`
   } else if (wave.satHit && wave.cutHit) {
     tone = "bad"
-    note = "输入太大：输出往下撞到饱和，往上撞到截止，两头都被削平了。减小输入幅度。"
+    note = "入力が大きすぎます。出力は下側で飽和に、上側で遮断に突き当たり、両端が平らに削られています。入力振幅を小さくしてください。"
   } else if (wave.satHit) {
     tone = "bad"
-    note = `工作点偏高（静态电流 ${formatSI(q.ic, "A")}）：集电极电压往下摆到 ${volts(wave.vcMin)} 就饱和了，只比发射极高 0.2 V，再也下不去，波形底部被削平。这叫饱和失真，把偏置调低。`
+    note = `動作点が高すぎます（静的電流 ${formatSI(q.ic, "A")}）。コレクタ電圧は下へ振れて ${volts(wave.vcMin)} で飽和し、エミッタより 0.2 V 高いところからそれ以上下がらず、波形の底が平らに削られます。これを飽和ひずみといいます。バイアスを下げてください。`
   } else if (wave.cutHit) {
     tone = "bad"
-    note = `工作点偏低（静态电流 ${formatSI(q.ic, "A")}）：电流减到 0 时三极管截止，集电极电压顶在电源的 12 V 上，波形顶部被削平。这叫截止失真，把偏置调高。`
+    note = `動作点が低すぎます（静的電流 ${formatSI(q.ic, "A")}）。電流が 0 まで減るとトランジスタは遮断し、コレクタ電圧は電源の 12 V に張りつき、波形の頭が平らに削られます。これを遮断ひずみといいます。バイアスを上げてください。`
   } else {
-    note = `不失真：输入峰峰值 ${formatSI(2 * amp, "V")}，输出峰峰值 ${formatSI(vpp, "V")}，放大约 ${sig(vpp / (2 * amp), 2)} 倍。输入往上走时输出往下走，两者反相。`
+    note = `ひずみなし：入力のピーク間電圧は ${formatSI(2 * amp, "V")}、出力のピーク間電圧は ${formatSI(vpp, "V")} で、約 ${sig(vpp / (2 * amp), 2)} 倍に増幅されています。入力が上がると出力は下がり、両者は逆相です。`
   }
 
   const satEndFree = !q.sat && (IC_SAT - q.ic) * 1000 > 0.35
@@ -111,8 +111,8 @@ export function CommonEmitterLab() {
 
   return (
     <Lab
-      title="共射放大电路实验台"
-      hint="拖动基极偏置，让工作点 Q 沿着负载线移动；再加大输入，看输出先在哪一头被削平。"
+      title="エミッタ接地増幅回路の実験台"
+      hint="ベースバイアスを動かして、動作点 Q を負荷線に沿って動かします。さらに入力を大きくして、出力がどちら側から先に削られるか見てください。"
       onReset={() => {
         setVbias(1.2)
         setAmp(0.2)
@@ -127,7 +127,7 @@ export function CommonEmitterLab() {
            * Rc (194, 70): ends (194, 40) and (194, 100). Re (194, 200): ends (194, 170) and (194, 230).
            * C1 (50, 140): ends (20, 140) and (80, 140). C2 (252, 104): ends (222, 104) and (282, 104).
            */}
-          <Schematic width={312} height={256} label="分压式偏置的共射放大电路">
+          <Schematic width={312} height={256} label="分圧バイアス方式のエミッタ接地増幅回路">
             <Wire points={[[145, 40], [96, 40]]} />
             <Wire points={[[145, 40], [194, 40]]} current={q.ic} scale={IC_SAT} />
             <Rail x={145} y={40} label="12 V" />
@@ -146,11 +146,11 @@ export function CommonEmitterLab() {
             <Wire points={[[14, 140], [20, 140]]} />
             <Capacitor x={50} y={140} label="C1" />
             <Wire points={[[80, 140], [96, 140]]} />
-            <Port x={14} y={140} label="输入" side="top" />
+            <Port x={14} y={140} label="入力" side="top" />
             <Wire points={[[194, 104], [222, 104]]} />
             <Capacitor x={252} y={104} label="C2" labelSide="bottom" />
             <Wire points={[[282, 104], [294, 104]]} />
-            <Port x={294} y={104} label="输出" side="top" />
+            <Port x={294} y={104} label="出力" side="top" />
             <Label x={123} y={132} color={trace.second}>
               {volts(vbias)}
             </Label>
@@ -163,61 +163,61 @@ export function CommonEmitterLab() {
           </Schematic>
           <Plot
             height={230}
-            ariaLabel="负载线和静态工作点"
+            ariaLabel="負荷線と静的動作点"
             x={{ min: 0, max: 12, label: "VCE (V)", ticks: [0, 3, 6, 9, 12] }}
             y={{ min: 0, max: 3, label: "IC (mA)" }}
             series={[
-              { fn: (v) => loadLine(v) * 1000, label: "负载线", color: trace.ref },
+              { fn: (v) => loadLine(v) * 1000, label: "負荷線", color: trace.ref },
               {
                 points: [
                   [wave.vceMin, loadLine(wave.vceMin) * 1000],
                   [wave.vceMax, loadLine(wave.vceMax) * 1000],
                 ],
-                label: "信号摆动的范围",
+                label: "信号が振れる範囲",
                 color: trace.voltage,
                 width: 4,
               },
             ]}
             markers={[
-              ...(q.sat ? [] : [{ x: VCE_SAT, y: IC_SAT * 1000, label: satEndFree ? "饱和" : undefined, color: trace.ref }]),
-              { x: VCC, y: 0, label: cutEndFree ? "截止" : undefined, color: trace.ref },
-              { x: qVce, y: q.ic * 1000, label: q.sat ? "Q（饱和）" : qCut ? "Q（截止）" : "Q", color: trace.current },
+              ...(q.sat ? [] : [{ x: VCE_SAT, y: IC_SAT * 1000, label: satEndFree ? "飽和" : undefined, color: trace.ref }]),
+              { x: VCC, y: 0, label: cutEndFree ? "遮断" : undefined, color: trace.ref },
+              { x: qVce, y: q.ic * 1000, label: q.sat ? "Q（飽和）" : qCut ? "Q（遮断）" : "Q", color: trace.current },
             ]}
           />
         </div>
         <div className="mt-4">
           <Plot
             height={230}
-            ariaLabel="基极和集电极的电压波形"
-            x={{ min: 0, max: WINDOW, label: "时间 (ms)" }}
-            y={{ min: 0, max: 14, label: "电压 (V)", ticks: [0, 3, 6, 9, 12] }}
+            ariaLabel="ベースとコレクタの電圧波形"
+            x={{ min: 0, max: WINDOW, label: "時間 (ms)" }}
+            y={{ min: 0, max: 14, label: "電圧 (V)", ticks: [0, 3, 6, 9, 12] }}
             series={[
-              { points: wave.collector, label: "集电极电压（输出）", color: trace.voltage },
-              { points: wave.base, label: "基极电压（偏置 + 输入）", color: trace.second },
+              { points: wave.collector, label: "コレクタ電圧（出力）", color: trace.voltage },
+              { points: wave.base, label: "ベース電圧（バイアス + 入力）", color: trace.second },
               {
                 points: [
                   [0, q.vc],
                   [WINDOW, q.vc],
                 ],
-                label: "静态时的集电极电压",
+                label: "静止時のコレクタ電圧",
                 color: trace.ref,
                 dashed: true,
                 width: 1.25,
               },
             ]}
-            lines={[{ y: VCC, label: "电源 12 V" }]}
+            lines={[{ y: VCC, label: "電源 12 V" }]}
           />
         </div>
       </LabStage>
       <LabControls>
-        <SliderField label="基极偏置 VB（调 R2）" value={vbias} onChange={setVbias} min={0.4} max={2.4} step={0.01} format={volts} color={trace.second} />
-        <SliderField label="输入幅度（峰值）" value={amp} onChange={setAmp} min={0} max={0.8} step={0.01} format={(v) => formatSI(v, "V")} />
+        <SliderField label="ベースバイアス VB（R2 で調整）" value={vbias} onChange={setVbias} min={0.4} max={2.4} step={0.01} format={volts} color={trace.second} />
+        <SliderField label="入力振幅（ピーク）" value={amp} onChange={setAmp} min={0} max={0.8} step={0.01} format={(v) => formatSI(v, "V")} />
       </LabControls>
       <LabReadouts>
-        <Readout label="静态 IC" value={formatSI(q.ic, "A")} color={trace.current} />
-        <Readout label="静态 VCE" value={volts(qVce)} sub={q.sat ? "已饱和" : qCut ? "已截止" : "放大区"} />
-        <Readout label="电压增益" value={q.sat || qCut ? "—" : `${fixed(gain, 1)} 倍`} sub={q.sat || qCut ? "不再放大" : <Tex>{String.raw`\approx -R_c / R_e = -10`}</Tex>} />
-        <Readout label="输出峰峰值" value={formatSI(vpp, "V")} color={trace.voltage} sub={clipped ? "已削波" : undefined} />
+        <Readout label="静的 IC" value={formatSI(q.ic, "A")} color={trace.current} />
+        <Readout label="静的 VCE" value={volts(qVce)} sub={q.sat ? "飽和済み" : qCut ? "遮断済み" : "能動領域"} />
+        <Readout label="電圧ゲイン" value={q.sat || qCut ? "—" : `${fixed(gain, 1)} 倍`} sub={q.sat || qCut ? "増幅されない" : <Tex>{String.raw`\approx -R_c / R_e = -10`}</Tex>} />
+        <Readout label="出力のピーク間電圧" value={formatSI(vpp, "V")} color={trace.voltage} sub={clipped ? "クリップ中" : undefined} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>
