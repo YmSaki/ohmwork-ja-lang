@@ -172,26 +172,26 @@ afterEach(async () => {
 describe("optional sign-in & cloud sync", () => {
   it("stays completely hidden when the account service is unconfigured", async () => {
     renderApp("/learn/basics/ohms-law")
-    expect(screen.queryByRole("button", { name: "登录同步进度" })).toBeNull()
-    expect(screen.queryByText("后可以保存学习进度")).toBeNull()
-    fireEvent.click(screen.getByRole("button", { name: "完成本课" }))
-    expect(screen.queryByText("后可以保存学习进度")).toBeNull()
+    expect(screen.queryByRole("button", { name: "ログインして進捗を同期" })).toBeNull()
+    expect(screen.queryByText("すると学習の進捗を保存できます")).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: "レッスンを完了" }))
+    expect(screen.queryByText("すると学習の進捗を保存できます")).toBeNull()
   })
 
   it("ends each lesson with one quiet line for guests, and nothing pops up on completion", async () => {
     const svc = installAccountService()
     renderApp("/learn/basics/ohms-law")
 
-    // there from the start, the same before and after 完成本课; no dialog, nothing to dismiss
-    const line = (await screen.findByText("后可以保存学习进度")).closest("p")!
-    expect(line.textContent).toBe("登录后可以保存学习进度")
-    fireEvent.click(screen.getByRole("button", { name: "完成本课" }))
+    // there from the start, the same before and after レッスンを完了; no dialog, nothing to dismiss
+    const line = (await screen.findByText("すると学習の進捗を保存できます")).closest("p")!
+    expect(line.textContent).toBe("ログインすると学習の進捗を保存できます")
+    fireEvent.click(screen.getByRole("button", { name: "レッスンを完了" }))
     expect(screen.queryByRole("dialog")).toBeNull()
-    expect(screen.queryByRole("button", { name: "不再提示" })).toBeNull()
-    expect(screen.getByText("后可以保存学习进度")).toBeTruthy()
+    expect(screen.queryByRole("button", { name: "今後表示しない" })).toBeNull()
+    expect(screen.getByText("すると学習の進捗を保存できます")).toBeTruthy()
 
-    // its 登录 goes to the account center
-    fireEvent.click(within(line).getByRole("button", { name: "登录" }))
+    // its ログイン goes to the account center
+    fireEvent.click(within(line).getByRole("button", { name: "ログイン" }))
     await waitFor(() => expect(svc.navigations).toHaveLength(1))
     expect(svc.navigations[0]).toContain(`${ACCOUNT}/authorize?`)
 
@@ -199,7 +199,7 @@ describe("optional sign-in & cloud sync", () => {
     signInBrowserAs(await svc.issueToken("reader"))
     loadPage("/learn/basics/ohms-law")
     await waitFor(() => expect(screen.getByRole("button", { name: "reader" })).toBeTruthy())
-    expect(screen.queryByText("后可以保存学习进度")).toBeNull()
+    expect(screen.queryByText("すると学習の進捗を保存できます")).toBeNull()
   })
 
   it("signs in through the account center, merges this device's guest progress, and syncs toggles", async () => {
@@ -208,7 +208,7 @@ describe("optional sign-in & cloud sync", () => {
     renderApp("/learn/basics/ohms-law")
 
     // the site never shows a password field: it hands over to the account center
-    fireEvent.click(await screen.findByRole("button", { name: "登录同步进度" }))
+    fireEvent.click(await screen.findByRole("button", { name: "ログインして進捗を同期" }))
     await waitFor(() => expect(svc.navigations).toHaveLength(1))
     const authorize = new URL(svc.navigations[0])
     expect(`${authorize.origin}${authorize.pathname}`).toBe(`${ACCOUNT}/authorize`)
@@ -229,9 +229,9 @@ describe("optional sign-in & cloud sync", () => {
     expect(window.location.hash).toBe("")
     await waitFor(async () => expect(await svc.serverDone("alice_ee")).toEqual(["basics/voltage-current-resistance"]))
 
-    fireEvent.click(screen.getByRole("button", { name: "完成本课" }))
+    fireEvent.click(screen.getByRole("button", { name: "レッスンを完了" }))
     await waitFor(async () => expect(await svc.serverDone("alice_ee")).toContain("basics/ohms-law"))
-    fireEvent.click(screen.getByRole("button", { name: "标记为未学" }))
+    fireEvent.click(screen.getByRole("button", { name: "未学習に戻す" }))
     await waitFor(async () => expect(await svc.serverDone("alice_ee")).not.toContain("basics/ohms-law"))
   })
 
@@ -242,16 +242,16 @@ describe("optional sign-in & cloud sync", () => {
     const exchanges = () => vi.mocked(fetch).mock.calls.filter(([u]) => String(u).endsWith("/v1/token")).length
 
     loadPage(back)
-    await screen.findByText("这个登录链接已失效，请重新登录")
+    await screen.findByText("このログインリンクは無効です。もう一度ログインしてください")
     expect(window.location.hash).toBe("")
-    expect(screen.getByRole("button", { name: "登录同步进度" })).toBeTruthy()
+    expect(screen.getByRole("button", { name: "ログインして進捗を同期" })).toBeTruthy()
     expect(exchanges()).toBe(0)
 
     // same with a sign-in pending in this tab but a different state
-    fireEvent.click(screen.getByRole("button", { name: "登录同步进度" }))
+    fireEvent.click(screen.getByRole("button", { name: "ログインして進捗を同期" }))
     await waitFor(() => expect(svc.navigations).toHaveLength(1))
     loadPage(back)
-    await waitFor(() => expect(screen.getAllByText("这个登录链接已失效，请重新登录").length).toBeGreaterThan(0))
+    await waitFor(() => expect(screen.getAllByText("このログインリンクは無効です。もう一度ログインしてください").length).toBeGreaterThan(0))
     // refused in the browser, before the server's PKCE check would also refuse it
     expect(exchanges()).toBe(0)
     expect(localStorage.getItem("ohmwork:token")).toBeNull()
@@ -263,7 +263,7 @@ describe("optional sign-in & cloud sync", () => {
     setLessonDone("basics/power-energy", true)
     renderApp("/learn/basics/ohms-law")
 
-    fireEvent.click(await screen.findByRole("button", { name: "登录同步进度" }))
+    fireEvent.click(await screen.findByRole("button", { name: "ログインして進捗を同期" }))
     await waitFor(() => expect(svc.navigations).toHaveLength(1))
     const back = await svc.accountCenter(svc.navigations[0], {
       action: "register",
@@ -276,7 +276,7 @@ describe("optional sign-in & cloud sync", () => {
     svc.offline.add("/v1/progress/merge")
     loadPage(back)
     await waitFor(() => expect(screen.getByRole("button", { name: /flaky_net/ })).toBeTruthy())
-    await screen.findByText("已登录，本地进度稍后自动上传")
+    await screen.findByText("ログイン済み。ローカルの進捗は後で自動アップロードされます")
     expect(await svc.serverDone("flaky_net")).toEqual([])
     expect(localDone()).toEqual(["basics/power-energy", "basics/voltage-current-resistance"])
 
@@ -315,8 +315,8 @@ describe("optional sign-in & cloud sync", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "leaving" }))
     const dialog = await screen.findByRole("dialog")
-    expect(within(dialog).getByRole("link", { name: /账号中心/ }).getAttribute("href")).toBe(`${ACCOUNT}/`)
-    fireEvent.click(within(dialog).getByRole("button", { name: "退出登录" }))
+    expect(within(dialog).getByRole("link", { name: /アカウントセンター/ }).getAttribute("href")).toBe(`${ACCOUNT}/`)
+    fireEvent.click(within(dialog).getByRole("button", { name: "ログアウト" }))
 
     await waitFor(() => expect(svc.navigations).toHaveLength(1))
     const out = new URL(svc.navigations[0])
@@ -333,7 +333,7 @@ describe("optional sign-in & cloud sync", () => {
     installAccountService()
     window.history.replaceState(null, "", "/#section-ohm")
     renderApp("/")
-    await waitFor(() => expect(screen.getByRole("button", { name: "登录同步进度" })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole("button", { name: "ログインして進捗を同期" })).toBeTruthy())
     expect(window.location.hash).toBe("#section-ohm")
   })
 })

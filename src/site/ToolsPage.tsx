@@ -513,7 +513,7 @@ function ToolDetail({ tool }: { tool: ToolMeta }) {
 
 function Missing() {
   const navigate = useNavigate()
-  return <StateView kind="empty" title="このツールは見つかりません" action={<Button onClick={() => navigate("/tools")}>回到工具箱</Button>} />
+  return <StateView kind="empty" title="このツールは見つかりません" action={<Button onClick={() => navigate("/tools")}>ツールボックスへ戻る</Button>} />
 }
 
 const WIDE = "(min-width: 64rem)" // Tailwind's lg, where the page splits into two columns

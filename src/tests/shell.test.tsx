@@ -35,8 +35,8 @@ function renderShell(url = "/") {
 }
 
 // the desktop logo row and the mobile top bar each carry one; CSS shows one of them
-const toDark = () => screen.queryAllByRole("button", { name: "切换到深色" })
-const toLight = () => screen.queryAllByRole("button", { name: "切换到浅色" })
+const toDark = () => screen.queryAllByRole("button", { name: "ダークに切り替え" })
+const toLight = () => screen.queryAllByRole("button", { name: "ライトに切り替え" })
 /** The site currently shows this appearance (the icon offers the other one). */
 const showing = () => (toLight().length > 0 ? "dark" : "light")
 
@@ -88,7 +88,7 @@ describe("sidebar footer", () => {
 describe("appearance", () => {
   it("is one icon in the logo row, left of the collapse button", () => {
     renderShell()
-    const collapse = screen.getByRole("button", { name: "收起侧边栏" })
+    const collapse = screen.getByRole("button", { name: "サイドバーを閉じる" })
     const [desktop] = toDark()
     expect(desktop.parentElement).toBe(collapse.parentElement)
     expect(desktop.compareDocumentPosition(collapse) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -139,11 +139,11 @@ describe("appearance", () => {
 describe("page title", () => {
   it("names the page in the browser tab", () => {
     renderShell("/learn/basics/ohms-law")
-    expect(document.title).toBe("欧姆定律 · Ohmwork")
+    expect(document.title).toBe("オームの法則 · Ohmwork")
   })
 
   it("says so when there is no such page", () => {
     renderShell("/learn/basics/nope")
-    expect(document.title).toBe("没有这个页面 · Ohmwork")
+    expect(document.title).toBe("ページが見つかりません · Ohmwork")
   })
 })
