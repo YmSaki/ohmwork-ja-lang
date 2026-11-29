@@ -21,34 +21,34 @@ interface Question {
   draw: React.ReactNode
 }
 
-const DIODES = ["普通二极管", "稳压二极管", "肖特基二极管", "发光二极管"]
-const TRANSISTORS = ["NPN 三极管", "PNP 三极管", "N 沟道 MOSFET", "P 沟道 MOSFET"]
+const DIODES = ["ふつうのダイオード", "ツェナーダイオード", "ショットキーダイオード", "発光ダイオード"]
+const TRANSISTORS = ["NPN トランジスタ", "PNP トランジスタ", "N チャネル MOSFET", "P チャネル MOSFET"]
 const others = (all: string[], right: string) => all.filter((n) => n !== right) as [string, string, string]
 
 const QUESTIONS: Question[] = [
-  { name: "电阻", wrong: ["电感", "保险丝", "晶振"], why: "折线是美标的电阻画法，位号 R。", draw: <Resistor x={X} y={Y} /> },
-  { name: "电阻", wrong: ["保险丝", "电容", "晶振"], why: "国标和 IEC 把电阻画成空心矩形，位号 R。保险丝的矩形里有一根线穿过。", draw: <Resistor x={X} y={Y} variant="iec" /> },
-  { name: "电解电容", wrong: ["无极性电容", "电池", "晶振"], why: "两块一样长的极板加一个「+」号：有极性的电解电容，位号 C。电池的两块板一长一短。", draw: <Capacitor x={X} y={Y} polarized /> },
-  { name: "电容", wrong: ["电池", "晶振", "开关"], why: "两块平行极板、没有「+」号：无极性电容，位号 C。", draw: <Capacitor x={X} y={Y} /> },
-  { name: "电感", wrong: ["电阻", "保险丝", "晶振"], why: "一串半圆是线圈：电感，位号 L。", draw: <Inductor x={X} y={Y} /> },
-  { name: "普通二极管", wrong: others(DIODES, "普通二极管"), why: "三角形加一条直竖线，没有折角也没有箭头：普通二极管，位号 D。竖线一端是负极。", draw: <Diode x={X} y={Y} /> },
-  { name: "稳压二极管", wrong: others(DIODES, "稳压二极管"), why: "竖线两端带折角：稳压二极管（齐纳管），反向接在电路里用。", draw: <Diode x={X} y={Y} variant="zener" /> },
-  { name: "肖特基二极管", wrong: others(DIODES, "肖特基二极管"), why: "竖线两端弯成 S 形：肖特基二极管，压降低、速度快。", draw: <Diode x={X} y={Y} variant="schottky" /> },
-  { name: "发光二极管", wrong: others(DIODES, "发光二极管"), why: "两个向外的箭头表示发光：LED，位号 D 或 LED。", draw: <Led x={X} y={Y + 4} /> },
-  { name: "NPN 三极管", wrong: others(TRANSISTORS, "NPN 三极管"), why: "基极是一根粗竖线，发射极上的箭头朝外：NPN 三极管，位号 Q。", draw: <Bjt x={X - 6} y={Y} /> },
-  { name: "PNP 三极管", wrong: others(TRANSISTORS, "PNP 三极管"), why: "箭头朝里、指向基极：PNP 三极管。", draw: <Bjt x={X - 6} y={Y} type="pnp" /> },
-  { name: "N 沟道 MOSFET", wrong: others(TRANSISTORS, "N 沟道 MOSFET"), why: "栅极和沟道之间隔着一道缝（绝缘栅），箭头指向沟道：N 沟道 MOSFET，位号 Q。", draw: <Mosfet x={X - 6} y={Y} /> },
-  { name: "P 沟道 MOSFET", wrong: others(TRANSISTORS, "P 沟道 MOSFET"), why: "绝缘栅，箭头背离沟道：P 沟道 MOSFET。", draw: <Mosfet x={X - 6} y={Y} type="p" /> },
-  { name: "晶振", wrong: ["电容", "保险丝", "电池"], why: "两块极板中间夹一块晶体：晶振，位号 Y。", draw: <Crystal x={X} y={Y} /> },
-  { name: "保险丝", wrong: ["电阻", "晶振", "电感"], why: "矩形中间穿过一根线：保险丝，位号 F。", draw: <Fuse x={X} y={Y} /> },
-  { name: "电池", wrong: ["电解电容", "电容", "晶振"], why: "一长一短两块板，长的是正极：电池，位号 BT。", draw: <Battery x={X} y={Y} /> },
-  { name: "开关", wrong: ["保险丝", "二极管", "电容"], why: "一根抬起的杠杆：开关，位号 SW。按下去两端接通。", draw: <Switch x={X} y={Y + 4} /> },
-  { name: "运算放大器", wrong: ["与门", "非门", "二极管"], why: "三角形左边两个输入，标着 − 和 +：运算放大器，位号 U。非门的输出端有个小圆圈，也只有一个输入。", draw: <OpAmp x={X - 2} y={Y} /> },
-  { name: "非门", wrong: ["运算放大器", "二极管", "与门"], why: "三角形加输出端的小圆圈：非门，输出和输入相反。整颗芯片的位号是 U。", draw: <Gate x={X} y={Y} type="not" /> },
+  { name: "抵抗", wrong: ["インダクタ", "ヒューズ", "水晶振動子"], why: "ギザギザ線は ANSI（米国式）の抵抗の描き方です。参照記号は R。", draw: <Resistor x={X} y={Y} /> },
+  { name: "抵抗", wrong: ["ヒューズ", "コンデンサ", "水晶振動子"], why: "JIS（現行）と IEC は、抵抗を白抜きの長方形で描きます。参照記号は R。ヒューズは、長方形の中を 1 本の線が貫いています。", draw: <Resistor x={X} y={Y} variant="iec" /> },
+  { name: "電解コンデンサ", wrong: ["極性なしコンデンサ", "電池", "水晶振動子"], why: "同じ長さの 2 枚の極板に「+」記号：極性のある電解コンデンサで、参照記号は C。電池は 2 枚の板の長さが違います。", draw: <Capacitor x={X} y={Y} polarized /> },
+  { name: "コンデンサ", wrong: ["電池", "水晶振動子", "スイッチ"], why: "平行な 2 枚の極板で「+」記号なし：極性のないコンデンサで、参照記号は C。", draw: <Capacitor x={X} y={Y} /> },
+  { name: "インダクタ", wrong: ["抵抗", "ヒューズ", "水晶振動子"], why: "半円が並んでいるのはコイル：インダクタで、参照記号は L。", draw: <Inductor x={X} y={Y} /> },
+  { name: "ふつうのダイオード", wrong: others(DIODES, "ふつうのダイオード"), why: "三角形と 1 本の縦線で、折れ曲がりも矢印もない：ふつうのダイオードで、参照記号は D。縦線の側がカソードです。", draw: <Diode x={X} y={Y} /> },
+  { name: "ツェナーダイオード", wrong: others(DIODES, "ツェナーダイオード"), why: "縦線の両端が折れ曲がっている：ツェナーダイオード（定電圧ダイオード）で、逆向きにつないで使います。", draw: <Diode x={X} y={Y} variant="zener" /> },
+  { name: "ショットキーダイオード", wrong: others(DIODES, "ショットキーダイオード"), why: "縦線の両端が S 字に曲がっている：ショットキーダイオードで、電圧降下が小さく、速く動作します。", draw: <Diode x={X} y={Y} variant="schottky" /> },
+  { name: "発光ダイオード", wrong: others(DIODES, "発光ダイオード"), why: "外向きの 2 本の矢印は発光を表す：LED で、参照記号は D または LED。", draw: <Led x={X} y={Y + 4} /> },
+  { name: "NPN トランジスタ", wrong: others(TRANSISTORS, "NPN トランジスタ"), why: "ベースは太い縦線で、エミッタの矢印が外向き：NPN トランジスタで、参照記号は Q。", draw: <Bjt x={X - 6} y={Y} /> },
+  { name: "PNP トランジスタ", wrong: others(TRANSISTORS, "PNP トランジスタ"), why: "矢印が内向きでベースを指す：PNP トランジスタ。", draw: <Bjt x={X - 6} y={Y} type="pnp" /> },
+  { name: "N チャネル MOSFET", wrong: others(TRANSISTORS, "N チャネル MOSFET"), why: "ゲートとチャネルの間にすき間があり（絶縁ゲート）、矢印がチャネルを指す：N チャネル MOSFET で、参照記号は Q。", draw: <Mosfet x={X - 6} y={Y} /> },
+  { name: "P チャネル MOSFET", wrong: others(TRANSISTORS, "P チャネル MOSFET"), why: "絶縁ゲートで、矢印がチャネルから離れる向き：P チャネル MOSFET。", draw: <Mosfet x={X - 6} y={Y} type="p" /> },
+  { name: "水晶振動子", wrong: ["コンデンサ", "ヒューズ", "電池"], why: "2 枚の極板の間に水晶片が挟まれている：水晶振動子で、参照記号は Y。", draw: <Crystal x={X} y={Y} /> },
+  { name: "ヒューズ", wrong: ["抵抗", "水晶振動子", "インダクタ"], why: "長方形の中を 1 本の線が貫いている：ヒューズで、参照記号は F。", draw: <Fuse x={X} y={Y} /> },
+  { name: "電池", wrong: ["電解コンデンサ", "コンデンサ", "水晶振動子"], why: "長い板と短い板の 2 枚で、長いほうがプラス：電池で、参照記号は BT。", draw: <Battery x={X} y={Y} /> },
+  { name: "スイッチ", wrong: ["ヒューズ", "ダイオード", "コンデンサ"], why: "持ち上がったレバー：スイッチで、参照記号は SW。押し下げると両端がつながります。", draw: <Switch x={X} y={Y + 4} /> },
+  { name: "オペアンプ", wrong: ["AND ゲート", "NOT ゲート", "ダイオード"], why: "三角形の左側に 2 つの入力があり、− と + が付いている：オペアンプで、参照記号は U。NOT ゲートは出力側に小さな丸があり、入力も 1 つだけです。", draw: <OpAmp x={X - 2} y={Y} /> },
+  { name: "NOT ゲート", wrong: ["オペアンプ", "ダイオード", "AND ゲート"], why: "三角形に出力側の小さな丸：NOT ゲートで、出力は入力と逆になります。チップ全体の参照記号は U。", draw: <Gate x={X} y={Y} type="not" /> },
   {
-    name: "地",
-    wrong: ["电源", "天线", "测试点"],
-    why: "由长到短的几条横线：地（GND），0 V 参考点。画着它的地方都连在一起。",
+    name: "グランド",
+    wrong: ["電源", "アンテナ", "テストポイント"],
+    why: "長いものから短いものへ並んだ数本の横線：グランド（GND）で、0 V の基準点です。これが描かれている場所は、すべてつながっています。",
     draw: (
       <>
         <Wire points={[[X, Y - 26], [X, Y - 6]]} />
@@ -58,7 +58,7 @@ const QUESTIONS: Question[] = [
   },
 ]
 
-/** Seed of the first round; each "再来一轮" moves to the next seed, so every round has its own fixed order. */
+/** Seed of the first round; each "もう一回" moves to the next seed, so every round has its own fixed order. */
 const SEED = 2024
 
 /** A symbol-naming game: one symbol, four names, a one-line explanation and a running score. */
@@ -100,16 +100,16 @@ export function SymbolQuizLab() {
 
   const done = pos + (answered ? 1 : 0)
   return (
-    <Lab title="认符号" hint="看图选名字。答完会告诉你怎么从图上认出来，再点「下一题」。" onReset={reset}>
+    <Lab title="記号を見分ける" hint="図を見て名前を選びます。答えたあと、図からどう見分けるかが表示されるので、「次の問題」を押します。" onReset={reset}>
       <LabStage>
         <p className="mb-2 text-center text-small text-muted-foreground">
-          第 <span className="tabular">{pos + 1}</span> 题，共 <span className="tabular">{order.length}</span> 题：这是什么符号？
+          <span className="tabular">{order.length}</span> 問中 <span className="tabular">{pos + 1}</span> 問目：これは何の記号？
         </p>
-        <Schematic width={200} height={100} label="待辨认的电路符号">
+        <Schematic width={200} height={100} label="見分ける回路記号">
           {q.draw}
         </Schematic>
       </LabStage>
-      <div className="grid gap-2 px-4 py-3 @md:grid-cols-2" role="group" aria-label="选项">
+      <div className="grid gap-2 px-4 py-3 @md:grid-cols-2" role="group" aria-label="選択肢">
         {options.map((name) => {
           const isRight = answered && name === q.name
           const isWrong = answered && name === picked && !right
@@ -128,15 +128,15 @@ export function SymbolQuizLab() {
         })}
       </div>
       <LabNote tone={!answered ? "neutral" : right ? "good" : "bad"}>
-        {!answered ? "选一个名字。" : `${right ? "答对了。" : `不对，这是${q.name}。`}${q.why}`}
+        {!answered ? "名前を 1 つ選んでください。" : `${right ? "正解です。" : `不正解です。これは${q.name}です。`}${q.why}`}
       </LabNote>
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <p className="text-small text-muted-foreground">
-          得分 <span className="tabular font-medium text-foreground">{score}</span> / <span className="tabular">{done}</span>
-          {answered && last && `，这一轮答完了${score === order.length ? "，全对" : ""}`}
+          スコア <span className="tabular font-medium text-foreground">{score}</span> / <span className="tabular">{done}</span>
+          {answered && last && `。この回は終了です${score === order.length ? "。全問正解" : ""}`}
         </p>
         <Button size="sm" variant={answered ? "primary" : "secondary"} disabled={!answered} onClick={next}>
-          {last ? "再来一轮" : "下一题"}
+          {last ? "もう一回" : "次の問題"}
         </Button>
       </div>
     </Lab>

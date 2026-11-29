@@ -13,20 +13,20 @@ const COLS = [34, 102, 170, 238, 306]
 export function PowerGroundFigure() {
   const [p, g, a, pg, c] = COLS
   return (
-    <Schematic width={340} height={124} label="电源符号 3V3，以及 GND、AGND、PGND 和机壳地四种地符号">
+    <Schematic width={340} height={124} label="電源記号 3V3 と、GND・AGND・PGND・シャーシグランドの 4 種類のグランド記号">
       <Rail x={p} y={50} />
       <Wire points={[[p, 50], [p, 78]]} />
       <Label x={p} y={98}>
         3V3
       </Label>
       <Label x={p} y={114} size={12} muted>
-        3.3 V 电源
+        3.3 V 電源
       </Label>
 
       {[
-        { x: g, name: "GND", sub: "通用地" },
-        { x: a, name: "AGND", sub: "模拟地" },
-        { x: pg, name: "PGND", sub: "功率地" },
+        { x: g, name: "GND", sub: "共通グランド" },
+        { x: a, name: "AGND", sub: "アナロググランド" },
+        { x: pg, name: "PGND", sub: "パワーグランド" },
       ].map((item) => (
         <g key={item.name}>
           <Wire points={[[item.x, 36], [item.x, 60]]} />
@@ -43,10 +43,10 @@ export function PowerGroundFigure() {
       <Wire points={[[c, 36], [c, 68]]} />
       <path d={`M${c - 10} 68H${c + 10}M${c - 10} 68L${c - 15} 76M${c} 68L${c - 5} 76M${c + 10} 68L${c + 5} 76`} />
       <Label x={c} y={98}>
-        机壳地
+        シャーシグランド
       </Label>
       <Label x={c} y={114} size={12} muted>
-        接金属外壳
+        金属筐体につなぐ
       </Label>
     </Schematic>
   )

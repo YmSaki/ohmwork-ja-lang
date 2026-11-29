@@ -86,7 +86,7 @@ export function ModulationLab() {
     readouts = [
       { label: "瞬時周波数", value: `${fixed(CARRIER - p.fmDev, 2)}–${fixed(CARRIER + p.fmDev, 2)} kHz` },
       { label: "変調指数 β", value: fixed(p.fmDev / TONE, 1), sub: "Δf ÷ ベースバンド周波数" },
-      { label: "占用带宽", value: formatSI(2 * (p.fmDev + TONE) * 1000, "Hz"), sub: "2 × (Δf + ベースバンド周波数)" },
+      { label: "占有帯域幅", value: formatSI(2 * (p.fmDev + TONE) * 1000, "Hz"), sub: "2 × (Δf + ベースバンド周波数)" },
     ]
     note =
       p.fmDev === 0
@@ -97,7 +97,7 @@ export function ModulationLab() {
     readouts = [
       { label: "0 を送るときの振幅", value: percent(1 - p.askDepth) },
       { label: "1 シンボル", value: "1 ビット" },
-      { label: "占用带宽", value: formatSI(2 * BIT_RATE * 1000, "Hz"), sub: "約 2 × ビットレート" },
+      { label: "占有帯域幅", value: formatSI(2 * BIT_RATE * 1000, "Hz"), sub: "約 2 × ビットレート" },
     ]
     note =
       p.askDepth === 0
@@ -111,7 +111,7 @@ export function ModulationLab() {
     readouts = [
       { label: "0 / 1 を送るときの周波数", value: `${fixed(CARRIER - p.fskDev, 2)} / ${fixed(CARRIER + p.fskDev, 2)} kHz` },
       { label: "変調指数 h", value: fixed(h, 1), sub: "2Δf ÷ ビットレート" },
-      { label: "占用带宽", value: formatSI(2 * (p.fskDev + BIT_RATE) * 1000, "Hz"), sub: "約 2 × (Δf + ビットレート)" },
+      { label: "占有帯域幅", value: formatSI(2 * (p.fskDev + BIT_RATE) * 1000, "Hz"), sub: "約 2 × (Δf + ビットレート)" },
     ]
     note =
       p.fskDev === 0
@@ -124,7 +124,7 @@ export function ModulationLab() {
     readouts = [
       { label: "位相差", value: `${fixed(p.pskShift, 0)}°` },
       { label: "1 シンボル", value: "1 ビット" },
-      { label: "占用带宽", value: formatSI(2 * BIT_RATE * 1000, "Hz"), sub: "約 2 × ビットレート" },
+      { label: "占有帯域幅", value: formatSI(2 * BIT_RATE * 1000, "Hz"), sub: "約 2 × ビットレート" },
     ]
     note =
       p.pskShift === 0

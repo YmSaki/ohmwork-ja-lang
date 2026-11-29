@@ -1,7 +1,7 @@
-/** Small drawing helpers shared by the widgets of the 读懂原理图 chapter. */
+/** Small drawing helpers shared by the widgets of the 回路図の読み方 chapter. */
 
 /**
- * A net label drawn as a flag (the "global label" of KiCad / 立创 EDA). The
+ * A net label drawn as a flag (the "global label" of KiCad / EasyEDA). The
  * wire attaches at (x, y); the flag is 40 long and 16 tall and points back at
  * that point. `side` says where the flag body goes: "right" spans x … x+40,
  * "left" spans x−40 … x. Names up to four capitals fit.

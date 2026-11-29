@@ -4,9 +4,9 @@ import { NetFlag } from "./kit"
 /*
  * Static figure (340 × 150): the same connection drawn twice.
  *   Row 1 (y 45): U1 box 20…80 × 30…60, pin PB7 ends at (94, 45); U2 box 260…320, pin SDA ends at (246, 45);
- *     one wire between them; caption "直接画线" at (170, 37) above the wire.
+ *     one wire between them; caption "配線でつなぐ" at (170, 37) above the wire.
  *   Row 2 (y 125): the same chips; stubs to (104, 125) and (236, 125), flags 104…144 and 196…236;
- *     caption "用同名的网络标号" at (170, 104), above the flags (which start at y 117).
+ *     caption "同じ名前のネットラベルを使う" at (170, 104), above the flags (which start at y 117).
  *   Designators above each box at y 22 / 102.
  */
 const ROWS = [45, 125]
@@ -20,7 +20,7 @@ export function NetLabelFigure() {
   const b1 = chipPins(left(b))
   const b2 = chipPins(right(b))
   return (
-    <Schematic width={340} height={150} label="单片机的 PB7 和传感器的 SDA 脚：上面用一根导线相连，下面各挂一个名为 SDA 的网络标号，两种画法电气上一样">
+    <Schematic width={340} height={150} label="マイコンの PB7 とセンサの SDA ピン：上は 1 本の配線でつなぎ、下はそれぞれに SDA というネットラベルを付ける。2 通りの描き方は電気的に同じ">
       {ROWS.map((y) => (
         <g key={y}>
           <Chip {...left(y)} />
@@ -35,14 +35,14 @@ export function NetLabelFigure() {
       ))}
       <Wire points={[a1.PB7, a2.SDA]} />
       <Label x={170} y={37} size={12} muted>
-        直接画线
+        配線でつなぐ
       </Label>
       <Wire points={[b1.PB7, [104, b]]} />
       <NetFlag x={104} y={b} name="SDA" />
       <Wire points={[[236, b], b2.SDA]} />
       <NetFlag x={236} y={b} name="SDA" side="left" />
       <Label x={170} y={104} size={12} muted>
-        用同名的网络标号
+        同じ名前のネットラベルを使う
       </Label>
     </Schematic>
   )
