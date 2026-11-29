@@ -7,13 +7,13 @@ type Kind = "and" | "or" | "not" | "nand" | "nor" | "xor" | "xnor"
 
 /** The Boolean expression of each gate is TeX: \overline is the "NOT" bar. */
 const GATES: Record<Kind, { name: string; english: string; expr: string; chip: string; rule: string; fn: (a: boolean, b: boolean) => boolean }> = {
-  and: { name: "与门", english: "AND", expr: String.raw`A \cdot B`, chip: "74HC08", rule: "两个输入都是 1，输出才是 1", fn: (a, b) => a && b },
-  or: { name: "或门", english: "OR", expr: "A + B", chip: "74HC32", rule: "只要有一个输入是 1，输出就是 1", fn: (a, b) => a || b },
-  not: { name: "非门", english: "NOT", expr: String.raw`\overline{A}`, chip: "74HC04", rule: "输出总是和输入相反", fn: (a) => !a },
-  nand: { name: "与非门", english: "NAND", expr: String.raw`\overline{A \cdot B}`, chip: "74HC00", rule: "与门的结果再取反：只有两个输入都是 1 时输出 0", fn: (a, b) => !(a && b) },
-  nor: { name: "或非门", english: "NOR", expr: String.raw`\overline{A + B}`, chip: "74HC02", rule: "或门的结果再取反：只有两个输入都是 0 时输出 1", fn: (a, b) => !(a || b) },
-  xor: { name: "异或门", english: "XOR", expr: String.raw`A \oplus B`, chip: "74HC86", rule: "两个输入不一样时输出 1", fn: (a, b) => a !== b },
-  xnor: { name: "同或门", english: "XNOR", expr: String.raw`\overline{A \oplus B}`, chip: "74HC7266", rule: "两个输入一样时输出 1", fn: (a, b) => a === b },
+  and: { name: "AND ゲート", english: "AND", expr: String.raw`A \cdot B`, chip: "74HC08", rule: "2 つの入力が両方とも 1 のときだけ、出力が 1", fn: (a, b) => a && b },
+  or: { name: "OR ゲート", english: "OR", expr: "A + B", chip: "74HC32", rule: "入力のどちらか一方でも 1 なら、出力は 1", fn: (a, b) => a || b },
+  not: { name: "NOT ゲート", english: "NOT", expr: String.raw`\overline{A}`, chip: "74HC04", rule: "出力は常に入力と逆", fn: (a) => !a },
+  nand: { name: "NAND ゲート", english: "NAND", expr: String.raw`\overline{A \cdot B}`, chip: "74HC00", rule: "AND の結果を反転したもの。2 つの入力が両方とも 1 のときだけ、出力が 0", fn: (a, b) => !(a && b) },
+  nor: { name: "NOR ゲート", english: "NOR", expr: String.raw`\overline{A + B}`, chip: "74HC02", rule: "OR の結果を反転したもの。2 つの入力が両方とも 0 のときだけ、出力が 1", fn: (a, b) => !(a || b) },
+  xor: { name: "XOR ゲート", english: "XOR", expr: String.raw`A \oplus B`, chip: "74HC86", rule: "2 つの入力が異なるとき、出力が 1", fn: (a, b) => a !== b },
+  xnor: { name: "XNOR ゲート", english: "XNOR", expr: String.raw`\overline{A \oplus B}`, chip: "74HC7266", rule: "2 つの入力が同じとき、出力が 1", fn: (a, b) => a === b },
 }
 
 const OPTIONS = (Object.keys(GATES) as Kind[]).map((k) => ({ value: k, label: `${GATES[k].name} ${GATES[k].english}` }))
@@ -26,7 +26,7 @@ function InputPad({ x, y, name, on, onClick }: { x: number; y: number; name: str
     <g
       role="button"
       tabIndex={0}
-      aria-label={`翻转输入 ${name}，现在是 ${bit(on)}`}
+      aria-label={`入力 ${name} を反転、現在は ${bit(on)}`}
       onClick={onClick}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -73,8 +73,8 @@ export function LogicGateLab() {
       ]
   return (
     <Lab
-      title="逻辑门实验台"
-      hint="换一种门，拨动输入 A 和 B（图上的输入也能点）。橙色的线是高电平，LED 亮表示输出 1。"
+      title="論理ゲートの実験台"
+      hint="ゲートの種類を替えて、入力 A と B を切り替えます（図の入力もクリックできます）。オレンジの線が High で、LED の点灯は出力 1 を表します。"
       onReset={() => {
         setKind("and")
         setA(true)
@@ -83,7 +83,7 @@ export function LogicGateLab() {
     >
       <LabStage>
         <div className="grid items-center gap-x-8 gap-y-4 @xl:grid-cols-[auto_minmax(0,1fr)]">
-          <Schematic width={300} height={150} label={`${g.name}：输入 A${single ? "" : "、B"}，输出经过限流电阻点亮一颗 LED`}>
+          <Schematic width={300} height={150} label={`${g.name}：入力 A${single ? "" : "、B"}、出力は電流制限抵抗を通して LED を点灯させる`}>
             {single ? (
               <Wire points={[[60, 36], [80, 36], [80, 60], [100, 60]]} {...hot(a)} />
             ) : (
@@ -105,7 +105,7 @@ export function LogicGateLab() {
             {!single && <InputPad x={36} y={84} name="B" on={b} onClick={() => setB((v) => !v)} />}
           </Schematic>
           <table className="tabular mx-auto w-full max-w-60 border-collapse text-center text-body">
-            <caption className="mb-1.5 text-caption text-muted-foreground">{g.name}的真值表</caption>
+            <caption className="mb-1.5 text-caption text-muted-foreground">{g.name}の真理値表</caption>
             <thead>
               <tr className="border-b text-small text-muted-foreground">
                 <th scope="col" className="px-3 py-1.5 font-medium">
@@ -120,7 +120,7 @@ export function LogicGateLab() {
                   Y
                 </th>
                 <th scope="col" className="w-12 px-1 py-1.5 font-medium">
-                  <span className="sr-only">当前行</span>
+                  <span className="sr-only">現在の行</span>
                 </th>
               </tr>
             </thead>
@@ -132,7 +132,7 @@ export function LogicGateLab() {
                     <td className="px-3 py-1.5">{bit(ra)}</td>
                     {!single && <td className="px-3 py-1.5">{bit(rb)}</td>}
                     <td className="px-3 py-1.5">{bit(g.fn(ra, rb))}</td>
-                    <td className="px-1 py-1.5 text-caption font-normal text-muted-foreground">{current ? "当前" : ""}</td>
+                    <td className="px-1 py-1.5 text-caption font-normal text-muted-foreground">{current ? "現在" : ""}</td>
                   </tr>
                 )
               })}
@@ -141,20 +141,20 @@ export function LogicGateLab() {
         </div>
       </LabStage>
       <LabControls columns={3}>
-        <ControlField label="逻辑门">
-          <Select options={OPTIONS} value={kind} onValueChange={(v) => setKind(v as Kind)} aria-label="逻辑门" />
+        <ControlField label="論理ゲート">
+          <Select options={OPTIONS} value={kind} onValueChange={(v) => setKind(v as Kind)} aria-label="論理ゲート" />
         </ControlField>
-        <SwitchField label="输入 A" checked={a} onChange={setA} hint={a ? "高电平（1）" : "低电平（0）"} />
-        {!single && <SwitchField label="输入 B" checked={b} onChange={setB} hint={b ? "高电平（1）" : "低电平（0）"} />}
+        <SwitchField label="入力 A" checked={a} onChange={setA} hint={a ? "High（1）" : "Low（0）"} />
+        {!single && <SwitchField label="入力 B" checked={b} onChange={setB} hint={b ? "High（1）" : "Low（0）"} />}
       </LabControls>
       <LabReadouts>
-        <Readout label="表达式" value={<Tex>{`Y = ${g.expr}`}</Tex>} />
-        <Readout label="输出 Y" value={`${bit(y)}（${y ? "高" : "低"}电平）`} color={y ? trace.voltage : undefined} />
-        <Readout label="74HC 系列型号" value={g.chip} />
+        <Readout label="論理式" value={<Tex>{`Y = ${g.expr}`}</Tex>} />
+        <Readout label="出力 Y" value={`${bit(y)}（${y ? "High" : "Low"}）`} color={y ? trace.voltage : undefined} />
+        <Readout label="74HC シリーズの型番" value={g.chip} />
       </LabReadouts>
       <LabNote>
-        {g.name}：{g.rule}。现在 A = {bit(a)}
-        {single ? "" : `、B = ${bit(b)}`}，所以 Y = {bit(y)}，LED {y ? "点亮" : "熄灭"}。
+        {g.name}：{g.rule}。いま A = {bit(a)}
+        {single ? "" : `、B = ${bit(b)}`}なので Y = {bit(y)} となり、LED は{y ? "点灯" : "消灯"}します。
       </LabNote>
     </Lab>
   )

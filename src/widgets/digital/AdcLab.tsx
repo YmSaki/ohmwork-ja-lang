@@ -56,8 +56,8 @@ export function AdcLab() {
 
   return (
     <Lab
-      title="采样与量化"
-      hint="细线是真实的模拟输入，阶梯是 ADC 读到的数。减少位数、降低采样率，再把输入频率推过采样率的一半。"
+      title="サンプリングと量子化"
+      hint="細い線が実際のアナログ入力で、階段が ADC の読み取り値です。ビット数とサンプリングレートを下げ、さらに入力周波数をサンプリングレートの半分より上へ押し上げてみましょう。"
       onReset={() => {
         setBits(INITIAL.bits)
         setFs(INITIAL.fs)
@@ -70,34 +70,34 @@ export function AdcLab() {
           x={{ min: 0, max: SPAN * 1000, label: "時間 (ms)" }}
           y={{ min: 0, max: VREF, label: "電圧 (V)", ticks: [0, 1, 2, 3] }}
           series={[
-            { points: model.input, label: "模拟输入", color: trace.voltage, width: 1.25 },
-            { points: model.held, label: `ADC 读数（${bits} 位）`, color: trace.second, step: true },
-            ...(aliasing ? [{ points: model.alias, label: "采样点连起来像这样（混叠）", color: trace.third, dashed: true }] : []),
+            { points: model.input, label: "アナログ入力", color: trace.voltage, width: 1.25 },
+            { points: model.held, label: `ADC の読み取り値（${bits} ビット）`, color: trace.second, step: true },
+            ...(aliasing ? [{ points: model.alias, label: "サンプル点をつなぐとこう見える（エイリアシング）", color: trace.third, dashed: true }] : []),
           ]}
           markers={model.dots}
           lines={rungs}
-          ariaLabel="模拟输入的正弦波，和 ADC 采样保持、量化之后的阶梯波"
+          ariaLabel="アナログ入力の正弦波と、ADC がサンプルホールドして量子化した階段波"
         />
       </LabStage>
       <LabControls columns={3}>
-        <SliderField label="分辨率" value={bits} onChange={(v) => setBits(Math.round(v))} min={2} max={12} step={1} format={(v) => `${v} 位`} />
-        <SliderField label="采样率" value={fs} onChange={setFs} min={500} max={20000} log unit="Hz" color={trace.second} />
-        <SliderField label="输入信号频率" value={fin} onChange={setFin} min={100} max={3000} log unit="Hz" color={trace.voltage} />
+        <SliderField label="分解能" value={bits} onChange={(v) => setBits(Math.round(v))} min={2} max={12} step={1} format={(v) => `${v} ビット`} />
+        <SliderField label="サンプリングレート" value={fs} onChange={setFs} min={500} max={20000} log unit="Hz" color={trace.second} />
+        <SliderField label="入力信号の周波数" value={fin} onChange={setFin} min={100} max={3000} log unit="Hz" color={trace.voltage} />
       </LabControls>
       <LabReadouts>
-        <Readout label="台阶数" value={levels} sub={`2 的 ${bits} 次方`} />
-        <Readout label="每级台阶（LSB）" value={lsbText} sub={<Tex>{String.raw`${VREF}\,\mathrm{V} / ${levels}`}</Tex>} />
-        <Readout label="奈奎斯特频率" value={formatSI(nyquist, "Hz")} sub="采样率的一半" />
-        <Readout label="每个周期采样" value={`${sig(perCycle, 3)} 点`} />
+        <Readout label="段数" value={levels} sub={`2 の ${bits} 乗`} />
+        <Readout label="1 段あたり（LSB）" value={lsbText} sub={<Tex>{String.raw`${VREF}\,\mathrm{V} / ${levels}`}</Tex>} />
+        <Readout label="ナイキスト周波数" value={formatSI(nyquist, "Hz")} sub="サンプリングレートの半分" />
+        <Readout label="1 周期あたりのサンプル数" value={`${sig(perCycle, 3)} 点`} />
       </LabReadouts>
       <LabNote tone={aliasing ? "bad" : perCycle < 5 ? "warn" : "neutral"}>
         {aliasing
           ? Math.abs(fAlias) < 1e-9
-            ? `输入 ${formatSI(fin, "Hz")} 正好是采样率的整数倍：每次都采在波形的同一个位置，读数连成一条直线，看起来像直流。这是混叠最极端的样子。`
-            : `输入 ${formatSI(fin, "Hz")} 不低于奈奎斯特频率 ${formatSI(nyquist, "Hz")}：采样点连起来像一个 ${formatSI(Math.abs(fAlias), "Hz")} 的信号（虚线）。这就是混叠，采完之后再也分不出真假。`
+            ? `入力 ${formatSI(fin, "Hz")} はサンプリングレートのちょうど整数倍です。毎回、波形の同じ位置でサンプルするので、読み取り値は一直線になり、直流に見えます。これはエイリアシングの最も極端な姿です。`
+            : `入力 ${formatSI(fin, "Hz")} はナイキスト周波数 ${formatSI(nyquist, "Hz")} 以上です。サンプル点をつなぐと ${formatSI(Math.abs(fAlias), "Hz")} の信号（破線）に見えます。これがエイリアシングで、サンプルしたあとでは本物と偽物を区別できません。`
           : perCycle < 5
-            ? `每个周期只采到 ${sig(perCycle, 2)} 个点：频率还认得出，波形已经走样。实际设计里，采样率通常取信号最高频率的 5–10 倍。`
-            : `每个周期采 ${sig(perCycle, 3)} 个点，每级台阶 ${lsbText}。采样率决定台阶有多窄，位数决定台阶有多矮。`}
+            ? `1 周期あたり ${sig(perCycle, 2)} 点しかサンプルできません。周波数はまだ判別できますが、波形はもう崩れています。実際の設計では、サンプリングレートを信号の最高周波数の 5〜10 倍にするのが普通です。`
+            : `1 周期あたり ${sig(perCycle, 3)} 点をサンプルし、1 段は ${lsbText} です。サンプリングレートが階段の幅を、ビット数が階段の高さを決めます。`}
       </LabNote>
     </Lab>
   )

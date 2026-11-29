@@ -63,27 +63,27 @@ export function LogicLevelLab() {
   const f = FAMILIES[family]
   const verdict = v > f.limit ? "over" : v >= f.vih ? "high" : v <= f.vil ? "low" : "unsure"
   const pointer = { over: BAD, high: trace.voltage, low: "var(--foreground)", unsure: WARN }[verdict]
-  const verdictText = { over: "超过上限", high: "逻辑 1", low: "逻辑 0", unsure: "不确定" }[verdict]
+  const verdictText = { over: "上限超過", high: "ロジック 1", low: "ロジック 0", unsure: "不確定" }[verdict]
   const inTop = Math.min(f.limit, V_MAX)
   const py = yOf(v)
   // 3.3 V parts put out about 2.4–3.3 V for a 1: exactly the range a 5 V CMOS input cannot promise to read
   const mixed = family === "cmos5" && verdict === "unsure" && v >= 2.4
   return (
     <Lab
-      title="逻辑电平刻度"
-      hint="拖动输入电压，看它被认作 0、1，还是落进不确定区。再换一个逻辑系列，门槛会跟着变。"
+      title="ロジックレベルの目盛り"
+      hint="入力電圧を動かして、0 と見なされるか、1 と見なされるか、不確定領域に入るかを見ます。ロジックファミリを替えると、しきい値も変わります。"
       onReset={() => {
         setV(3.3)
         setFamily("cmos5")
       }}
     >
       <LabStage>
-        <Schematic width={300} height={228} label={`${f.name} 的逻辑电平：输出保证的范围和输入认可的范围，以及当前输入电压 ${fixed(v, 2)} V`}>
+        <Schematic width={300} height={228} label={`${f.name} のロジックレベル：出力が保証する範囲と入力が認める範囲、および現在の入力電圧 ${fixed(v, 2)} V`}>
           <Label x={OUT_X + BAR_W / 2} y={14} muted>
-            输出保证
+            出力の保証
           </Label>
           <Label x={IN_X + BAR_W / 2} y={14} muted>
-            输入认作
+            入力の判定
           </Label>
           {/* output bar: 0…VCC, with the two guaranteed bands */}
           <Band x={OUT_X} from={0} to={f.vol} color={LOW} />
@@ -105,7 +105,7 @@ export function LogicLevelLab() {
           <Band x={IN_X} from={0} to={f.vil} color={LOW} text="0" />
           <Band x={IN_X} from={f.vil} to={f.vih} color={WARN} text="不定" />
           <Band x={IN_X} from={f.vih} to={inTop} color={trace.voltage} text="1" />
-          {inTop < V_MAX && <Band x={IN_X} from={inTop} to={V_MAX} color={BAD} text="超限" />}
+          {inTop < V_MAX && <Band x={IN_X} from={inTop} to={V_MAX} color={BAD} text="超過" />}
           <rect x={IN_X} y={yOf(V_MAX)} width={BAR_W} height={yOf(0) - yOf(V_MAX)} stroke="var(--input)" />
           {[
             ...(inTop < V_MAX ? [{ at: inTop, text: `上限 ${volts(inTop)}` }] : []),
@@ -128,27 +128,27 @@ export function LogicLevelLab() {
         </Schematic>
       </LabStage>
       <LabControls columns={1}>
-        <SliderField label="输入电压" value={v} onChange={setV} min={0} max={V_MAX} step={0.05} format={(x) => `${fixed(x, 2)} V`} color={trace.voltage} />
-        <ControlField label="接收这个电压的芯片">
-          <Segmented size="sm" value={family} onValueChange={setFamily} options={OPTIONS} aria-label="逻辑系列" />
+        <SliderField label="入力電圧" value={v} onChange={setV} min={0} max={V_MAX} step={0.05} format={(x) => `${fixed(x, 2)} V`} color={trace.voltage} />
+        <ControlField label="この電圧を受ける IC">
+          <Segmented size="sm" value={family} onValueChange={setFamily} options={OPTIONS} aria-label="ロジックファミリ" />
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="输入电压" value={`${fixed(v, 2)} V`} color={trace.voltage} />
-        <Readout label="被认作" value={verdictText} />
-        <Readout label="低电平噪声容限" value={`${fixed(f.vil - f.vol, 2)} V`} sub="VIL − VOL" />
-        <Readout label="高电平噪声容限" value={`${fixed(f.voh - f.vih, 2)} V`} sub="VOH − VIH" />
+        <Readout label="入力電圧" value={`${fixed(v, 2)} V`} color={trace.voltage} />
+        <Readout label="判定" value={verdictText} />
+        <Readout label="Low 側のノイズマージン" value={`${fixed(f.vil - f.vol, 2)} V`} sub="VIL − VOL" />
+        <Readout label="High 側のノイズマージン" value={`${fixed(f.voh - f.vih, 2)} V`} sub="VOH − VIH" />
       </LabReadouts>
       <LabNote tone={verdict === "over" ? "bad" : verdict === "unsure" ? "warn" : "neutral"}>
         {verdict === "over"
-          ? `${fixed(v, 2)} V 超过了 ${volts(f.limit)} 的上限（电源电压加 0.3 V）。不耐 5 V 的引脚会被灌进电流，可能损坏。5 V 的信号要先分压或做电平转换。`
+          ? `${fixed(v, 2)} V は上限 ${volts(f.limit)}（電源電圧 + 0.3 V）を超えています。5 V 耐性のないピンには電流が流れ込み、壊れるおそれがあります。5 V の信号は、先に分圧するかレベル変換してください。`
           : verdict === "high"
-            ? `${fixed(v, 2)} V 不低于 VIH（${volts(f.vih)}），${f.name} 的输入保证把它认作 1。`
+            ? `${fixed(v, 2)} V は VIH（${volts(f.vih)}）以上で、${f.name} の入力は 1 と判定することが保証されています。`
             : verdict === "low"
-              ? `${fixed(v, 2)} V 不高于 VIL（${volts(f.vil)}），${f.name} 的输入保证把它认作 0。`
+              ? `${fixed(v, 2)} V は VIL（${volts(f.vil)}）以下で、${f.name} の入力は 0 と判定することが保証されています。`
               : mixed
-                ? `${fixed(v, 2)} V 落在不确定区。3.3 V 芯片输出的高电平（2.4–3.3 V）正好在这里：5 V CMOS 的输入要 ${volts(f.vih)} 以上才保证认作 1。`
-                : `${fixed(v, 2)} V 落在 VIL 和 VIH 之间：芯片不保证认成 0 还是 1，输出可能乱跳，输入级还会额外耗电。`}
+                ? `${fixed(v, 2)} V は不確定領域に入っています。3.3 V の IC が出力する High（2.4〜3.3 V）がちょうどここにあたります。5 V の CMOS の入力は、${volts(f.vih)} 以上でないと 1 と判定されることが保証されません。`
+                : `${fixed(v, 2)} V は VIL と VIH の間にあります。IC は 0 と 1 のどちらと判定するかを保証せず、出力が乱れたり、入力段が余分に電流を消費したりします。`}
       </LabNote>
     </Lab>
   )

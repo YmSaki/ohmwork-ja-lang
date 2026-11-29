@@ -38,7 +38,7 @@ function FullAdder({ a, b, cin }: { a: boolean; b: boolean; cin: boolean }) {
   const cout = g || h
   const dot = (on: boolean) => (on ? trace.voltage : undefined)
   return (
-    <Schematic width={300} height={186} label="一位全加器：两个异或门算出和，两个与门加一个或门算出进位">
+    <Schematic width={300} height={186} label="1 ビットの全加算器：2 つの XOR ゲートで和を、2 つの AND ゲートと 1 つの OR ゲートで桁上げを求める">
       {/* A → AND.a (58, 32), branch at x = 46 down to XOR.a (58, 92) */}
       <Net on={a} points={[[14, 32], [58, 32]]} />
       <Net on={a} points={[[46, 32], [46, 92], [58, 92]]} />
@@ -71,7 +71,7 @@ function FullAdder({ a, b, cin }: { a: boolean; b: boolean; cin: boolean }) {
       <Port x={288} y={100} color={dot(cout)} />
       <Port x={288} y={160} color={dot(s)} />
       <Label x={294} y={130} anchor="end" color={dot(cout)}>
-        进位 Cout
+        桁上げ Cout
       </Label>
       <Label x={294} y={150} anchor="end" color={dot(s)}>
         和 S
@@ -111,7 +111,7 @@ export function BinaryAdderLab() {
       <button
         type="button"
         aria-pressed={on}
-        aria-label={`${name} 的位 ${i}（位权 ${2 ** i}），现在是 ${on ? 1 : 0}，点击翻转`}
+        aria-label={`${name} のビット ${i}（重み ${2 ** i}）、現在は ${on ? 1 : 0}。クリックで反転`}
         onClick={() => set((n) => n ^ (1 << i))}
         className={cn(
           "tabular size-8 rounded-md border text-body font-semibold transition-colors duration-(--duration-fast)",
@@ -125,8 +125,8 @@ export function BinaryAdderLab() {
 
   return (
     <Lab
-      title="4 位二进制加法器"
-      hint="点 A、B 的任意一位把它翻转，看进位怎么一级一级往高位传。点最上面一行的位权，换一位看它的全加器。"
+      title="4 ビット 2 進加算器"
+      hint="A と B の好きなビットをクリックして反転し、桁上げが上位へ 1 段ずつ伝わる様子を見ます。いちばん上の行の重みをクリックすると、そのビットの全加算器に切り替わります。"
       onReset={() => {
         setA(0b0110)
         setB(0b0111)
@@ -136,7 +136,7 @@ export function BinaryAdderLab() {
       <LabStage>
         <div className="grid items-center justify-items-center gap-x-8 gap-y-5 @2xl:grid-cols-[auto_minmax(0,1fr)]">
           <div className="tabular grid w-fit grid-cols-[auto_repeat(5,2.25rem)] gap-x-1 text-center text-body">
-            <RowLabel>位权</RowLabel>
+            <RowLabel>重み</RowLabel>
             {COLUMNS.map((i) =>
               i === 4 ? (
                 <Cell key={i}>
@@ -147,7 +147,7 @@ export function BinaryAdderLab() {
                   <button
                     type="button"
                     aria-pressed={i === col}
-                    aria-label={`查看位权 ${2 ** i} 这一位的全加器`}
+                    aria-label={`重み ${2 ** i} のビットの全加算器を見る`}
                     onClick={() => setCol(i)}
                     className={cn(
                       "h-7 w-8 rounded-md text-small transition-colors duration-(--duration-fast) hover:bg-accent",
@@ -159,7 +159,7 @@ export function BinaryAdderLab() {
                 </Cell>
               ),
             )}
-            <RowLabel>进位</RowLabel>
+            <RowLabel>桁上げ</RowLabel>
             {COLUMNS.map((i) => (
               <Cell key={i} selected={i === col}>
                 <span className={carry[i] ? "font-semibold" : "text-faint-foreground"} style={carry[i] ? { color: trace.voltage } : undefined}>
@@ -190,7 +190,7 @@ export function BinaryAdderLab() {
           <figure className="w-full min-w-0">
             <FullAdder a={ai === 1} b={bi === 1} cin={ci === 1} />
             <figcaption className="tabular mt-1 text-center text-caption text-muted-foreground">
-              位权 {2 ** col} 这一位：{ai} + {bi} + 进位 {ci} = {column}，二进制写作 {bin(column, 2)}，本位得 {sumBits[col]}，向高位进 {carry[col + 1]}
+              重み {2 ** col} のビット：{ai} + {bi} + 桁上げ {ci} = {column}、2 進数では {bin(column, 2)}。このビットの和は {sumBits[col]}、上位への桁上げは {carry[col + 1]}
             </figcaption>
           </figure>
         </div>
@@ -203,8 +203,8 @@ export function BinaryAdderLab() {
       <LabNote tone={overflow ? "warn" : "neutral"}>
         <Tex>{`${a} + ${b} = ${sum}`}</Tex>
         {overflow
-          ? `，超过了 4 位能表示的最大值 15。最高位的进位如果没有地方放，只剩下低 4 位 ${bin(sum & 15, 4)}（${sum & 15}），这就是溢出。`
-          : "。每一位都是一个全加器：把本位的两个数和低位送来的进位加起来，得到本位的和，再把进位交给高一位。"}
+          ? `。4 ビットで表せる最大値 15 を超えています。最上位の桁上げの置き場がないと、下位 4 ビットの ${bin(sum & 15, 4)}（${sum & 15}）だけが残ります。これがオーバーフローです。`
+          : "。各ビットは全加算器です。そのビットの 2 つの値と下位からの桁上げを足して、そのビットの和を求め、桁上げを 1 つ上のビットへ渡します。"}
       </LabNote>
     </Lab>
   )

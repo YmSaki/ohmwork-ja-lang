@@ -122,8 +122,8 @@ export function CounterShiftLab() {
   const qRows = [0, 1, 2, 3].map((i) => ({ label: `Q${i}`, values: row((slot) => ((slot.q >> i) & 1) as Bit, bit(i)) }))
   return (
     <Lab
-      title="计数器和移位寄存器"
-      hint="时钟在自动走，右上角可以暂停，然后点「走一拍」手动送时钟。切到移位寄存器，拨动 DIN，看数据一位一位移进去。"
+      title="カウンタとシフトレジスタ"
+      hint="クロックは自動で進みます。右上で一時停止して、「1 クロック進める」で手動でクロックを送れます。シフトレジスタに切り替えて DIN を切り替え、データが 1 ビットずつ入っていく様子を見ましょう。"
       actions={<PlayButton playback={playback} />}
       onReset={() => {
         dispatch({ type: "reset" })
@@ -135,7 +135,7 @@ export function CounterShiftLab() {
         <div className="flex flex-col gap-3">
           <figure>
             {/* boxes are 42 × 40 around (x, 76); each Q lamp sits at (x, 30) */}
-            <Schematic width={300} height={128} label={counter ? `4 位计数器，当前计数值 ${q}` : `4 位移位寄存器，Q3 到 Q0 是 ${bin4(q)}`}>
+            <Schematic width={300} height={128} label={counter ? `4 ビットカウンタ、現在のカウント値は ${q}` : `4 ビットシフトレジスタ、Q3〜Q0 は ${bin4(q)}`}>
               {FF_X.map((x, i) => {
                 const on = bit(i) === 1
                 return (
@@ -185,7 +185,7 @@ export function CounterShiftLab() {
               )}
             </Schematic>
             <figcaption className="mt-1 text-center text-caption text-muted-foreground">
-              {counter ? "时钟只送给 FF0；每一级的输出再去当下一级的时钟，每级把频率除以 2。" : "4 个触发器共用一个时钟；每一级的 Q 接到下一级的 D。"}
+              {counter ? "クロックは FF0 だけに入れ、各段の出力を次段のクロックにします。各段で周波数が 1/2 になります。" : "4 個のフリップフロップが 1 つのクロックを共有し、各段の Q を次段の D につなぎます。"}
             </figcaption>
           </figure>
           <Timing
@@ -196,46 +196,46 @@ export function CounterShiftLab() {
               ...(counter ? [] : [{ label: "DIN", values: row((slot) => slot.din, din), color: trace.second }]),
               ...qRows,
             ]}
-            ariaLabel={counter ? "时序图：时钟和 Q0 到 Q3，每一路的频率是上一路的一半" : "时序图：时钟、串行输入 DIN 和 Q0 到 Q3"}
+            ariaLabel={counter ? "タイミングチャート：クロックと Q0〜Q3。各段の周波数は前段の半分" : "タイミングチャート：クロック、シリアル入力 DIN、Q0〜Q3"}
           />
         </div>
       </LabStage>
       <LabControls>
-        <ControlField label="4 个触发器怎么连">
+        <ControlField label="4 個のフリップフロップのつなぎ方">
           <Segmented
             value={mode}
             onValueChange={(value) => dispatch({ type: "mode", value })}
             options={[
-              { value: "counter", label: "计数器" },
-              { value: "shift", label: "移位寄存器" },
+              { value: "counter", label: "カウンタ" },
+              { value: "shift", label: "シフトレジスタ" },
             ]}
-            aria-label="电路类型"
+            aria-label="回路の種類"
           />
         </ControlField>
-        <SliderField label="时钟频率" value={hz} onChange={setHz} min={0.5} max={8} step={0.5} unit="Hz" />
-        <ControlField label="手动时钟">
-          <Button onClick={() => dispatch({ type: "step" })}>走一拍</Button>
+        <SliderField label="クロック周波数" value={hz} onChange={setHz} min={0.5} max={8} step={0.5} unit="Hz" />
+        <ControlField label="手動クロック">
+          <Button onClick={() => dispatch({ type: "step" })}>1 クロック進める</Button>
         </ControlField>
-        {!counter && <SwitchField label="串行输入 DIN" checked={din === 1} onChange={(v) => dispatch({ type: "din", value: v ? 1 : 0 })} hint="下一个时钟沿移进 Q0 的那一位" />}
+        {!counter && <SwitchField label="シリアル入力 DIN" checked={din === 1} onChange={(v) => dispatch({ type: "din", value: v ? 1 : 0 })} hint="次のクロックエッジで Q0 に入るビット" />}
       </LabControls>
       {counter ? (
         <LabReadouts>
-          <Readout label="计数值" value={q} sub={`${bin4(q)}₂ · 0x${q.toString(16).toUpperCase()}`} color={trace.voltage} />
-          <Readout label="Q0 的频率" value={`${sig(hz / 2)} Hz`} sub="时钟 ÷ 2" />
-          <Readout label="Q3 的频率" value={`${sig(hz / 16)} Hz`} sub="时钟 ÷ 16" />
+          <Readout label="カウント値" value={q} sub={`${bin4(q)}₂ · 0x${q.toString(16).toUpperCase()}`} color={trace.voltage} />
+          <Readout label="Q0 の周波数" value={`${sig(hz / 2)} Hz`} sub="クロック ÷ 2" />
+          <Readout label="Q3 の周波数" value={`${sig(hz / 16)} Hz`} sub="クロック ÷ 16" />
         </LabReadouts>
       ) : (
         <LabReadouts>
-          <Readout label="并行输出 Q3 Q2 Q1 Q0" value={bin4(q)} color={trace.voltage} />
-          <Readout label="串行输入 DIN" value={din} color={trace.second} />
+          <Readout label="パラレル出力 Q3 Q2 Q1 Q0" value={bin4(q)} color={trace.voltage} />
+          <Readout label="シリアル入力 DIN" value={din} color={trace.second} />
         </LabReadouts>
       )}
       <LabNote>
         {counter
           ? s.wrapped
-            ? "数到 15（1111）之后再来一拍，4 位装不下 16，回到 0 重新数。"
-            : "每来一个时钟上升沿，计数值加 1。看时序图：Q0 的频率是时钟的一半，Q1 又是 Q0 的一半，每一级都是一个二分频器。"
-          : "每来一个时钟上升沿，4 位一起往高位挪一格，DIN 的值进入 Q0。连续送 4 拍，串行送来的 4 位就并排出现在 Q3–Q0 上。"}
+            ? "15（1111）まで数えてもう 1 クロック来ると、4 ビットでは 16 を表せないので、0 に戻って数え直します。"
+            : "クロックの立ち上がりエッジが来るたびに、カウント値が 1 増えます。タイミングチャートを見てください。Q0 の周波数はクロックの半分、Q1 はさらに Q0 の半分で、各段が 1/2 分周器になっています。"
+          : "クロックの立ち上がりエッジが来るたびに、4 ビットがまとめて 1 つ上位へずれ、DIN の値が Q0 に入ります。4 クロック続けて送ると、シリアルで送られた 4 ビットが Q3〜Q0 に並んで現れます。"}
       </LabNote>
     </Lab>
   )
