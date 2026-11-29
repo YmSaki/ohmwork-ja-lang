@@ -20,7 +20,7 @@ const DIV_DOWN = 2
 
 type Kind = "square" | "sine" | "pwm"
 const SIGNALS: Record<Kind, { name: string; lo: number; hi: number; duty: number }> = {
-  square: { name: "方波", lo: 0, hi: 3.3, duty: 0.5 },
+  square: { name: "方形波", lo: 0, hi: 3.3, duty: 0.5 },
   sine: { name: "正弦波", lo: -1.5, hi: 1.5, duty: 0 },
   pwm: { name: "PWM", lo: 0, hi: 5, duty: 0.25 },
 }
@@ -102,20 +102,20 @@ export function ScopeLab() {
   const cycles = span / PERIOD
   const clipped = sigDef.hi / vdiv > DIV_UP || -sigDef.lo / vdiv > DIV_DOWN
   let scale = ""
-  if (clipped) scale = "波形超出了屏幕，被边缘削掉了一截：把垂直档位调大。"
-  else if (vpp / vdiv < 1) scale = "波形还占不到 1 格，读不准：把垂直档位调小。"
-  else if (cycles > 20) scale = `一屏挤了 ${sig(cycles, 2)} 个周期，看不清细节：把时基调小。`
-  else if (cycles < 1) scale = "一屏装不下一个完整的周期：把时基调大。"
+  if (clipped) scale = "波形が画面からはみ出し、端で削られています。垂直レンジを大きくしてください。"
+  else if (vpp / vdiv < 1) scale = "波形がまだ 1 目盛りにも満たず、正確に読めません。垂直レンジを小さくしてください。"
+  else if (cycles > 20) scale = `1 画面に ${sig(cycles, 2)} 周期が詰まっていて、細部が見えません。時間軸を小さくしてください。`
+  else if (cycles < 1) scale = "1 画面に 1 周期が収まりません。時間軸を大きくしてください。"
 
   let note: string
-  if (!trig) note = "触发关着。示波器每扫一屏，都从随便哪个时刻开始画，每一屏的起点都不一样，看上去波形就在屏幕上跑。"
-  else if (!inRange) note = `触发电平 ${formatSI(level, "V")} 在信号的范围（${formatSI(sigDef.lo, "V")} 到 ${formatSI(sigDef.hi, "V")}）之外。信号永远碰不到这条线，示波器等不来触发，只好自己随便扫，波形照样跑。`
-  else note = `每一屏都从「信号上升着穿过 ${formatSI(level, "V")}」的那一刻对齐，画的总是同一段，所以波形站住了。`
+  if (!trig) note = "トリガがオフです。オシロスコープは 1 画面ぶんを掃引するたびに、どの時刻からでも描き始めるので、画面ごとに始点が違い、波形が画面の上を流れていくように見えます。"
+  else if (!inRange) note = `トリガレベル ${formatSI(level, "V")} が、信号の範囲（${formatSI(sigDef.lo, "V")} から ${formatSI(sigDef.hi, "V")}）の外にあります。信号はこの線に永遠に届かず、オシロスコープはトリガを待っても来ないので、勝手に掃引を始め、波形はやはり流れます。`
+  else note = `どの画面も「信号が立ち上がりながら ${formatSI(level, "V")} を横切る」瞬間にそろえて描くので、いつも同じ区間が描かれ、波形が静止します。`
 
   return (
     <Lab
-      title="示波器"
-      hint="先打开触发，把触发电平拖进、拖出信号的范围；再调时基和垂直档位，把波形摆到合适的大小。"
+      title="オシロスコープ"
+      hint="まずトリガをオンにして、トリガレベルを信号の範囲の内側や外側へ動かします。次に時間軸と垂直レンジを調整して、波形をちょうどよい大きさにします。"
       actions={<PlayButton playback={playback} />}
       onReset={() => {
         setKind("square")
@@ -127,7 +127,7 @@ export function ScopeLab() {
     >
       <LabStage>
         <div ref={ref} className="mx-auto w-full max-w-md min-w-0">
-          <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`示波器屏幕：1 kHz ${sigDef.name}，${stable ? "已触发，波形稳定" : "未触发，波形在滚动"}`} className="block max-w-full select-none">
+          <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`オシロスコープの画面：1 kHz の${sigDef.name}、${stable ? "トリガ済みで波形は安定" : "トリガなしで波形が流れている"}`} className="block max-w-full select-none">
             <rect x={gx} y={gy} width={gw} height={gh} fill="var(--background)" stroke="none" />
             <g stroke="var(--border)" strokeWidth={1}>
               {Array.from({ length: 11 }, (_, i) => (
@@ -158,31 +158,31 @@ export function ScopeLab() {
             {/* scale read-outs, like the strip along the bottom of a real screen */}
             <g className="tabular text-caption">
               <text x={gx} y={gy + gh + 18} className="fill-muted-foreground">
-                {formatSI(vdiv, "V")}/格
+                {formatSI(vdiv, "V")}/div
               </text>
               <text x={gx + gw / 2} y={gy + gh + 18} textAnchor="middle" className="fill-muted-foreground">
-                {formatSI(tdiv, "s")}/格
+                {formatSI(tdiv, "s")}/div
               </text>
               <text x={gx + gw} y={gy + gh + 18} textAnchor="end" fill={levelColor} className="font-medium">
-                {stable ? "已触发" : "未触发"}
+                {stable ? "トリガ済み" : "トリガなし"}
               </text>
             </g>
           </svg>
         </div>
       </LabStage>
       <LabControls>
-        <ControlField label="被测信号（都是 1 kHz）">
-          <Segmented aria-label="被测信号" value={kind} onValueChange={setKind} options={[{ value: "square", label: "方波" }, { value: "sine", label: "正弦波" }, { value: "pwm", label: "PWM" }]} />
+        <ControlField label="測定する信号（どれも 1 kHz）">
+          <Segmented aria-label="測定する信号" value={kind} onValueChange={setKind} options={[{ value: "square", label: "方形波" }, { value: "sine", label: "正弦波" }, { value: "pwm", label: "PWM" }]} />
         </ControlField>
-        <SwitchField label="触发（上升沿）" hint="对齐每一屏的起点" checked={trig} onChange={setTrig} />
-        <SliderField label="时基（横向每格）" value={ti} onChange={setTi} min={0} max={TIME_DIVS.length - 1} step={1} format={(i) => `${formatSI(pick(TIME_DIVS, i), "s")}/格`} />
-        <SliderField label="垂直档位（纵向每格）" value={vi} onChange={setVi} min={0} max={VOLT_DIVS.length - 1} step={1} format={(i) => `${formatSI(pick(VOLT_DIVS, i), "V")}/格`} color={trace.voltage} />
-        <SliderField label="触发电平" value={level} onChange={setLevel} min={-3} max={6} step={0.1} unit="V" disabled={!trig} />
+        <SwitchField label="トリガ（立ち上がりエッジ）" hint="各画面の始点をそろえる" checked={trig} onChange={setTrig} />
+        <SliderField label="時間軸（横軸 1 目盛りあたり）" value={ti} onChange={setTi} min={0} max={TIME_DIVS.length - 1} step={1} format={(i) => `${formatSI(pick(TIME_DIVS, i), "s")}/div`} />
+        <SliderField label="垂直レンジ（縦軸 1 目盛りあたり）" value={vi} onChange={setVi} min={0} max={VOLT_DIVS.length - 1} step={1} format={(i) => `${formatSI(pick(VOLT_DIVS, i), "V")}/div`} color={trace.voltage} />
+        <SliderField label="トリガレベル" value={level} onChange={setLevel} min={-3} max={6} step={0.1} unit="V" disabled={!trig} />
       </LabControls>
       <LabReadouts>
-        <Readout label="频率" value="1 kHz" sub={`一个周期 ${sig(PERIOD / tdiv, 3)} 格 × ${formatSI(tdiv, "s")}`} />
-        <Readout label="峰峰值" value={formatSI(vpp, "V")} color={trace.voltage} sub={`${sig(vpp / vdiv, 3)} 格 × ${formatSI(vdiv, "V")}`} />
-        <Readout label="触发" value={stable ? "已触发" : "未触发"} sub={stable ? "波形稳定" : "自由运行"} />
+        <Readout label="周波数" value="1 kHz" sub={`1 周期 ${sig(PERIOD / tdiv, 3)} 目盛り × ${formatSI(tdiv, "s")}`} />
+        <Readout label="ピークツーピーク値" value={formatSI(vpp, "V")} color={trace.voltage} sub={`${sig(vpp / vdiv, 3)} 目盛り × ${formatSI(vdiv, "V")}`} />
+        <Readout label="トリガ" value={stable ? "トリガ済み" : "トリガなし"} sub={stable ? "波形が安定" : "フリーラン"} />
       </LabReadouts>
       <LabNote tone={!stable || scale ? "warn" : "good"}>
         {note}

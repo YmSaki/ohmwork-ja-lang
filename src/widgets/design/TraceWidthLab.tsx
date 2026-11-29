@@ -57,28 +57,28 @@ export function TraceWidthLab() {
   const px = clamp(used * PX_PER_MM, 1.5, MAX_PX)
   const tooWide = used * PX_PER_MM > MAX_PX
 
-  const layerName = layer === "inner" ? "内层" : "外层"
+  const layerName = layer === "inner" ? "内層" : "外層"
   let tone: "neutral" | "warn" | "bad" = "neutral"
   let note: string
   if (need > CHART_MAX) {
     tone = "bad"
-    note = `算出来要 ${fmtMm(need)} mm 宽，已经超出 IPC-2221 图表覆盖的范围（大约 10 mm 以内），这个数只能当参考。这么大的电流不该靠一根走线：用大面积铺铜、加厚铜箔，或者把它放到外层。`
+    note = `計算上は幅 ${fmtMm(need)} mm 必要で、IPC-2221 のグラフがカバーする範囲（おおよそ 10 mm 以内）を超えているため、この値は参考程度です。これほどの電流を 1 本の配線で流すべきではありません。広いベタ銅箔にする、銅箔を厚くする、または外層に移します。`
   } else if (need > 3) {
     tone = "warn"
-    note = `要 ${fmtMm(need)} mm 宽。这么宽的线通常直接画成一块铺铜。加厚铜箔、换到外层、放宽允许的温升，都能让它窄下来。`
+    note = `幅 ${fmtMm(need)} mm 必要です。これだけ太い配線は、ふつうベタ銅箔にします。銅箔を厚くする、外層に替える、許容温度上昇を緩めるなどで、細くできます。`
   } else if (drop > 0.1) {
     tone = "warn"
-    note = `温升没问题，但这 ${len} mm 长的线上要掉 ${formatSI(drop, "V")}。供电线不能只看温升，还要看压降：加宽，或者把线缩短。`
+    note = `温度上昇は問題ありませんが、この ${len} mm の配線では ${formatSI(drop, "V")} の電圧降下が起きます。電源の配線は温度上昇だけでなく電圧降下も見る必要があります。幅を広げるか、配線を短くします。`
   } else if (need < FAB_MIN) {
-    note = `按温升算只要 ${fmtMm(need)} mm，比工厂能做的最细的线（约 0.1–0.15 mm）还细。这种小电流的线，照常用的 0.2–0.25 mm 画就行。下面的电阻是按 ${FAB_MIN} mm 算的。`
+    note = `温度上昇で計算すると ${fmtMm(need)} mm で済みますが、これは基板メーカーが作れるいちばん細い配線（約 0.1〜0.15 mm）より細いです。このような小電流の配線は、ふつう使う 0.2〜0.25 mm で描けば十分です。下の抵抗値は ${FAB_MIN} mm で計算しています。`
   } else {
-    note = `${formatSI(i, "A")} 的电流、允许温升 ${dT}°C，${layerName}走线至少要 ${fmtMm(need)} mm（${sig(needMil, 3)} mil）宽。${layer === "inner" ? "内层被板材包着，散热差，同样的电流要比外层宽得多。" : "实际画的时候再留些余量。"}`
+    note = `${formatSI(i, "A")} の電流、許容温度上昇 ${dT}°C で、${layerName}の配線は少なくとも幅 ${fmtMm(need)} mm（${sig(needMil, 3)} mil）必要です。${layer === "inner" ? "内層は基板材に包まれて放熱が悪く、同じ電流でも外層よりずっと太くする必要があります。" : "実際に描くときは、さらに余裕を持たせます。"}`
   }
 
   return (
     <Lab
-      title="走线宽度计算器"
-      hint="调电流、铜厚和允许温升，看走线要画多宽；再拉长走线，看电阻和压降。"
+      title="配線幅の計算機"
+      hint="電流、銅箔の厚さ、許容温度上昇を調整して、配線を何 mm の幅で描く必要があるか見ます。次に配線を長くして、抵抗と電圧降下を見ます。"
       onReset={() => {
         setI(1)
         setDT(10)
@@ -89,7 +89,7 @@ export function TraceWidthLab() {
     >
       <LabStage>
         <div className="grid items-center gap-x-6 gap-y-4 @2xl:grid-cols-[auto_minmax(0,1fr)]">
-          <Schematic width={300} height={150} label={`一条 ${fmtMm(used)} mm 宽的走线，旁边按同一比例画了一只 0603 电阻`}>
+          <Schematic width={300} height={150} label={`幅 ${fmtMm(used)} mm の配線と、その隣に同じ縮尺で描いた 0603 の抵抗`}>
             <rect x={10} y={10} width={280} height={130} rx={6} fill={catVar("green", true)} stroke="var(--border)" />
             <path d="M46 66H254" stroke={COPPER} strokeWidth={px} strokeLinecap="butt" />
             <circle cx={46} cy={66} r={8} fill={COPPER} stroke="none" />
@@ -98,14 +98,14 @@ export function TraceWidthLab() {
             <circle cx={254} cy={66} r={3} fill="var(--background)" stroke="none" />
             <Wire points={[[46, 66], [254, 66]]} current={i} scale={10} color="none" />
             <Label x={150} y={66 - px / 2 - 8}>
-              线宽 {fmtMm(used)} mm{tooWide ? "（图上画不下）" : ""}
+              配線幅 {fmtMm(used)} mm{tooWide ? "（図に収まらない）" : ""}
             </Label>
             {/* a 0603 part at the same scale */}
             <rect x={40} y={112} width={19.2} height={9.6} fill="var(--background)" strokeWidth={1} />
             <rect x={40} y={112} width={4.5} height={9.6} fill="var(--muted-foreground)" stroke="none" />
             <rect x={54.7} y={112} width={4.5} height={9.6} fill="var(--muted-foreground)" stroke="none" />
             <Label x={66} y={121} anchor="start" muted>
-              0603 电阻，同一比例
+              0603 の抵抗、同じ縮尺
             </Label>
             {/* 5 mm scale bar */}
             <path d="M220 117H280M220 113V121M280 113V121" stroke="var(--muted-foreground)" strokeWidth={1.25} />
@@ -115,31 +115,31 @@ export function TraceWidthLab() {
           </Schematic>
           <Plot
             height={200}
-            x={{ min: 0, max: 10, label: "电流 (A)" }}
-            y={{ min: 0, max: CHART_MAX, label: "所需线宽 (mm)" }}
+            x={{ min: 0, max: 10, label: "電流 (A)" }}
+            y={{ min: 0, max: CHART_MAX, label: "必要な配線幅 (mm)" }}
             series={[
-              { fn: (a) => widthMm(a, dT, ounces, "outer"), label: "外层", color: trace.current },
-              { fn: (a) => widthMm(a, dT, ounces, "inner"), label: "内层", color: trace.second, dashed: true },
+              { fn: (a) => widthMm(a, dT, ounces, "outer"), label: "外層", color: trace.current },
+              { fn: (a) => widthMm(a, dT, ounces, "inner"), label: "内層", color: trace.second, dashed: true },
             ]}
             markers={[{ x: i, y: Math.min(need, CHART_MAX), label: `${fmtMm(need)} mm`, color: layer === "inner" ? trace.second : trace.current }]}
           />
         </div>
       </LabStage>
       <LabControls columns={3}>
-        <SliderField label="电流" value={i} onChange={setI} min={0.1} max={10} step={0.1} unit="A" color={trace.current} />
-        <SliderField label="允许温升" value={dT} onChange={setDT} min={10} max={60} step={5} unit="°C" />
-        <SliderField label="走线长度" value={len} onChange={setLen} min={5} max={200} step={5} format={(v) => `${v} mm`} />
-        <ControlField label="铜厚">
-          <Segmented aria-label="铜厚" value={oz} onValueChange={setOz} options={[{ value: "0.5", label: "0.5 oz" }, { value: "1", label: "1 oz" }, { value: "2", label: "2 oz" }]} />
+        <SliderField label="電流" value={i} onChange={setI} min={0.1} max={10} step={0.1} unit="A" color={trace.current} />
+        <SliderField label="許容温度上昇" value={dT} onChange={setDT} min={10} max={60} step={5} unit="°C" />
+        <SliderField label="配線の長さ" value={len} onChange={setLen} min={5} max={200} step={5} format={(v) => `${v} mm`} />
+        <ControlField label="銅箔の厚さ">
+          <Segmented aria-label="銅箔の厚さ" value={oz} onValueChange={setOz} options={[{ value: "0.5", label: "0.5 oz" }, { value: "1", label: "1 oz" }, { value: "2", label: "2 oz" }]} />
         </ControlField>
-        <ControlField label="走线在哪一层">
-          <Segmented aria-label="走线在哪一层" value={layer} onValueChange={setLayer} options={[{ value: "outer", label: "外层" }, { value: "inner", label: "内层" }]} />
+        <ControlField label="配線はどの層か">
+          <Segmented aria-label="配線はどの層か" value={layer} onValueChange={setLayer} options={[{ value: "outer", label: "外層" }, { value: "inner", label: "内層" }]} />
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="所需最小线宽" value={`${fmtMm(need)} mm`} sub={`${sig(needMil, 3)} mil`} />
-        <Readout label="走线电阻" value={formatSI(r, "Ω")} sub={`按 ${fmtMm(used)} mm 宽、${len} mm 长`} />
-        <Readout label="压降" value={formatSI(drop, "V")} color={trace.voltage} sub={`发热 ${formatSI(heat, "W")}`} />
+        <Readout label="必要な最小配線幅" value={`${fmtMm(need)} mm`} sub={`${sig(needMil, 3)} mil`} />
+        <Readout label="配線の抵抗" value={formatSI(r, "Ω")} sub={`幅 ${fmtMm(used)} mm、長さ ${len} mm で計算`} />
+        <Readout label="電圧降下" value={formatSI(drop, "V")} color={trace.voltage} sub={`発熱 ${formatSI(heat, "W")}`} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

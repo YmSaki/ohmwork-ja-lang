@@ -14,58 +14,58 @@ interface Stage {
 
 const STAGES: Stage[] = [
   {
-    name: "需求",
-    output: "一页需求表：功能、供电、尺寸、成本、使用环境，每项都有数字。",
-    example: "每分钟记录一次温湿度；一颗 CR2032 用满一年；板子不超过 40 × 30 mm；物料 30 元以内；室内使用。",
-    mistake: "需求只有一句「做个温湿度计」。画到一半才发现续航和尺寸没定，前面的选型全部作废。",
+    name: "要件",
+    output: "要件表 1 枚：機能、電源、サイズ、コスト、使用環境を、どの項目も数字で書く。",
+    example: "1 分ごとに温湿度を記録する。CR2032 1 個で丸 1 年持たせる。基板は 40 × 30 mm 以内。部品代は 500 円以内。屋内で使う。",
+    mistake: "要件が「温湿度計を作る」の一言だけ。設計の途中で電池持ちとサイズが決まっていないことに気づき、それまでの部品選定がすべて無駄になります。",
   },
   {
-    name: "框图",
-    output: "系统框图：一个方块一个功能，连线上标出接口和电压。",
-    example: "电池 → 单片机；单片机和温湿度传感器走 I²C，和 Flash 存储走 SPI；引出下载口和串口。",
-    mistake: "跳过框图直接画原理图，画完才发现接口不够用，或者两边的电压对不上。",
+    name: "ブロック図",
+    output: "システムのブロック図：1 つの箱が 1 つの機能で、線にインターフェースと電圧を書き込む。",
+    example: "電池 → マイコン。マイコンと温湿度センサは I²C、フラッシュメモリとは SPI。書き込み用ポートとシリアルポートを引き出す。",
+    mistake: "ブロック図を飛ばしていきなり回路図を描き、描き終えてからインターフェースが足りない、あるいは両側の電圧が合わないことに気づきます。",
   },
   {
-    name: "选型",
-    output: "关键器件清单：型号、封装、单价、哪里有货。",
-    example: "休眠电流 2 μA 级的低功耗单片机；I²C 接口的温湿度传感器（SHT30 这一类）；CR2032 电池座。",
-    mistake: "选了买不到或快停产的型号；选了自己焊不了的封装（BGA、0.4 mm 间距的 QFN）。",
+    name: "部品選定",
+    output: "主要部品のリスト：型番、パッケージ、単価、どこで買えるか。",
+    example: "スリープ電流が 2 μA クラスの低消費電力マイコン。I²C インターフェースの温湿度センサ（SHT30 など）。CR2032 の電池ホルダ。",
+    mistake: "入手できない、あるいはもうすぐ生産終了の型番を選ぶ。自分ではんだ付けできないパッケージ（BGA や 0.4 mm ピッチの QFN）を選ぶ。",
   },
   {
-    name: "原理图",
-    output: "完整的原理图：每个器件都照手册的典型应用电路接好。",
-    example: "单片机最小系统、传感器、I²C 的两只 4.7 kΩ 上拉、电池座、下载口。",
-    mistake: "凭印象画引脚；抄参考设计时漏掉手册脚注里要求的那只电容。",
+    name: "回路図",
+    output: "完成した回路図：どの部品もデータシートの標準的な応用回路どおりにつなぐ。",
+    example: "マイコンの最小構成、センサ、I²C の 2 本の 4.7 kΩ プルアップ、電池ホルダ、書き込みポート。",
+    mistake: "記憶を頼りにピンを描く。参考設計を写すとき、データシートの注記で求められているコンデンサを 1 個書き漏らす。",
   },
   {
-    name: "检查",
-    output: "一张逐项打勾的检查清单，最好请另一个人再看一遍。",
-    example: "每个电源脚旁有 100 nF；I²C 有上拉；没用到的引脚按手册处理；电源和 I²C 留了测试点。",
-    mistake: "忘了引出下载口；TX 和 RX 没有交叉；电源正负极、二极管方向画反。",
+    name: "チェック",
+    output: "項目ごとにチェックを入れる確認リスト。できれば別の人にもう一度見てもらう。",
+    example: "電源ピンごとに 100 nF がある。I²C にプルアップがある。使わないピンはデータシートどおりに処理する。電源と I²C にテストポイントを残す。",
+    mistake: "書き込みポートを引き出し忘れる。TX と RX を交差させていない。電源のプラスとマイナス、ダイオードの向きを逆に描く。",
   },
   {
     name: "PCB",
-    output: "布局布线完成、规则检查（DRC）零报错的 PCB 文件。",
-    example: "去耦电容紧贴芯片电源脚；传感器放在板边，远离会发热的器件。",
-    mistake: "封装和实物不符（引脚顺序、焊盘大小）；DRC 的报错没看完就下单。",
+    output: "部品配置と配線が完了し、デザインルールチェック（DRC）のエラーがゼロの基板データ。",
+    example: "バイパスコンデンサをチップの電源ピンのすぐそばに置く。センサは基板の端に置き、発熱する部品から離す。",
+    mistake: "フットプリントが実物と合っていない（ピン順序、パッドの大きさ）。DRC のエラーを最後まで確認せずに発注する。",
   },
   {
-    name: "打样焊接",
-    output: "Gerber、钻孔文件和 BOM 交给工厂；拿回几块板子，焊好第一块。",
-    example: "打 5 块样板，先只焊 1 块；剩下的留着对比和返工。",
-    mistake: "BOM 里的型号和封装对不上；有极性的元件焊反；QFN 底下虚焊。",
+    name: "試作・はんだ付け",
+    output: "ガーバー、ドリルデータ、BOM を基板メーカーに渡す。数枚の基板を受け取り、1 枚目をはんだ付けする。",
+    example: "試作基板を 5 枚つくり、最初は 1 枚だけはんだ付けする。残りは比較や手直しのために取っておく。",
+    mistake: "BOM の型番とパッケージが合っていない。極性のある部品を逆につける。QFN の下がはんだ不良になる。",
   },
   {
-    name: "上电调试",
-    output: "测试记录：各路电压、工作电流、每项功能是否正常。",
-    example: "可调电源限流 50 mA 上电；先量 3 V 电源；再量休眠电流是不是几微安。",
-    mistake: "焊完直接装电池；没有限流，哪里一短路就冒烟。",
+    name: "通電・デバッグ",
+    output: "テスト記録：各電源の電圧、動作電流、各機能が正常かどうか。",
+    example: "可変電源を 50 mA の電流制限にして通電する。まず 3 V の電源を測る。次にスリープ電流が数 μA かどうか測る。",
+    mistake: "はんだ付けしたらそのまま電池をつなぐ。電流制限がなく、どこかが短絡すると煙が出る。",
   },
   {
-    name: "迭代",
-    output: "问题清单，以及同步改好的原理图和 PCB（下一版）。",
-    example: "第一版靠飞线改好了 I²C 接反的问题，把改动画回原理图，再出第二版。",
-    mistake: "飞线改好就算完事，没有记下来；第二版把同一个错误原样再做一遍。",
+    name: "改版",
+    output: "問題リスト、およびそれに合わせて直した回路図と基板（次の版）。",
+    example: "第 1 版では、I²C の配線の逆つなぎをジャンパ線で直し、その修正を回路図に描き戻してから、第 2 版を出す。",
+    mistake: "ジャンパ線で直して終わりにし、記録しない。第 2 版で同じ間違いをそのまま繰り返す。",
   },
 ]
 
@@ -74,7 +74,7 @@ export function DesignFlowLab() {
   const [step, setStep] = React.useState(0)
   const s = STAGES[step]
   return (
-    <Lab title="设计流程走一遍" hint="点任意一步，看它要交出什么、在温湿度记录器里是什么样、最容易错在哪儿。" onReset={() => setStep(0)}>
+    <Lab title="設計の流れを通しで見る" hint="どれかのステップをクリックして、何を成果物として出すか、温湿度ロガーでは具体的にどうなるか、どこでいちばん間違えやすいかを見ます。" onReset={() => setStep(0)}>
       <LabStage>
         <ol className="flex flex-wrap gap-1.5">
           {STAGES.map((st, i) => (
@@ -89,26 +89,26 @@ export function DesignFlowLab() {
       </LabStage>
       <dl aria-live="polite" className="grid gap-x-8 gap-y-3 px-4 py-3 text-small @xl:grid-cols-3">
         <div>
-          <dt className="text-caption text-faint-foreground">这一步交出什么</dt>
+          <dt className="text-caption text-faint-foreground">このステップの成果物</dt>
           <dd className="mt-0.5">{s.output}</dd>
         </div>
         <div>
-          <dt className="text-caption text-faint-foreground">在温湿度记录器里</dt>
+          <dt className="text-caption text-faint-foreground">温湿度ロガーでは</dt>
           <dd className="mt-0.5">{s.example}</dd>
         </div>
         <div>
-          <dt className="text-caption text-faint-foreground">常见错误</dt>
+          <dt className="text-caption text-faint-foreground">よくある間違い</dt>
           <dd className="mt-0.5 text-warning">{s.mistake}</dd>
         </div>
       </dl>
       <LabControls>
-        <ControlField label={`第 ${step + 1} 步，共 ${STAGES.length} 步：${s.name}`}>
+        <ControlField label={`${STAGES.length} ステップ中 ${step + 1} ステップ目：${s.name}`}>
           <Button size="sm" disabled={step === 0} onClick={() => setStep((v) => Math.max(0, v - 1))}>
             <ChevronLeft aria-hidden />
-            上一步
+            前へ
           </Button>
           <Button size="sm" disabled={step === STAGES.length - 1} onClick={() => setStep((v) => Math.min(STAGES.length - 1, v + 1))}>
-            下一步
+            次へ
             <ChevronRight aria-hidden />
           </Button>
         </ControlField>
