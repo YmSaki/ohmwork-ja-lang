@@ -17,33 +17,33 @@ const Y = 48
 
 const GROUPS: { title: string; lesson?: { to: string; label: string }; items: SymbolItem[] }[] = [
   {
-    title: "电阻、电容、电感",
-    lesson: { to: "/learn/components", label: "基本元件" },
+    title: "抵抗・コンデンサ・インダクタ",
+    lesson: { to: "/learn/components", label: "基本の部品" },
     items: [
-      { name: "电阻", designator: "R", note: "限流、分压、上拉。折线是美标画法。", draw: <Resistor x={X} y={Y} /> },
-      { name: "电阻（国标）", designator: "R", note: "国标和 IEC 画成一个矩形，意思完全一样。", draw: <Resistor x={X} y={Y} variant="iec" /> },
-      { name: "可变电阻", designator: "RV", note: "斜箭头表示阻值可调。", draw: <Resistor x={X} y={Y} variable /> },
-      { name: "电位器", designator: "RP", note: "三个脚：两端是整只电阻，中间箭头是滑动触点。", draw: <Potentiometer x={X} y={Y + 6} /> },
-      { name: "电容", designator: "C", note: "两块平行极板，无极性。", draw: <Capacitor x={X} y={Y} /> },
-      { name: "电解电容", designator: "C", note: "有极性，「+」一侧接高电位，接反会损坏。", draw: <Capacitor x={X} y={Y} polarized /> },
-      { name: "电感", designator: "L", note: "一串线圈。", draw: <Inductor x={X} y={Y} /> },
-      { name: "带磁芯电感", designator: "L", note: "两条线表示铁芯或铁氧体磁芯。", draw: <Inductor x={X} y={Y} core /> },
-      { name: "晶振", designator: "Y", note: "夹在两块极板间的石英晶体，提供精确的时钟频率。", draw: <Crystal x={X} y={Y} /> },
-      { name: "保险丝", designator: "F", note: "电流过大时熔断，保护后面的电路。", draw: <Fuse x={X} y={Y} /> },
+      { name: "抵抗", designator: "R", note: "電流制限、分圧、プルアップに使う。ジグザグ線は ANSI（米国式）の描き方。", draw: <Resistor x={X} y={Y} /> },
+      { name: "抵抗（JIS / IEC）", designator: "R", note: "JIS と IEC では長方形で描く。意味はジグザグ線と同じ。", draw: <Resistor x={X} y={Y} variant="iec" /> },
+      { name: "可変抵抗", designator: "RV", note: "斜めの矢印は抵抗値を調整できることを表す。", draw: <Resistor x={X} y={Y} variable /> },
+      { name: "ポテンショメータ", designator: "RP", note: "足は3本。両端が抵抗全体で、中央の矢印が摺動接点。", draw: <Potentiometer x={X} y={Y + 6} /> },
+      { name: "コンデンサ", designator: "C", note: "2枚の平行な電極板。極性なし。", draw: <Capacitor x={X} y={Y} /> },
+      { name: "電解コンデンサ", designator: "C", note: "極性あり。「+」側を高電位につなぐ。逆につなぐと壊れる。", draw: <Capacitor x={X} y={Y} polarized /> },
+      { name: "インダクタ", designator: "L", note: "コイルが連なった形。", draw: <Inductor x={X} y={Y} /> },
+      { name: "コア付きインダクタ", designator: "L", note: "2本の線は鉄心またはフェライトコアを表す。", draw: <Inductor x={X} y={Y} core /> },
+      { name: "水晶発振子", designator: "Y", note: "2枚の電極板に挟まれた水晶片。正確なクロック周波数を生み出す。", draw: <Crystal x={X} y={Y} /> },
+      { name: "ヒューズ", designator: "F", note: "過大な電流で溶断し、後ろの回路を守る。", draw: <Fuse x={X} y={Y} /> },
     ],
   },
   {
-    title: "电源与地",
-    lesson: { to: "/learn/schematics/reading-schematics", label: "原理图怎么读" },
+    title: "電源とグランド",
+    lesson: { to: "/learn/schematics/reading-schematics", label: "回路図の読み方" },
     items: [
-      { name: "电池", designator: "BT", note: "长线是正极，短粗线是负极。", draw: <Battery x={X} y={Y} /> },
-      { name: "直流电压源", designator: "V", note: "理想电压源，标了正负。", draw: <Source x={X} y={Y} /> },
-      { name: "交流电源", designator: "V", note: "圆圈里一个正弦波。", draw: <Source x={X} y={Y} kind="ac" /> },
-      { name: "电流源", designator: "I", note: "箭头是电流方向。", draw: <Source x={X} y={Y} kind="current" /> },
+      { name: "電池", designator: "BT", note: "長い線が正極、短く太い線が負極。", draw: <Battery x={X} y={Y} /> },
+      { name: "直流電圧源", designator: "V", note: "理想的な電圧源。正負が表記される。", draw: <Source x={X} y={Y} /> },
+      { name: "交流電源", designator: "V", note: "円の中に正弦波。", draw: <Source x={X} y={Y} kind="ac" /> },
+      { name: "電流源", designator: "I", note: "矢印は電流の向き。", draw: <Source x={X} y={Y} kind="current" /> },
       {
-        name: "地",
+        name: "グランド",
         designator: "GND",
-        note: "0 V 参考点。所有画了这个符号的地方都连在一起。",
+        note: "0 V の基準点。この記号が描かれた場所はすべてつながっている。",
         draw: (
           <>
             <Wire points={[[X, Y - 22], [X, Y - 6]]} />
@@ -52,9 +52,9 @@ const GROUPS: { title: string; lesson?: { to: string; label: string }; items: Sy
         ),
       },
       {
-        name: "电源轨",
+        name: "電源レール",
         designator: "VCC",
-        note: "一小段横线加名字。同名的电源符号都连在一起。",
+        note: "短い横線に名前を添える。同じ名前の電源記号はすべてつながっている。",
         draw: (
           <>
             <Rail x={X} y={Y + 6} label="3V3" />
@@ -65,53 +65,53 @@ const GROUPS: { title: string; lesson?: { to: string; label: string }; items: Sy
     ],
   },
   {
-    title: "二极管",
-    lesson: { to: "/learn/semiconductors/diodes", label: "二极管" },
+    title: "ダイオード",
+    lesson: { to: "/learn/semiconductors/diodes", label: "ダイオード" },
     items: [
-      { name: "二极管", designator: "D", note: "三角形指向电流能通过的方向，竖线一端是负极（阴极）。", draw: <Diode x={X} y={Y} /> },
-      { name: "稳压二极管", designator: "D / ZD", note: "竖线两端带折角。反向工作，电压稳定在标称值。", draw: <Diode x={X} y={Y} variant="zener" /> },
-      { name: "肖特基二极管", designator: "D", note: "竖线两端弯成 S 形。压降低、速度快。", draw: <Diode x={X} y={Y} variant="schottky" /> },
-      { name: "发光二极管", designator: "D / LED", note: "向外的两个箭头表示发光。", draw: <Led x={X} y={Y + 4} brightness={0.9} /> },
-      { name: "光电二极管", designator: "D", note: "向内的两个箭头表示接收光。", draw: <Diode x={X} y={Y + 4} variant="photo" /> },
+      { name: "ダイオード", designator: "D", note: "三角形が電流の流れる向きを指す。縦線側がカソード（負極）。", draw: <Diode x={X} y={Y} /> },
+      { name: "ツェナーダイオード", designator: "D / ZD", note: "縦線の両端が折れ曲がる。逆方向で動作し、電圧が規定値に保たれる。", draw: <Diode x={X} y={Y} variant="zener" /> },
+      { name: "ショットキーダイオード", designator: "D", note: "縦線の両端が S 字に曲がる。順方向電圧が低く、高速。", draw: <Diode x={X} y={Y} variant="schottky" /> },
+      { name: "発光ダイオード", designator: "D / LED", note: "外向きの2本の矢印は発光を表す。", draw: <Led x={X} y={Y + 4} brightness={0.9} /> },
+      { name: "フォトダイオード", designator: "D", note: "内向きの2本の矢印は光を受けることを表す。", draw: <Diode x={X} y={Y + 4} variant="photo" /> },
     ],
   },
   {
-    title: "晶体管",
-    lesson: { to: "/learn/semiconductors/bjt", label: "三极管（BJT）" },
+    title: "トランジスタ",
+    lesson: { to: "/learn/semiconductors/bjt", label: "バイポーラトランジスタ（BJT）" },
     items: [
-      { name: "NPN 三极管", designator: "Q", note: "箭头在发射极上，朝外。左边是基极，上面是集电极。", draw: <Bjt x={X - 6} y={Y - 3} /> },
-      { name: "PNP 三极管", designator: "Q", note: "箭头朝里，指向基极。", draw: <Bjt x={X - 6} y={Y - 3} type="pnp" /> },
-      { name: "N 沟道 MOSFET", designator: "Q", note: "左边是栅极，上漏极、下源极。箭头指向沟道。", draw: <Mosfet x={X - 6} y={Y - 3} /> },
-      { name: "P 沟道 MOSFET", designator: "Q", note: "箭头背离沟道。", draw: <Mosfet x={X - 6} y={Y - 3} type="p" /> },
+      { name: "NPN トランジスタ", designator: "Q", note: "矢印はエミッタ側で外向き。左がベース、上がコレクタ。", draw: <Bjt x={X - 6} y={Y - 3} /> },
+      { name: "PNP トランジスタ", designator: "Q", note: "矢印は内向きで、ベースを指す。", draw: <Bjt x={X - 6} y={Y - 3} type="pnp" /> },
+      { name: "N チャネル MOSFET", designator: "Q", note: "左がゲート、上がドレイン、下がソース。矢印はチャネルを指す。", draw: <Mosfet x={X - 6} y={Y - 3} /> },
+      { name: "P チャネル MOSFET", designator: "Q", note: "矢印はチャネルから離れる向き。", draw: <Mosfet x={X - 6} y={Y - 3} type="p" /> },
     ],
   },
   {
-    title: "集成电路与逻辑门",
-    lesson: { to: "/learn/digital/logic-gates", label: "逻辑电平与逻辑门" },
+    title: "IC と論理ゲート",
+    lesson: { to: "/learn/digital/logic-gates", label: "論理レベルと論理ゲート" },
     items: [
-      { name: "运算放大器", designator: "U", note: "三角形：左边两个输入（−、+），右边输出。", draw: <OpAmp x={X - 2} y={Y - 3} /> },
-      { name: "芯片", designator: "U", note: "其他芯片都画成方框，引脚旁写着名字。", draw: <Chip x={X} y={Y - 3} w={100} h={50} label="U1" left={["VCC", "IN"]} right={["OUT", "GND"]} /> },
-      { name: "与门", designator: "AND", note: "输入全为 1，输出才是 1。", draw: <Gate x={X} y={Y - 4} type="and" /> },
-      { name: "或门", designator: "OR", note: "任一输入为 1，输出就是 1。", draw: <Gate x={X} y={Y - 4} type="or" /> },
-      { name: "非门", designator: "NOT", note: "输出和输入相反。小圆圈表示取反。", draw: <Gate x={X} y={Y - 4} type="not" /> },
-      { name: "与非门", designator: "NAND", note: "与门后面加一个取反的小圆圈。", draw: <Gate x={X} y={Y - 4} type="nand" /> },
-      { name: "或非门", designator: "NOR", note: "或门后面加取反。", draw: <Gate x={X} y={Y - 4} type="nor" /> },
-      { name: "异或门", designator: "XOR", note: "两个输入不同，输出才是 1。", draw: <Gate x={X} y={Y - 4} type="xor" /> },
+      { name: "オペアンプ", designator: "U", note: "三角形。左に2つの入力（−、+）、右に出力。", draw: <OpAmp x={X - 2} y={Y - 3} /> },
+      { name: "IC", designator: "U", note: "その他の IC は四角で描き、ピンの横に名前を書く。", draw: <Chip x={X} y={Y - 3} w={100} h={50} label="U1" left={["VCC", "IN"]} right={["OUT", "GND"]} /> },
+      { name: "AND ゲート", designator: "AND", note: "入力がすべて 1 のときだけ、出力が 1 になる。", draw: <Gate x={X} y={Y - 4} type="and" /> },
+      { name: "OR ゲート", designator: "OR", note: "どれか1つでも入力が 1 なら、出力は 1 になる。", draw: <Gate x={X} y={Y - 4} type="or" /> },
+      { name: "NOT ゲート", designator: "NOT", note: "出力は入力と逆になる。小さな丸は反転を表す。", draw: <Gate x={X} y={Y - 4} type="not" /> },
+      { name: "NAND ゲート", designator: "NAND", note: "AND ゲートの出力側に反転の小さな丸を付けた形。", draw: <Gate x={X} y={Y - 4} type="nand" /> },
+      { name: "NOR ゲート", designator: "NOR", note: "OR ゲートの出力側に反転を付けた形。", draw: <Gate x={X} y={Y - 4} type="nor" /> },
+      { name: "XOR ゲート", designator: "XOR", note: "2つの入力が異なるときだけ、出力が 1 になる。", draw: <Gate x={X} y={Y - 4} type="xor" /> },
     ],
   },
   {
-    title: "开关、指示与连接",
-    lesson: { to: "/learn/schematics/symbols", label: "原理图符号" },
+    title: "スイッチ・表示・接続",
+    lesson: { to: "/learn/schematics/symbols", label: "回路図記号" },
     items: [
-      { name: "开关", designator: "SW", note: "杠杆抬起是断开，放平是接通。", draw: <Switch x={X} y={Y + 4} /> },
-      { name: "灯", designator: "HL", note: "圆圈里一个叉。", draw: <Lamp x={X} y={Y} brightness={0.7} /> },
-      { name: "电压表", designator: "V", note: "并联在被测元件两端。", draw: <Meter x={X} y={Y} letter="V" /> },
-      { name: "电流表", designator: "A", note: "串联在被测支路里。", draw: <Meter x={X} y={Y} letter="A" /> },
-      { name: "电机", designator: "M", note: "圆圈里一个 M。", draw: <Meter x={X} y={Y} letter="M" /> },
-      { name: "天线", designator: "ANT", note: "射频信号从这里进出。", draw: <Antenna x={X} y={Y + 22} /> },
+      { name: "スイッチ", designator: "SW", note: "レバーが上がっていれば開（オフ）、水平なら閉（オン）。", draw: <Switch x={X} y={Y + 4} /> },
+      { name: "ランプ", designator: "HL", note: "円の中に×印。", draw: <Lamp x={X} y={Y} brightness={0.7} /> },
+      { name: "電圧計", designator: "V", note: "測りたい部品の両端に並列につなぐ。", draw: <Meter x={X} y={Y} letter="V" /> },
+      { name: "電流計", designator: "A", note: "測りたい枝に直列につなぐ。", draw: <Meter x={X} y={Y} letter="A" /> },
+      { name: "モータ", designator: "M", note: "円の中に M。", draw: <Meter x={X} y={Y} letter="M" /> },
+      { name: "アンテナ", designator: "ANT", note: "RF 信号がここから出入りする。", draw: <Antenna x={X} y={Y + 22} /> },
       {
-        name: "连接点",
-        note: "交叉处有实心圆点，表示导线相连。",
+        name: "接続点",
+        note: "交差部に黒丸があれば、導線がつながっていることを表す。",
         draw: (
           <>
             <Wire points={[[X - 34, Y], [X + 34, Y]]} />
@@ -121,8 +121,8 @@ const GROUPS: { title: string; lesson?: { to: string; label: string }; items: Sy
         ),
       },
       {
-        name: "交叉不相连",
-        note: "没有圆点的交叉，两条线只是路过，互不相通。",
+        name: "交差（非接続）",
+        note: "黒丸のない交差は、2本の線がただ通り過ぎるだけで、つながっていない。",
         draw: (
           <>
             <Wire points={[[X - 34, Y], [X + 34, Y]]} />
@@ -131,9 +131,9 @@ const GROUPS: { title: string; lesson?: { to: string; label: string }; items: Sy
         ),
       },
       {
-        name: "端口 / 测试点",
+        name: "ポート / テストポイント",
         designator: "TP",
-        note: "空心圆圈加名字：信号从这里进出，或留给探头测量。",
+        note: "白丸に名前を添える。信号の出入り口、またはプローブを当てる測定点。",
         draw: (
           <>
             <Wire points={[[X - 34, Y], [X - 4, Y]]} />
@@ -149,7 +149,7 @@ const GROUPS: { title: string; lesson?: { to: string; label: string }; items: Sy
 export function SymbolsPage() {
   return (
     <Page width="wide">
-      <PageHeader title="符号速查" info="原理图上的常见符号：长什么样、位号用什么字母、怎么读。" />
+      <PageHeader title="記号早見表" info="回路図でよく見る記号の形、部品番号に使う文字、読み方。" />
       {GROUPS.map((group) => (
         <Section
           key={group.title}
@@ -157,7 +157,7 @@ export function SymbolsPage() {
           actions={
             group.lesson && (
               <Link to={group.lesson.to} className="text-small text-muted-foreground underline decoration-input underline-offset-4 hover:text-foreground">
-                相关课程：{group.lesson.label}
+                関連レッスン：{group.lesson.label}
               </Link>
             )
           }

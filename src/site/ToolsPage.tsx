@@ -65,44 +65,44 @@ const CALCS: Record<string, CalcDef> = {
   ohm: {
     formula: (
       <>
-        <Tex>{"I = V/R"}</Tex>，<Tex>{"P = VI"}</Tex>
+        <Tex>{"I = V/R"}</Tex>、<Tex>{"P = VI"}</Tex>
       </>
     ),
     variants: [
       {
         id: "i",
-        label: "求电流",
+        label: "電流を求める",
         inputs: [
-          { key: "v", label: "电压", initial: "5" },
-          { key: "r", label: "电阻", initial: "1k" },
+          { key: "v", label: "電圧", initial: "5" },
+          { key: "r", label: "抵抗", initial: "1k" },
         ],
         compute: ({ v, r }) => [
-          { label: "电流", value: formatSI(v / r, "A") },
-          { label: "功率", value: formatSI((v * v) / r, "W") },
+          { label: "電流", value: formatSI(v / r, "A") },
+          { label: "電力", value: formatSI((v * v) / r, "W") },
         ],
       },
       {
         id: "v",
-        label: "求电压",
+        label: "電圧を求める",
         inputs: [
-          { key: "i", label: "电流", initial: "20m" },
-          { key: "r", label: "电阻", initial: "150" },
+          { key: "i", label: "電流", initial: "20m" },
+          { key: "r", label: "抵抗", initial: "150" },
         ],
         compute: ({ i, r }) => [
-          { label: "电压", value: formatSI(i * r, "V") },
-          { label: "功率", value: formatSI(i * i * r, "W") },
+          { label: "電圧", value: formatSI(i * r, "V") },
+          { label: "電力", value: formatSI(i * i * r, "W") },
         ],
       },
       {
         id: "r",
-        label: "求电阻",
+        label: "抵抗を求める",
         inputs: [
-          { key: "v", label: "电压", initial: "3.3" },
-          { key: "i", label: "电流", initial: "1m" },
+          { key: "v", label: "電圧", initial: "3.3" },
+          { key: "i", label: "電流", initial: "1m" },
         ],
         compute: ({ v, i }) => [
-          { label: "电阻", value: formatSI(v / i, "Ω") },
-          { label: "功率", value: formatSI(v * i, "W") },
+          { label: "抵抗", value: formatSI(v / i, "Ω") },
+          { label: "電力", value: formatSI(v * i, "W") },
         ],
       },
     ],
@@ -114,20 +114,20 @@ const CALCS: Record<string, CalcDef> = {
         id: "led",
         label: "",
         inputs: [
-          { key: "vs", label: "电源电压", initial: "5" },
-          { key: "vf", label: "LED 压降 Vf", initial: "2.0" },
-          { key: "i", label: "目标电流", initial: "10m" },
+          { key: "vs", label: "電源電圧", initial: "5" },
+          { key: "vf", label: "LED の順方向電圧 Vf", initial: "2.0" },
+          { key: "i", label: "目標電流", initial: "10m" },
         ],
         compute: ({ vs, vf, i }) => {
-          if (vs <= vf) return "电源电压要高于 LED 压降"
+          if (vs <= vf) return "電源電圧は LED の順方向電圧より高くしてください"
           const exact = (vs - vf) / i
           const std = ceilE24(exact)
           const actual = (vs - vf) / std
           return [
-            { label: "计算阻值", value: formatSI(exact, "Ω") },
-            { label: "选用标准值（E24）", value: formatSI(std, "Ω") },
-            { label: "实际电流", value: formatSI(actual, "A") },
-            { label: "电阻功耗", value: formatSI(actual * actual * std, "W") },
+            { label: "計算上の抵抗値", value: formatSI(exact, "Ω") },
+            { label: "採用する標準値（E24）", value: formatSI(std, "Ω") },
+            { label: "実際の電流", value: formatSI(actual, "A") },
+            { label: "抵抗の消費電力", value: formatSI(actual * actual * std, "W") },
           ]
         },
       },
@@ -138,34 +138,34 @@ const CALCS: Record<string, CalcDef> = {
     variants: [
       {
         id: "out",
-        label: "求输出",
+        label: "出力を求める",
         inputs: [
-          { key: "vin", label: "输入电压", initial: "12" },
-          { key: "r1", label: "上电阻 R1", initial: "30k" },
-          { key: "r2", label: "下电阻 R2", initial: "10k" },
+          { key: "vin", label: "入力電圧", initial: "12" },
+          { key: "r1", label: "上側の抵抗 R1", initial: "30k" },
+          { key: "r2", label: "下側の抵抗 R2", initial: "10k" },
         ],
         compute: ({ vin, r1, r2 }) => [
-          { label: "输出电压", value: formatSI((vin * r2) / (r1 + r2), "V") },
-          { label: "流过分压器的电流", value: formatSI(vin / (r1 + r2), "A") },
-          { label: "输出阻抗（R1 ∥ R2）", value: formatSI(parallel(r1, r2), "Ω") },
+          { label: "出力電圧", value: formatSI((vin * r2) / (r1 + r2), "V") },
+          { label: "分圧回路に流れる電流", value: formatSI(vin / (r1 + r2), "A") },
+          { label: "出力インピーダンス（R1 ∥ R2）", value: formatSI(parallel(r1, r2), "Ω") },
         ],
       },
       {
         id: "pick",
-        label: "选电阻",
+        label: "抵抗を選ぶ",
         inputs: [
-          { key: "vin", label: "输入电压", initial: "12" },
-          { key: "vout", label: "想要的输出", initial: "3.3" },
-          { key: "r2", label: "下电阻 R2", initial: "10k" },
+          { key: "vin", label: "入力電圧", initial: "12" },
+          { key: "vout", label: "欲しい出力", initial: "3.3" },
+          { key: "r2", label: "下側の抵抗 R2", initial: "10k" },
         ],
         compute: ({ vin, vout, r2 }) => {
-          if (vout >= vin) return "分压器只能降压，输出要低于输入"
+          if (vout >= vin) return "分圧回路は電圧を下げることしかできません。出力は入力より低くしてください"
           const exact = r2 * (vin / vout - 1)
           const std = nearestE(exact, "E24")
           return [
-            { label: "R1 计算值", value: formatSI(exact, "Ω") },
-            { label: "R1 选用标准值（E24）", value: formatSI(std, "Ω") },
-            { label: "实际输出", value: formatSI((vin * r2) / (std + r2), "V") },
+            { label: "R1 の計算値", value: formatSI(exact, "Ω") },
+            { label: "R1 の採用標準値（E24）", value: formatSI(std, "Ω") },
+            { label: "実際の出力", value: formatSI((vin * r2) / (std + r2), "V") },
           ]
         },
       },
@@ -174,7 +174,7 @@ const CALCS: Record<string, CalcDef> = {
   rc: {
     formula: (
       <>
-        <Tex>{String.raw`\tau = RC`}</Tex>，<Tex>{String.raw`f_c = 1/(2\pi RC)`}</Tex>
+        <Tex>{String.raw`\tau = RC`}</Tex>、<Tex>{String.raw`f_c = 1/(2\pi RC)`}</Tex>
       </>
     ),
     variants: [
@@ -182,13 +182,13 @@ const CALCS: Record<string, CalcDef> = {
         id: "rc",
         label: "",
         inputs: [
-          { key: "r", label: "电阻", initial: "10k" },
-          { key: "c", label: "电容", initial: "100n" },
+          { key: "r", label: "抵抗", initial: "10k" },
+          { key: "c", label: "コンデンサ", initial: "100n" },
         ],
         compute: ({ r, c }) => [
-          { label: "时间常数 τ", value: formatSI(r * c, "s") },
-          { label: "基本充满（5τ）", value: formatSI(5 * r * c, "s") },
-          { label: "截止频率", value: formatSI(1 / (2 * Math.PI * r * c), "Hz") },
+          { label: "時定数 τ", value: formatSI(r * c, "s") },
+          { label: "ほぼ満充電（5τ）", value: formatSI(5 * r * c, "s") },
+          { label: "カットオフ周波数", value: formatSI(1 / (2 * Math.PI * r * c), "Hz") },
         ],
       },
     ],
@@ -200,12 +200,12 @@ const CALCS: Record<string, CalcDef> = {
         id: "lc",
         label: "",
         inputs: [
-          { key: "l", label: "电感", initial: "10u" },
-          { key: "c", label: "电容", initial: "100p" },
+          { key: "l", label: "インダクタ", initial: "10u" },
+          { key: "c", label: "コンデンサ", initial: "100p" },
         ],
         compute: ({ l, c }) => [
-          { label: "谐振频率", value: formatSI(1 / (2 * Math.PI * Math.sqrt(l * c)), "Hz") },
-          { label: "特性阻抗", tex: String.raw`\sqrt{L/C}`, value: formatSI(Math.sqrt(l / c), "Ω") },
+          { label: "共振周波数", value: formatSI(1 / (2 * Math.PI * Math.sqrt(l * c)), "Hz") },
+          { label: "特性インピーダンス", tex: String.raw`\sqrt{L/C}`, value: formatSI(Math.sqrt(l / c), "Ω") },
         ],
       },
     ],
@@ -213,7 +213,7 @@ const CALCS: Record<string, CalcDef> = {
   "series-parallel": {
     formula: (
       <>
-        串联相加；并联 <Tex>{"1/R = 1/R_1 + 1/R_2"}</Tex>
+        直列は足し算、並列は <Tex>{"1/R = 1/R_1 + 1/R_2"}</Tex>
       </>
     ),
     variants: [
@@ -225,28 +225,28 @@ const CALCS: Record<string, CalcDef> = {
           { key: "r2", label: "R2", initial: "4.7k" },
         ],
         compute: ({ r1, r2 }) => [
-          { label: "串联", value: formatSI(r1 + r2, "Ω") },
-          { label: "并联", value: formatSI(parallel(r1, r2), "Ω") },
+          { label: "直列", value: formatSI(r1 + r2, "Ω") },
+          { label: "並列", value: formatSI(parallel(r1, r2), "Ω") },
         ],
       },
     ],
   },
   battery: {
-    formula: "时间 = 容量 / 平均电流",
+    formula: "時間 = 容量 / 平均電流",
     variants: [
       {
         id: "battery",
         label: "",
         inputs: [
           { key: "cap", label: "容量（mAh）", initial: "2000" },
-          { key: "i", label: "平均电流", initial: "15m" },
+          { key: "i", label: "平均電流", initial: "15m" },
         ],
         compute: ({ cap, i }) => {
           const hours = cap / 1000 / i
-          const text = (h: number) => (h >= 48 ? `${sig(h / 24)} 天` : h >= 1 ? `${sig(h)} 小时` : `${sig(h * 60)} 分钟`)
+          const text = (h: number) => (h >= 48 ? `${sig(h / 24)} 日` : h >= 1 ? `${sig(h)} 時間` : `${sig(h * 60)} 分`)
           return [
-            { label: "理论续航", value: text(hours) },
-            { label: "按 80% 可用容量估算", value: text(hours * 0.8) },
+            { label: "理論上の駆動時間", value: text(hours) },
+            { label: "使える容量を 80% として見積もり", value: text(hours * 0.8) },
           ]
         },
       },
@@ -255,37 +255,37 @@ const CALCS: Record<string, CalcDef> = {
   decibel: {
     formula: (
       <>
-        电压比 <Tex>{String.raw`20\log`}</Tex>，功率比 <Tex>{String.raw`10\log`}</Tex>；<Tex>{String.raw`0\,\mathrm{dBm} = 1\,\mathrm{mW}`}</Tex>
+        電圧比は <Tex>{String.raw`20\log`}</Tex>、電力比は <Tex>{String.raw`10\log`}</Tex>；<Tex>{String.raw`0\,\mathrm{dBm} = 1\,\mathrm{mW}`}</Tex>
       </>
     ),
     variants: [
       {
         id: "ratio",
-        label: "倍数 → dB",
-        inputs: [{ key: "x", label: "倍数", initial: "10" }],
+        label: "倍率 → dB",
+        inputs: [{ key: "x", label: "倍率", initial: "10" }],
         compute: ({ x }) => [
-          { label: "当作电压比", value: `${fixed(20 * Math.log10(x), 2)} dB` },
-          { label: "当作功率比", value: `${fixed(10 * Math.log10(x), 2)} dB` },
+          { label: "電圧比として", value: `${fixed(20 * Math.log10(x), 2)} dB` },
+          { label: "電力比として", value: `${fixed(10 * Math.log10(x), 2)} dB` },
         ],
       },
       {
         id: "db",
-        label: "dB → 倍数",
-        inputs: [{ key: "db", label: "分贝值", initial: "-3", anySign: true }],
+        label: "dB → 倍率",
+        inputs: [{ key: "db", label: "デシベル値", initial: "-3", anySign: true }],
         compute: ({ db }) => [
-          { label: "电压比", value: `${sig(10 ** (db / 20), 4)} 倍` },
-          { label: "功率比", value: `${sig(10 ** (db / 10), 4)} 倍` },
+          { label: "電圧比", value: `${sig(10 ** (db / 20), 4)} 倍` },
+          { label: "電力比", value: `${sig(10 ** (db / 10), 4)} 倍` },
         ],
       },
       {
         id: "dbm",
-        label: "dBm → 功率",
-        inputs: [{ key: "dbm", label: "功率（dBm）", initial: "20", anySign: true }],
+        label: "dBm → 電力",
+        inputs: [{ key: "dbm", label: "電力（dBm）", initial: "20", anySign: true }],
         compute: ({ dbm }) => {
           const w = 10 ** (dbm / 10) / 1000
           return [
-            { label: "功率", value: formatSI(w, "W") },
-            { label: "50 Ω 上的有效值电压", value: formatSI(Math.sqrt(w * 50), "V") },
+            { label: "電力", value: formatSI(w, "W") },
+            { label: "50 Ω にかかる実効値電圧", value: formatSI(Math.sqrt(w * 50), "V") },
           ]
         },
       },
@@ -297,11 +297,11 @@ const CALCS: Record<string, CalcDef> = {
       {
         id: "wave",
         label: "",
-        inputs: [{ key: "f", label: "频率", initial: "2.4G" }],
+        inputs: [{ key: "f", label: "周波数", initial: "2.4G" }],
         compute: ({ f }) => [
-          { label: "波长 λ", value: formatSI(C0 / f, "m") },
-          { label: "半波长（偶极子总长）", value: formatSI(C0 / f / 2, "m") },
-          { label: "四分之一波长（单极子）", value: formatSI(C0 / f / 4, "m") },
+          { label: "波長 λ", value: formatSI(C0 / f, "m") },
+          { label: "半波長（ダイポールの全長）", value: formatSI(C0 / f / 2, "m") },
+          { label: "四分の一波長（モノポール）", value: formatSI(C0 / f / 4, "m") },
         ],
       },
     ],
@@ -313,14 +313,14 @@ const CALCS: Record<string, CalcDef> = {
         id: "adc",
         label: "",
         inputs: [
-          { key: "vref", label: "参考电压", initial: "3.3" },
-          { key: "bits", label: "位数", initial: "12" },
+          { key: "vref", label: "基準電圧", initial: "3.3" },
+          { key: "bits", label: "ビット数", initial: "12" },
         ],
         compute: ({ vref, bits }) => {
           const n = Math.min(32, Math.max(1, Math.round(bits)))
           return [
-            { label: "台阶数", value: (2 ** n).toLocaleString("en-US") },
-            { label: "每个台阶（1 LSB）", value: formatSI(vref / 2 ** n, "V") },
+            { label: "ステップ数", value: (2 ** n).toLocaleString("en-US") },
+            { label: "1 ステップ（1 LSB）", value: formatSI(vref / 2 ** n, "V") },
           ]
         },
       },
@@ -341,10 +341,10 @@ const CALCS: Record<string, CalcDef> = {
           const high = Math.LN2 * (ra + rb) * c
           const low = Math.LN2 * rb * c
           return [
-            { label: "频率", value: formatSI(1 / (high + low), "Hz") },
-            { label: "高电平时间", value: formatSI(high, "s") },
-            { label: "低电平时间", value: formatSI(low, "s") },
-            { label: "占空比", value: `${fixed((high / (high + low)) * 100, 1)}%` },
+            { label: "周波数", value: formatSI(1 / (high + low), "Hz") },
+            { label: "High の時間", value: formatSI(high, "s") },
+            { label: "Low の時間", value: formatSI(low, "s") },
+            { label: "デューティ比", value: `${fixed((high / (high + low)) * 100, 1)}%` },
           ]
         },
       },
@@ -357,7 +357,7 @@ const WIDGETS: Record<string, React.ComponentType<{ keepAs?: string }>> = {
   "color-code": ColorCodeLab,
 }
 
-const SHORTHAND = "输入框认识工程写法：4.7k、100n、2.4G、20mA、4k7 都可以。"
+const SHORTHAND = "入力欄は工学表記に対応しています：4.7k、100n、2.4G、20mA、4k7 のどれでも入力できます。"
 
 interface CalcState {
   variant: string
@@ -382,7 +382,7 @@ function ToolHeader({ tool, info, actions }: { tool: ToolMeta; info?: React.Reac
   return (
     <PageHeader
       back={
-        <IconButton label="返回工具列表" className="lg:hidden" onClick={() => navigate("/tools")}>
+        <IconButton label="ツール一覧に戻る" className="lg:hidden" onClick={() => navigate("/tools")}>
           <ArrowLeft />
         </IconButton>
       }
@@ -398,7 +398,7 @@ function LessonLink({ lessonKey }: { lessonKey?: string }) {
   if (!ref) return null
   return (
     <p className="mt-3 text-small text-muted-foreground">
-      讲它的课：
+      解説レッスン：
       <Link to={lessonPath(ref.key)} className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
         {ref.lesson.title}
       </Link>
@@ -429,7 +429,7 @@ function Calc({ tool, def }: { tool: ToolMeta; def: CalcDef }) {
         tool={tool}
         info={SHORTHAND}
         actions={
-          <IconButton label="恢复初始值" className="text-muted-foreground" onClick={() => setState(startState(def))}>
+          <IconButton label="初期値に戻す" className="text-muted-foreground" onClick={() => setState(startState(def))}>
             <RotateCcw />
           </IconButton>
         }
@@ -439,7 +439,7 @@ function Calc({ tool, def }: { tool: ToolMeta; def: CalcDef }) {
         <div className="flex flex-col gap-3 px-4 py-4">
           {def.variants.length > 1 && (
             <Segmented
-              aria-label="计算方式"
+              aria-label="計算方法"
               className="self-start"
               value={variant.id}
               onValueChange={(v) => setState((s) => ({ ...s, variant: v }))}
@@ -448,7 +448,7 @@ function Calc({ tool, def }: { tool: ToolMeta; def: CalcDef }) {
           )}
           <div className="grid grid-cols-2 gap-x-4 gap-y-3 @xl:grid-cols-4">
             {parsed.map(({ input, bad }) => (
-              <Field key={field(input.key)} label={input.label} error={bad ? (input.anySign ? "填一个数字" : "填一个大于 0 的数，例如 4.7k") : undefined}>
+              <Field key={field(input.key)} label={input.label} error={bad ? (input.anySign ? "数値を入力してください" : "0 より大きい数値を入力してください（例：4.7k）") : undefined}>
                 <Input
                   inputMode="text"
                   autoComplete="off"
@@ -513,7 +513,7 @@ function ToolDetail({ tool }: { tool: ToolMeta }) {
 
 function Missing() {
   const navigate = useNavigate()
-  return <StateView kind="empty" title="找不到这个工具" action={<Button onClick={() => navigate("/tools")}>回到工具箱</Button>} />
+  return <StateView kind="empty" title="このツールは見つかりません" action={<Button onClick={() => navigate("/tools")}>回到工具箱</Button>} />
 }
 
 const WIDE = "(min-width: 64rem)" // Tailwind's lg, where the page splits into two columns
@@ -593,7 +593,7 @@ export function ToolsPage() {
     <Page width="full" fill className="flex-row p-0 max-sm:p-0">
       <nav
         ref={list}
-        aria-label="工具"
+        aria-label="ツール"
         className={cn(
           "w-full overflow-y-auto px-(--space-page) pb-10 pt-(--space-page) max-sm:px-4 max-sm:pt-4",
           "lg:w-60 lg:shrink-0 lg:border-r lg:px-2 lg:pb-3",
@@ -601,7 +601,7 @@ export function ToolsPage() {
         )}
       >
         {/* on a wide screen the sidebar already says where you are and the tool's name is the title */}
-        <PageHeader title="工具箱" className="lg:hidden" />
+        <PageHeader title="ツールボックス" className="lg:hidden" />
         {TOOL_GROUPS.map((group, g) => (
           <div key={group.label} className="mt-4 first-of-type:mt-0">
             <div id={`tool-group-${g}`} className="mb-1 px-2 text-caption font-medium text-faint-foreground">
