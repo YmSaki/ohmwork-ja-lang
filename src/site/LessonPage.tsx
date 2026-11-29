@@ -21,7 +21,7 @@ function LessonSkeleton() {
   const shown = useDelayedFlag(true)
   if (!shown) return <div className="min-h-64" aria-busy="true" />
   return (
-    <div aria-busy="true" aria-label="正在加载这节课" className="flex flex-col gap-3">
+    <div aria-busy="true" aria-label="レッスンを読み込み中" className="flex flex-col gap-3">
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-4 w-11/12" />
       <Skeleton className="h-4 w-4/5" />
@@ -33,7 +33,7 @@ function LessonSkeleton() {
   )
 }
 
-export const LEVEL_TONE: Record<Level, "success" | "info" | "warning"> = { 入门: "success", 基础: "info", 进阶: "warning" }
+export const LEVEL_TONE: Record<Level, "success" | "info" | "warning"> = { 入門: "success", 基礎: "info", 応用: "warning" }
 
 class LessonBoundary extends React.Component<{ children: React.ReactNode; resetKey: string; title?: string }, { failed: boolean }> {
   state = { failed: false }
@@ -45,7 +45,7 @@ class LessonBoundary extends React.Component<{ children: React.ReactNode; resetK
   }
   render() {
     if (this.state.failed) {
-      return <StateView kind="error" title={this.props.title ?? "这节课没能加载出来"} description="检查网络后重试。" onRetry={() => window.location.reload()} />
+      return <StateView kind="error" title={this.props.title ?? "このレッスンを読み込めませんでした"} description="ネットワークを確認して、もう一度お試しください。" onRetry={() => window.location.reload()} />
     }
     return this.props.children
   }
@@ -80,7 +80,7 @@ export function LessonPage() {
   if (!ref) {
     return (
       <Page width="narrow">
-        <StateView kind="empty" title="没有这节课" description="它可能改了名字。" action={<Button onClick={() => navigate("/")}>回到首页</Button>} />
+        <StateView kind="empty" title="このレッスンは見つかりません" description="名前が変更された可能性があります。" action={<Button onClick={() => navigate("/")}>ホームへ戻る</Button>} />
       </Page>
     )
   }
@@ -96,33 +96,33 @@ export function LessonPage() {
     // the article and its contents column centre as one group, so the column stays beside the text
     <div className="flex justify-center">
       <Page width="narrow" className="mx-0 min-w-0">
-        <nav aria-label="位置" className="mb-3 text-small text-muted-foreground">
+        <nav aria-label="現在位置" className="mb-3 text-small text-muted-foreground">
           <Link to={chapterPath(chapter.id)} className="hover:text-foreground">
             {chapter.title}
           </Link>
           <span className="mx-1.5 text-faint-foreground">/</span>
           <span className="tabular">
-            第 {chapter.lessons.indexOf(lesson) + 1} 课，共 {chapter.lessons.length} 课
+            第 {chapter.lessons.indexOf(lesson) + 1} レッスン／全 {chapter.lessons.length} レッスン
           </span>
         </nav>
         <h1 className="text-display font-semibold">{lesson.title}</h1>
         <div className="mb-8 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-small text-muted-foreground">
           <Badge tone={LEVEL_TONE[lesson.level]}>{lesson.level}</Badge>
           <span className="inline-flex items-center gap-1">
-            <Clock className="size-3.5" />约 {lesson.minutes} 分钟
+            <Clock className="size-3.5" />約 {lesson.minutes} 分
           </span>
           {done && (
             <span className="inline-flex items-center gap-1 text-success">
               <Check className="size-3.5" />
-              已学完
+              学習済み
             </span>
           )}
         </div>
 
         {Film && (
           <div className="mb-10">
-            <LessonBoundary resetKey={key} title="动画讲解没能加载出来">
-              <React.Suspense fallback={<div aria-busy="true" aria-label="正在加载动画讲解" className="aspect-video rounded-lg border bg-sunken" />}>
+            <LessonBoundary resetKey={key} title="アニメーション解説を読み込めませんでした">
+              <React.Suspense fallback={<div aria-busy="true" aria-label="アニメーション解説を読み込み中" className="aspect-video rounded-lg border bg-sunken" />}>
                 <Film key={key} />
               </React.Suspense>
             </LessonBoundary>
@@ -142,15 +142,15 @@ export function LessonPage() {
             </React.Suspense>
           </LessonBoundary>
         ) : (
-          <StateView kind="empty" title="这节课还在编写中" description={lesson.summary} />
+          <StateView kind="empty" title="このレッスンは準備中です" description={lesson.summary} />
         )}
 
         {/*
           Phone: two rows, each pushed to both edges, so every target sits under a thumb:
-            登录后可以保存学习进度 ………… 完成本课
-            ← 上一课 ………………… 下一课：… →
-          From sm up the row wrappers dissolve (display: contents) into one row as before: 完成本课 on the left,
-          上一课 / 下一课 on the right, the sign-in line on its own line underneath.
+            ログインすると進捗を保存できます ………… レッスンを完了
+            ← 前のレッスン ………………… 次のレッスン：… →
+          From sm up the row wrappers dissolve (display: contents) into one row as before: レッスンを完了 on the left,
+          前 / 次のレッスン on the right, the sign-in line on its own line underneath.
         */}
         <footer className="mt-12 flex max-w-[680px] flex-col gap-3 border-t pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-5">
           <div className="flex items-center gap-3 sm:contents">
@@ -162,20 +162,20 @@ export function LessonPage() {
                   onClick={() => void startLogin()}
                   className="text-foreground underline decoration-input underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-foreground"
                 >
-                  登录
+                  ログイン
                 </button>
-                后可以保存学习进度
+                すると学習の進捗を保存できます
               </p>
             )}
             {done ? (
               // max-sm:-mr-3: on a phone a borderless button's text lines up with the edge, not its padding
               <Button variant="ghost" className="ml-auto max-sm:-mr-3 sm:order-1 sm:ml-0 sm:mr-auto" onClick={() => setLessonDone(key, false)}>
-                标记为未学
+                未学習に戻す
               </Button>
             ) : (
               <Button variant="primary" className="ml-auto sm:order-1 sm:ml-0 sm:mr-auto" onClick={() => setLessonDone(key, true)}>
                 <Check />
-                完成本课
+                レッスンを完了
               </Button>
             )}
           </div>
@@ -185,7 +185,7 @@ export function LessonPage() {
                 <Button asChild variant="ghost" className="max-sm:-ml-3 sm:order-2">
                   <Link to={lessonPath(prev.key)}>
                     <ArrowLeft />
-                    上一课
+                    前のレッスン
                   </Link>
                 </Button>
               )}
@@ -193,7 +193,7 @@ export function LessonPage() {
                 // may shrink on a phone: a long title ends in "…" instead of pushing the row off screen
                 <Button asChild variant={done ? "primary" : "secondary"} className="ml-auto min-w-0 shrink sm:order-3 sm:ml-0">
                   <Link to={lessonPath(next.key)}>
-                    <span className="truncate">下一课：{next.lesson.title}</span>
+                    <span className="truncate">次のレッスン：{next.lesson.title}</span>
                     <ArrowRight />
                   </Link>
                 </Button>
@@ -205,7 +205,7 @@ export function LessonPage() {
 
       {toc.length > 1 && (
         <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 overflow-y-auto px-4 pt-24 xl:block">
-          <div className="mb-2 text-caption font-medium text-faint-foreground">本页内容</div>
+          <div className="mb-2 text-caption font-medium text-faint-foreground">このページの内容</div>
           <ul className="flex flex-col gap-0.5 border-l">
             {toc.map((item) => (
               <li key={item.id}>

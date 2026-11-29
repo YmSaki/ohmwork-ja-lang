@@ -301,7 +301,7 @@ export function Lamp({ brightness = 0, ...p }: PartProps & { brightness?: number
 /** SPST switch. `closed` draws the lever down. */
 export function Switch({ closed, ...p }: PartProps & { closed?: boolean }) {
   return (
-    <Part ext={closed ? 6 : 15} ariaLabel={p.ariaLabel ?? (closed ? "断开开关" : "闭合开关")} {...p}>
+    <Part ext={closed ? 6 : 15} ariaLabel={p.ariaLabel ?? (closed ? "スイッチ（開）" : "スイッチ（閉）")} {...p}>
       <path d="M-30 0H-14.5M14.5 0H30" />
       <circle cx={-12} r={2.5} />
       <circle cx={12} r={2.5} />

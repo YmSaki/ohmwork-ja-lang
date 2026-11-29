@@ -18,7 +18,7 @@ export function ChapterPage() {
   if (!found) {
     return (
       <Page width="narrow">
-        <StateView kind="empty" title="没有这一章" action={<Button onClick={() => navigate("/")}>回到首页</Button>} />
+        <StateView kind="empty" title="この章は見つかりません" action={<Button onClick={() => navigate("/")}>ホームへ戻る</Button>} />
       </Page>
     )
   }
@@ -32,7 +32,7 @@ export function ChapterPage() {
         info={chapter.summary}
         actions={
           <span className="tabular text-small text-muted-foreground">
-            已学 {done} / {chapter.lessons.length} 课
+            学習済み {done} / {chapter.lessons.length} レッスン
           </span>
         }
       />
@@ -50,7 +50,7 @@ export function ChapterPage() {
                       : "tabular grid size-6 shrink-0 place-items-center rounded-full bg-muted text-caption font-medium text-muted-foreground"
                   }
                 >
-                  {isDone ? <Check aria-label="已学完" /> : i + 1}
+                  {isDone ? <Check aria-label="学習済み" /> : i + 1}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
@@ -59,7 +59,7 @@ export function ChapterPage() {
                   </span>
                   <span className="mt-0.5 block text-small text-muted-foreground">{lesson.summary}</span>
                 </span>
-                <span className="tabular shrink-0 text-caption text-faint-foreground max-sm:hidden">{lesson.minutes} 分钟</span>
+                <span className="tabular shrink-0 text-caption text-faint-foreground max-sm:hidden">{lesson.minutes} 分</span>
                 <ChevronRight className="size-4 shrink-0 text-faint-foreground" />
               </Link>
             </li>

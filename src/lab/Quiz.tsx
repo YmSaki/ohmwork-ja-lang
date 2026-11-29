@@ -29,7 +29,7 @@ export function Quiz({
         <CircleQuestionMark aria-hidden className="mt-0.5 size-4 shrink-0 text-faint-foreground" />
         <p className="min-w-0 flex-1 font-medium">{question}</p>
       </div>
-      <div role="radiogroup" aria-label="选项" className="flex flex-col gap-1.5 px-4 py-3">
+      <div role="radiogroup" aria-label="選択肢" className="flex flex-col gap-1.5 px-4 py-3">
         {options.map((opt, i) => {
           const chosen = picked === i
           const showRight = picked != null && i === answer && right
@@ -66,7 +66,7 @@ export function Quiz({
       </div>
       {picked != null && (
         <div aria-live="polite" className="border-t px-4 py-3 text-small">
-          <span className={cn("font-medium", right ? "text-success" : "text-destructive")}>{right ? "答对了。" : "不对，再想想。"}</span>
+          <span className={cn("font-medium", right ? "text-success" : "text-destructive")}>{right ? "正解です。" : "違います。もう一度考えてみましょう。"}</span>
           {right && explain && <span className="text-muted-foreground"> {explain}</span>}
         </div>
       )}

@@ -14,20 +14,20 @@ export function AccountDialog() {
 
   const syncLabel =
     auth.syncState === "syncing"
-      ? "正在同步…"
+      ? "同期中…"
       : auth.syncState === "offline"
-        ? "暂时连不上，联网后自动补传"
-        : "已与云端同步"
+        ? "接続できません。オンラインに戻ると自動でアップロードします"
+        : "クラウドと同期済み"
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && closeAccountDialog()}>
       <DialogContent size="sm">
-        <DialogHeader title="账号与进度同步" description={`当前账号：${displayName(user)}`} />
+        <DialogHeader title="アカウントと進捗の同期" description={`現在のアカウント：${displayName(user)}`} />
         <DialogBody className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3 rounded-lg border bg-sunken px-3.5 py-3">
             <div className="min-w-0">
               <div className="tabular text-body font-medium">
-                已学 {progress.count} / {progress.total} 课
+                学習済み {progress.count} / {progress.total} レッスン
               </div>
               <div className="mt-0.5 flex items-center gap-1.5 text-caption text-muted-foreground">
                 {auth.syncState === "offline" ? (
@@ -46,17 +46,17 @@ export function AccountDialog() {
               onClick={() => void syncNow()}
             >
               <RefreshCw />
-              立即同步
+              今すぐ同期
             </Button>
           </div>
 
           <div className="flex items-center justify-between gap-3 rounded-lg border px-3.5 py-3">
             <p className="min-w-0 text-caption text-muted-foreground">
-              修改密码请到账号中心。
+              パスワードの変更はアカウントセンターで行ってください。
             </p>
             <Button asChild variant="ghost" size="sm">
               <a href={accountCenterUrl()} target="_blank" rel="noreferrer">
-                账号中心
+                アカウントセンター
                 <ExternalLink />
               </a>
             </Button>
@@ -65,7 +65,7 @@ export function AccountDialog() {
         <DialogFooter className="border-t">
           <Button type="button" variant="ghost" onClick={() => void signOut()}>
             <LogOut />
-            退出登录
+            ログアウト
           </Button>
         </DialogFooter>
       </DialogContent>

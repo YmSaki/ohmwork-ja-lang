@@ -66,7 +66,7 @@ export function isSyncEnabled(): boolean {
 
 async function requestJson<T>(path: string, opts: { method?: string; token?: string; body?: unknown } = {}): Promise<T> {
   const base = getAccountBase()
-  if (!base) throw new ApiError(0, "账号服务未配置")
+  if (!base) throw new ApiError(0, "アカウントサービスが設定されていません")
   const headers: Record<string, string> = {}
   if (opts.token) headers.Authorization = `Bearer ${opts.token}`
   if (opts.body !== undefined) headers["Content-Type"] = "application/json"
@@ -79,7 +79,7 @@ async function requestJson<T>(path: string, opts: { method?: string; token?: str
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     })
   } catch {
-    throw new ApiError(0, "无法连接到账号服务，请检查网络后重试")
+    throw new ApiError(0, "アカウントサービスに接続できません。ネットワークを確認して、もう一度お試しください")
   }
 
   let data: unknown = null
@@ -92,7 +92,7 @@ async function requestJson<T>(path: string, opts: { method?: string; token?: str
     const msg =
       data && typeof data === "object" && "error" in data && typeof (data as { error: unknown }).error === "string"
         ? (data as { error: string }).error
-        : `请求失败（${res.status}）`
+        : `リクエストに失敗しました（${res.status}）`
     throw new ApiError(res.status, msg)
   }
   return data as T

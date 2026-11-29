@@ -92,7 +92,7 @@ function readCachedUser(): PublicUser | null {
 }
 
 export function displayName(user: PublicUser): string {
-  return user.username || "学习者"
+  return user.username || "学習者"
 }
 
 // ---------------------------------------------------------------- the round trip to the account center
@@ -145,7 +145,7 @@ export async function startLogin() {
     const pending: PendingLogin = { state: loginState, verifier, redirectUri, createdAt: Date.now() }
     sessionStorage.setItem(PENDING_LOGIN_KEY, JSON.stringify(pending))
   } catch {
-    notify.error("浏览器禁止了本地存储，无法登录")
+    notify.error("ブラウザがローカルストレージをブロックしているため、ログインできません")
     return
   }
   navigateExternal(authorizeUrl({ redirectUri, state: loginState, codeChallenge: await pkceChallenge(verifier) }))
@@ -188,7 +188,7 @@ async function applySignedIn(token: string, user: PublicUser, serverProgress: Pr
 }
 
 function signedInMessage(synced: boolean) {
-  return synced ? "已登录，学习进度已同步" : "已登录，本地进度稍后自动上传"
+  return synced ? "ログイン済み。学習の進捗を同期しました" : "ログイン済み。ローカルの進捗は後で自動アップロードされます"
 }
 
 let flushPromise: Promise<boolean> | null = null
@@ -233,7 +233,7 @@ async function runFlush(): Promise<boolean> {
       writeSession(null, null)
       writePendingChanges({})
       emit({ status: "guest", user: null, syncState: "idle" })
-      notify.warning("登录状态已过期，进度已保存在本地")
+      notify.warning("ログインの有効期限が切れました。進捗はこの端末に保存されています")
       return false
     }
     emit({ syncState: "offline" })
@@ -278,14 +278,14 @@ export async function initAuth() {
     // A code this tab did not ask for (an old link, or someone else's code planted in a link) is dropped:
     // exchanging it would sign this browser into someone else's account.
     if (!pending || pending.state !== returned.state) {
-      notify.error("这个登录链接已失效，请重新登录")
+      notify.error("このログインリンクは無効です。もう一度ログインしてください")
     } else {
       try {
         const res = await exchangeCode(returned.code, pending.verifier, pending.redirectUri)
         notify.success(signedInMessage(await applySignedIn(res.token, res.user, res.progress)))
         return
       } catch (err) {
-        notify.error(err instanceof Error ? err.message : "登录失败，请重新登录")
+        notify.error(err instanceof Error ? err.message : "ログインに失敗しました。もう一度ログインしてください")
       }
     }
   }
@@ -345,16 +345,16 @@ export async function syncNow() {
     writeSession(token, me.user)
     replaceProgress(me.progress.done, me.user.id)
     emit({ user: me.user, syncState: "synced" })
-    notify.success("学习进度已同步")
+    notify.success("学習の進捗を同期しました")
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) {
       writeSession(null, null)
       writePendingChanges({})
       emit({ status: "guest", user: null, syncState: "idle", dialog: "none" })
-      notify.warning("登录状态已过期，请重新登录")
+      notify.warning("ログインの有効期限が切れました。もう一度ログインしてください")
     } else {
       emit({ syncState: "offline" })
-      notify.error("同步失败，请检查网络后重试")
+      notify.error("同期に失敗しました。ネットワークを確認して、もう一度お試しください")
     }
   }
 }
@@ -378,7 +378,7 @@ export async function signOut() {
     }
   }
   if (reachable) navigateExternal(accountLogoutUrl(window.location.href))
-  else notify.info("已退出登录，本地进度仍保留")
+  else notify.info("ログアウトしました。この端末の進捗は残っています")
 }
 
 export function resetAuthForTest() {

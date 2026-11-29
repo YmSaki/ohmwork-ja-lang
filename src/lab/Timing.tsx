@@ -76,7 +76,7 @@ export function Timing({
 
   return (
     <div ref={ref} className={cn("w-full min-w-0 overflow-x-auto", className)}>
-      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={ariaLabel ?? `时序图：${signals.map((s) => s.label).join("、")}`} className="block select-none">
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={ariaLabel ?? `タイミング図：${signals.map((s) => s.label).join("、")}`} className="block select-none">
         {cursor != null && (
           <defs>
             <clipPath id={clipId}>

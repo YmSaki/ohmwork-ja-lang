@@ -12,9 +12,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 const OhmsLawLab = React.lazy(() => import("@/widgets/basics/OhmsLawLab").then((m) => ({ default: m.OhmsLawLab })))
 
 const SHORTCUTS = [
-  { to: "/tools", icon: Calculator, title: "工具箱", text: "色环、分压、限流电阻、滤波器……常用的计算器都在这里。" },
-  { to: "/symbols", icon: Shapes, title: "符号速查", text: "原理图上的符号长什么样、叫什么、引脚怎么分。" },
-  { to: "/glossary", icon: BookA, title: "术语表", text: "遇到没见过的词和缩写，来这里查一句话解释。" },
+  { to: "/tools", icon: Calculator, title: "ツールボックス", text: "カラーコード、分圧、電流制限抵抗、フィルタ……よく使う計算ツールを集めています。" },
+  { to: "/symbols", icon: Shapes, title: "記号早見表", text: "回路図の記号の形、名前、ピンの割り当てを確認できます。" },
+  { to: "/glossary", icon: BookA, title: "用語集", text: "知らない用語や略語は、ここで一言の説明を調べられます。" },
 ]
 
 export function HomePage() {
@@ -25,14 +25,14 @@ export function HomePage() {
     <Page width="wide">
       <div className="grid items-start gap-x-12 gap-y-8 pb-4 pt-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:pt-10">
         <div>
-          <h1 className="text-display font-semibold sm:text-hero">动手拨一拨，电路就看懂了</h1>
+          <h1 className="text-display font-semibold sm:text-hero">動かしてみれば、回路が見えてくる</h1>
           <p className="mt-4 max-w-md text-reading text-muted-foreground">
-            每个概念都配一个能拖、能调、会动的小实验。从电压电流讲到传感器、射频和 PCB 设计，{LESSONS.length} 节课，一步一步来。
+            どの概念にも、ドラッグして調整でき、実際に動く小さな実験が付いています。電圧・電流からセンサー、RF、PCB 設計まで、全 {LESSONS.length} レッスンを順に学べます。
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Button asChild variant="primary" size="lg">
               <Link to={lessonPath(next.key)}>
-                {progress.started ? `继续学习：${next.lesson.title}` : "开始第一课"}
+                {progress.started ? `続きから学ぶ：${next.lesson.title}` : "最初のレッスンを始める"}
                 <ArrowRight />
               </Link>
             </Button>
@@ -40,9 +40,9 @@ export function HomePage() {
           {progress.started ? (
             <div className="mt-8 max-w-sm">
               <div className="mb-1.5 flex justify-between text-small text-muted-foreground">
-                <span id="home-progress">学习进度</span>
+                <span id="home-progress">学習の進捗</span>
                 <span className="tabular">
-                  {progress.count} / {progress.total} 课
+                  {progress.count} / {progress.total} レッスン
                 </span>
               </div>
               <Progress value={progress.count} max={progress.total} aria-labelledby="home-progress" />
@@ -50,9 +50,9 @@ export function HomePage() {
           ) : (
             <dl className="mt-8 flex gap-8 text-small text-muted-foreground">
               {[
-                [String(STAGES.length), "个阶段"],
-                [String(LESSONS.length), "节课"],
-                [`约 ${Math.round(minutes / 60)}`, "小时"],
+                [String(STAGES.length), "ステージ"],
+                [String(LESSONS.length), "レッスン"],
+                [`約 ${Math.round(minutes / 60)}`, "時間"],
               ].map(([n, label]) => (
                 <div key={label}>
                   <dt className="tabular text-title-lg font-semibold text-foreground">{n}</dt>
@@ -102,7 +102,7 @@ export function HomePage() {
         </Section>
       ))}
 
-      <Section title="随手查">
+      <Section title="すぐ調べる">
         <div className="grid gap-3 sm:grid-cols-3">
           {SHORTCUTS.map((s) => (
             <Link key={s.to} to={s.to} className="rounded-lg border p-4 transition-colors duration-(--duration-fast) hover:border-input hover:bg-accent">
