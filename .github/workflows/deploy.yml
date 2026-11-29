@@ -1,6 +1,6 @@
 # GitHub Pages: https://ohmwork.linjiejim.com
 # Pull requests run the checks only; a push to main also deploys.
-# Custom domain, DNS and HTTPS are set once on the repo (see README → 部署).
+# Custom domain, DNS and HTTPS are set once on the repo (see README → デプロイ).
 name: Deploy
 
 on:

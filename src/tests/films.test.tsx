@@ -53,10 +53,10 @@ describe.each(Object.keys(films))("%s", (path) => {
         <Film />
       </TooltipProvider>,
     )
-    expect(screen.getByRole("button", { name: /播放动画讲解/ })).toBeTruthy()
+    expect(screen.getByRole("button", { name: /解説アニメーションを再生/ })).toBeTruthy()
     const first = film.timing.captions[1]
-    fireEvent.change(screen.getByRole("slider", { name: "播放进度" }), { target: { value: String(first.start + 0.5) } })
-    expect(screen.queryByRole("button", { name: /播放动画讲解/ })).toBeNull()
+    fireEvent.change(screen.getByRole("slider", { name: "再生位置" }), { target: { value: String(first.start + 0.5) } })
+    expect(screen.queryByRole("button", { name: /解説アニメーションを再生/ })).toBeNull()
     expect(screen.getAllByText(first.text).length).toBeGreaterThan(0)
     cleanup()
   })

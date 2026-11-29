@@ -121,7 +121,7 @@ export function FilmPlayer({ film }: { film: FilmDef }) {
   return (
     <figure
       ref={figure}
-      aria-label={`动画讲解：${film.title}`}
+      aria-label={`解説アニメーション（中国語音声）：${film.title}`}
       onKeyDown={onKeyDown}
       className={cn("overflow-hidden rounded-lg border bg-background", fullscreen && "flex flex-col justify-center rounded-none border-0")}
     >
@@ -134,7 +134,7 @@ export function FilmPlayer({ film }: { film: FilmDef }) {
           <Overlay onClick={play} bottom>
             <Button variant="primary" size="lg" className="rounded-full px-5" onClick={play}>
               <Play />
-              播放动画讲解
+              解説アニメーションを再生
               <span className="tabular text-primary-foreground/70">{clock(duration)}</span>
             </Button>
           </Overlay>
@@ -143,23 +143,23 @@ export function FilmPlayer({ film }: { film: FilmDef }) {
           <Overlay onClick={play}>
             <Button variant="secondary" size="lg" className="rounded-full px-5" onClick={play}>
               <RotateCcw />
-              重新播放
+              もう一度再生
             </Button>
           </Overlay>
         )}
         {state === "error" && (
           <Overlay>
             <div className="flex flex-col items-center gap-3 rounded-lg border bg-background px-5 py-4 text-center">
-              <p className="text-body">动画的声音没能加载出来，检查网络后重试。</p>
+              <p className="text-body">アニメーションの音声を読み込めませんでした。ネットワークを確認して、もう一度お試しください。</p>
               <Button variant="secondary" onClick={retry}>
-                重试
+                再試行
               </Button>
             </div>
           </Overlay>
         )}
         {loading && (
           <Overlay>
-            <Spinner label="正在加载" className="size-6" />
+            <Spinner label="読み込み中" className="size-6" />
           </Overlay>
         )}
       </div>
@@ -171,7 +171,7 @@ export function FilmPlayer({ film }: { film: FilmDef }) {
       )}
 
       <div className="flex items-center gap-1 border-t px-2 py-1">
-        <IconButton size="icon-sm" label={state === "playing" ? "暂停" : "播放"} onClick={toggle}>
+        <IconButton size="icon-sm" label={state === "playing" ? "一時停止" : "再生"} onClick={toggle}>
           {state === "playing" ? <Pause /> : <Play />}
         </IconButton>
         <span className="tabular w-[6.5em] shrink-0 text-caption text-muted-foreground">
@@ -185,29 +185,29 @@ export function FilmPlayer({ film }: { film: FilmDef }) {
           step={0.05}
           value={shownT}
           onChange={(e) => seek(Number(e.target.value))}
-          aria-label="播放进度"
-          aria-valuetext={`${spoken(shownT)}，共 ${spoken(duration)}`}
+          aria-label="再生位置"
+          aria-valuetext={`${spoken(shownT)}、全体で ${spoken(duration)}`}
           style={{ "--fill": `${fill}%` } as React.CSSProperties}
         />
-        <IconButton size="icon-sm" label={captions ? "关闭字幕" : "打开字幕"} aria-pressed={captions} onClick={() => setCaptionsOn(!captions)}>
+        <IconButton size="icon-sm" label={captions ? "字幕を消す" : "字幕を表示"} aria-pressed={captions} onClick={() => setCaptionsOn(!captions)}>
           {captions ? <Captions /> : <CaptionsOff />}
         </IconButton>
-        <IconButton size="icon-sm" label={muted ? "打开声音" : "静音"} aria-pressed={muted} onClick={() => setMuted((m) => !m)}>
+        <IconButton size="icon-sm" label={muted ? "ミュート解除" : "ミュート"} aria-pressed={muted} onClick={() => setMuted((m) => !m)}>
           {muted ? <VolumeX /> : <Volume2 />}
         </IconButton>
         {typeof document !== "undefined" && document.fullscreenEnabled && (
-          <IconButton size="icon-sm" label={fullscreen ? "退出全屏" : "全屏"} onClick={toggleFullscreen}>
+          <IconButton size="icon-sm" label={fullscreen ? "全画面を終了" : "全画面"} onClick={toggleFullscreen}>
             {fullscreen ? <Minimize /> : <Maximize />}
           </IconButton>
         )}
       </div>
 
       <details className="group border-t px-4 py-2 text-small">
-        <summary className="cursor-pointer text-muted-foreground hover:text-foreground">文字稿</summary>
+        <summary className="cursor-pointer text-muted-foreground hover:text-foreground">原稿（中国語）</summary>
         <ol className="mt-2 flex flex-col gap-1 pb-1">
           {timing.captions.map((c) => (
             <li key={c.start} className="flex gap-3">
-              <button type="button" className="tabular shrink-0 text-caption text-faint-foreground underline-offset-4 hover:text-foreground hover:underline" onClick={() => seek(c.start)} aria-label={`跳到 ${spoken(c.start)}`}>
+              <button type="button" className="tabular shrink-0 text-caption text-faint-foreground underline-offset-4 hover:text-foreground hover:underline" onClick={() => seek(c.start)} aria-label={`${spoken(c.start)} へ移動`}>
                 {clock(c.start)}
               </button>
               <span>{c.text}</span>
